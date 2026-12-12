@@ -21,6 +21,8 @@ a{color:#E8C468}a:hover{color:#F5DFA0}
 @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes shimmer{to{background-position:200% 0}}
 @keyframes pour{0%,100%{height:10px}50%{height:46px}}
+@keyframes neonimg{0%,18%,22%,25%,53%,57%,100%{opacity:1;filter:drop-shadow(0 0 2px #FF8FA3) drop-shadow(0 0 10px #FF2D55) drop-shadow(0 0 28px #FF2D55) drop-shadow(0 0 60px rgba(179,18,58,.9))}20%,24%,55%{opacity:.4;filter:drop-shadow(0 0 2px #FF8FA3)}}
+.neonlogo{animation:on 1.6s ease-out both,neonimg 6s 1.6s infinite}
 .up{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
 .rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 26%}
 .gold{background:linear-gradient(90deg,#B8860B,#F5DFA0,#D4AF37,#F5DFA0,#B8860B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
@@ -59,8 +61,7 @@ a{color:#E8C468}a:hover{color:#F5DFA0}
 <div aria-hidden="true" style="position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 22px, rgba(255,255,255,0) 22px 44px); opacity: .35; pointer-events: none"></div>
 <div style="position: relative; max-width: 1000px; margin: 0 auto">
 <div class="up" style="display: flex; justify-content: center; gap: 14px; align-items: center; color: #E8C468; font-size: 13px; letter-spacing: .4em; text-transform: uppercase"><span style="width: 60px; height: 1px; background: #E8C468"></span>Puerto Vallarta<span style="width: 60px; height: 1px; background: #E8C468"></span></div>
-<div style="font-family: Yellowtail, cursive; font-size: clamp(96px, 16vw, 190px); line-height: .9; color: #FFE4E8; margin: 26px 0 6px; animation: on 1.6s ease-out both, neon 6s 1.6s infinite">El Rey</div>
-<h1 class="up gold" style="font-family: Limelight, serif; font-weight: 400; font-size: clamp(22px, 3.4vw, 40px); letter-spacing: .32em; margin: 8px 0 0; animation-delay: .6s">BAR &amp; SUPPER CLUB</h1>
+<img src="logo-neon.webp" alt="El Rey Bar &amp; Supper Club, winged lion logo" class="neonlogo" style="display: block; width: min(560px, 88%); height: auto; margin: 22px auto 0"><h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0">El Rey Bar &amp; Supper Club</h1>
 <p class="up" style="font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(18px, 2.2vw, 24px); color: #D8CBB0; margin: 26px auto 0; max-width: 640px; animation-delay: .8s">A chef-driven dining experience in the heart of Puerto Vallarta.</p>
 <div class="up" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 38px; animation-delay: 1s">
 <a href="#visit" style="background: linear-gradient(180deg,#E8C468,#B8860B); color: #1A1208; text-decoration: none; padding: 18px 34px; font-weight: 600; letter-spacing: .2em; box-shadow: 0 0 30px rgba(232,196,104,.35)">RESERVE A TABLE</a>
@@ -205,7 +206,7 @@ a{color:#E8C468}a:hover{color:#F5DFA0}
 </section>
 
 <footer style="background: #070605; border-top: 1px solid #3D3015; padding: 40px 24px; text-align: center">
-<div style="font-family: Yellowtail, cursive; font-size: 44px; color: #FFE4E8; text-shadow: 0 0 12px #FF2D55">El Rey</div>
+<img src="logo-neon.webp" alt="El Rey" style="width: 160px; height: auto; filter: drop-shadow(0 0 8px #FF2D55)">
 <div style="margin-top: 8px; color: #8E8068; font-size: 13px; letter-spacing: .3em">BAR &amp; SUPPER CLUB · PUERTO VALLARTA</div>
 </footer>
 </div>

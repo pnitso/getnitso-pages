@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A new website for {{BUSINESS}}</title>
-<meta name="claude:search" content="A one-page, phone-friendly letter that introduces a ready-made preview website to a local plumbing business. It shows a picture of the site, why customers now find plumbers through Google and AI assistants, what the site already includes, and how to reply. Light page with the Nitso AI sunset logo and a gold, pink and violet brand stripe.">
+<meta name="claude:search" content="A one-page, phone-friendly letter that introduces a ready-made preview website to a local business. It shows a picture of the site, why customers now find plumbers through Google and AI assistants, what the site already includes, and how to reply. Light page with the Nitso AI sunset logo and a gold, pink and violet brand stripe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +21,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-u
 h1,h2,.big{font-family:"Archivo Black",system-ui,sans-serif;font-weight:400;letter-spacing:.005em;text-wrap:balance;margin:0}
 .wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,18px)}
 a{color:inherit}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.words .w{display:inline-block;opacity:0;transform:translateY(.4em);animation:wup .55s ease forwards}
+@keyframes wup{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -61,13 +65,63 @@ a{color:inherit}
   </div>
 
   <section class="hero">
-    <h1>{{SHORT}}, we built you a website.</h1>
+    <h1 class="words">{{SHORT}}, we built you a website.</h1>
     <p>It's ready to look at right now. We made it from your Google listing, so it already has your phone number, {{FACTS_INLINE}}.</p>
     <div class="frame">
       <div class="bar"><i></i><i></i><i></i><span>{{PREVIEW_HOST}}</span></div>
       <div class="mock" style="--btn:{{BTN}}"><div class="mock-bg" style="background-image:url('{{HERO_IMG}}')"></div><div class="mock-top"><b>{{INITIALS}}</b><span>{{BUSINESS}}</span></div><div class="mock-copy"><small>{{CATEGORY_CITY}}</small><strong>{{HEADLINE}}</strong><em>Call now</em></div></div>
     </div>
     <a class="cta" href="{{PREVIEW_URL}}">See your website →</a>
+  </section>
+</div>
+
+<style>
+.demo{margin:44px 0 0;border-radius:18px;background:radial-gradient(120% 90% at 50% 0%,#2a1757,var(--mid) 60%,#07040F);color:#fff;padding:24px 18px 26px;overflow:hidden}
+.demo h2{font-size:clamp(22px,4.6vw,30px);line-height:1.12;color:#fff}
+.demo>p{margin:8px 0 0;color:#cfc8dc;font-size:15px}
+.stage{position:relative;margin:20px auto 0;max-width:560px;min-height:440px}
+.gsearch{background:#fff;color:#202124;border-radius:16px;padding:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+.gbox{display:flex;align-items:center;gap:10px;border:1px solid #dfe1e5;border-radius:24px;padding:10px 14px;font-size:15px}
+.gbox svg{flex:none}
+.gq::after{content:"";display:inline-block;width:1.5px;height:1em;background:#202124;margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.gres{margin-top:12px;padding:10px 6px 4px;opacity:0;transform:translateY(8px);transition:.6s}
+.gres.on{opacity:1;transform:none}
+.gsite{display:flex;align-items:center;gap:8px;font-size:12px;color:#4d5156}
+.gfav{width:26px;height:26px;border-radius:50%;background:#1C0F3D;color:#fff;display:grid;place-items:center;font:700 10px Inter,sans-serif}
+.gtitle{display:block;margin-top:6px;color:#1a0dab;font-size:18px;line-height:1.3}
+.gsnip{margin-top:4px;font-size:13.5px;color:#4d5156}
+.phone{position:absolute;right:-4px;bottom:0;width:178px;height:330px;border-radius:30px;background:#0b0b0e;padding:9px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 2px #2a2733;opacity:0;transform:translateY(40px) rotate(4deg);transition:.8s cubic-bezier(.2,.8,.2,1)}
+.phone.on{opacity:1;transform:rotate(4deg)}
+.screen{position:relative;height:100%;border-radius:22px;overflow:hidden;background:#1C0F3D}
+.screen .mock-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.screen .mock-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,15,.35),rgba(7,4,15,.85))}
+.ps{position:absolute;left:12px;right:12px;bottom:16px;z-index:1;display:grid;gap:8px}
+.ps b{font:700 11px Inter,sans-serif;opacity:.9}
+.ps strong{font:600 17px/1.12 Inter,sans-serif}
+.ring{justify-self:start;display:flex;align-items:center;gap:6px;background:var(--btn);color:#fff;font:600 12px Inter,sans-serif;padding:8px 12px;border-radius:6px;animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{0%,100%{transform:scale(1)}10%{transform:scale(1.06) rotate(-2deg)}20%{transform:scale(1.06) rotate(2deg)}30%{transform:scale(1)}}
+.notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:54px;height:14px;border-radius:9px;background:#0b0b0e;z-index:2}
+.tag{margin-top:14px;font-size:12px;color:#a89fb8;text-align:center}
+@media(min-width:521px){.gsearch{max-width:64%}.stage{min-height:400px}}
+@media(max-width:520px){.stage{min-height:0}.phone{position:relative;right:auto;margin:18px auto 0;transform:translateY(40px)}.phone.on{transform:none}}
+</style>
+<div class="wrap">
+  <section class="demo rv" id="demo">
+    <h2>Picture this.</h2>
+    <p>Someone near you needs help and searches Google. Here's what they could see.</p>
+    <div class="stage" style="--btn:{{BTN}}">
+      <div class="gsearch">
+        <div class="gbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="gq" id="gq"></span></div>
+        <div class="gres" id="gres">
+          <div class="gsite"><span class="gfav">{{INITIALS}}</span><span>{{BUSINESS}}<br>yourbusiness.com</span></div>
+          <span class="gtitle">{{BUSINESS}} · {{CATEGORY_CITY}}</span>
+          <div class="gsnip">{{HEADLINE}}</div>
+        </div>
+      </div>
+      <div class="phone" id="phone"><div class="screen"><span class="notch"></span><div class="mock-bg" style="background-image:url('{{HERO_IMG}}')"></div><div class="ps"><b>{{BUSINESS}}</b><strong>{{HEADLINE}}</strong><span class="ring"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Call now</span></div></div></div>
+    </div>
+    <p class="tag">An example of how your listing and site could look. Not a ranking promise.</p>
   </section>
 </div>
 
@@ -83,12 +137,12 @@ a{color:inherit}
 .note{background:var(--card);border-left:4px solid var(--pink);border-radius:0 12px 12px 0;padding:14px 16px;margin:16px 0 0;font-size:15.5px}
 </style>
 <div class="wrap">
-  <section class="sec">
-    <h2>People now find plumbers on Google and by asking AI</h2>
-    <p>When a pipe bursts, customers search Google, or ask ChatGPT "who's a good plumber near me?" Those tools recommend businesses they can read about online.</p>
+  <section class="sec rv">
+    <h2>People now find local businesses on Google and by asking AI</h2>
+    <p>When customers need help, they search Google, or ask ChatGPT "who's good near me?" Those tools recommend businesses they can read about online.</p>
     <div class="stats">
-      <div class="stat"><div class="big">45%</div><p>of US consumers used ChatGPT or other AI tools to get local business recommendations in 2026, up from 6% a year earlier.</p><small>BrightLocal, Local Consumer Review Survey 2026</small></div>
-      <div class="stat"><div class="big">47%</div><p>of US adults used an AI tool to find a local business in the past month.</p><small>Yext, Consumer Search Behaviors Report 2026</small></div>
+      <div class="stat"><div class="big" data-n="45">45%</div><p>of US consumers used ChatGPT or other AI tools to get local business recommendations in 2026, up from 6% a year earlier.</p><small>BrightLocal, Local Consumer Review Survey 2026</small></div>
+      <div class="stat"><div class="big" data-n="47">47%</div><p>of US adults used an AI tool to find a local business in the past month.</p><small>Yext, Consumer Search Behaviors Report 2026</small></div>
     </div>
     <div class="note">Right now, {{BUSINESS}} has no website. A short Google listing is all Google and AI have to go on, so you're easy to miss.</div>
   </section>
@@ -107,7 +161,7 @@ a{color:inherit}
 .tick svg{width:13px;height:13px}
 </style>
 <div class="wrap">
-  <section class="sec">
+  <section class="sec rv">
     <h2>What's already on your site</h2>
     <p>Everything comes from your public Google listing. Nothing is made up, and you can change any of it.</p>
     <dl class="facts">{{FACT_ROWS}}</dl>
@@ -125,7 +179,7 @@ a{color:inherit}
 .list:not(.plus) .tick{background:var(--mid)}
 </style>
 <div class="wrap">
-  <section class="sec">
+  <section class="sec rv">
     <h2>What you get if you keep it</h2>
     <ul class="list plus">
       <li><span class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Your own web address</b>Like yourbusiness.com, on your phone, your truck and your cards.</span></li>
@@ -157,7 +211,7 @@ a{color:inherit}
 .fine{font-size:13px;color:var(--mute);padding:22px 0 40px;text-align:center}
 </style>
 <div class="wrap">
-  <section class="me">
+  <section class="me rv">
     <h2>Like it? Let's talk.</h2>
     <p>Reply to my message, or give me a call. I'll walk you through it and answer any questions. No pressure.</p>
     <div class="who"><span class="av" id="me"><img src="data:image/jpeg;base64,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" alt="Peter Nitso" width="72" height="72" style="width:100%;height:100%;object-fit:cover;display:block"></span><span><b>Peter Nitso</b><span>Nitso AI · Seattle</span></span></div>
@@ -166,5 +220,19 @@ a{color:inherit}
   <p class="fine">This is a preview made from your public Google listing. Not interested? Reply STOP and we'll take it down.</p>
 </div>
 <div class="stripe"></div>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const h=document.querySelector('.words');
+if(h&&!reduce){const ws=h.textContent.split(' ');h.textContent='';ws.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w;s.style.animationDelay=(0.12+i*0.09)+'s';h.appendChild(s);h.appendChild(document.createTextNode(' '))})}
+const countUp=el=>{const n=+el.dataset.n;if(reduce){el.textContent=n+'%';return}let s=null;const step=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/1200,1);el.textContent=Math.round(n*(1-Math.pow(1-p,3)))+'%';if(p<1)requestAnimationFrame(step)};el.textContent='0%';requestAnimationFrame(step)};
+const q=document.getElementById('gq'),res=document.getElementById('gres'),ph=document.getElementById('phone');
+const query=('{{CATEGORY_CITY}}').toLowerCase().replace(/&amp;/g,'&');
+let played=false;
+const playDemo=()=>{if(played)return;played=true;if(reduce){q.textContent=query;res.classList.add('on');ph.classList.add('on');return}let i=0;const tick=()=>{q.textContent=query.slice(0,++i);if(i<query.length)setTimeout(tick,70+Math.random()*60);else{setTimeout(()=>res.classList.add('on'),350);setTimeout(()=>ph.classList.add('on'),1100)}};setTimeout(tick,400)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add('in');el.querySelectorAll('[data-n]').forEach(countUp);if(el.id==='demo')playDemo();io.unobserve(el)}),{threshold:.25});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+}
+</script>
 </body>
 </html>

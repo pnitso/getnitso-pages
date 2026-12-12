@@ -20,6 +20,7 @@ a{color:#2563EB}a:hover{color:#1D4ED8}
 @keyframes slide{to{transform:translateX(-50%)}}
 @keyframes rain{0%{transform:translate(0,-10px);opacity:0}30%{opacity:1}100%{transform:translate(-10px,60px);opacity:0}}
 @keyframes turn{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes ring{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-16deg)}10%,20%,30%{transform:rotate(16deg)}}.ring{transform-origin:50% 50%;animation:ring 2.2s ease-in-out infinite}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -50,7 +51,7 @@ a{color:#2563EB}a:hover{color:#1D4ED8}
 <a class="nl" href="#services" style="color: #C7D4E6; text-decoration: none">Services</a>
 <a class="nl" href="#hours" style="color: #C7D4E6; text-decoration: none">Hours</a>
 <a class="nl" href="#faq" style="color: #C7D4E6; text-decoration: none">FAQ</a>
-<a href="tel:+12063178163" style="background: #2563EB; color: #FFFFFF; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; white-space: nowrap">Call<span class="cbx"> (206) 317-8163</span></a>
+<a href="tel:+12063178163" style="display: inline-flex; align-items: center; gap: 8px; background: #2563EB; color: #FFFFFF; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; white-space: nowrap"><svg class="ring" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>Call<span class="cbx"> (206) 317-8163</span></a>
 </nav>
 </div>
 </header>
@@ -65,7 +66,7 @@ a{color:#2563EB}a:hover{color:#1D4ED8}
 <h1 class="up" style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(42px, 5.8vw, 74px); line-height: 1; letter-spacing: -.02em; margin: 24px 0 0; animation-delay: .1s">Plumbing and sewer repair in Seattle, <span style="color: #60A5FA">every day.</span></h1>
 <p class="up" style="font-size: 19px; line-height: 1.6; color: #C7D4E6; max-width: 540px; margin: 22px 0 0; animation-delay: .22s">Leak, clog or sewer backup? Call Burbridge Plumbing &amp; Sewer any hour, day or night, and tell us what's going on.</p>
 <div class="up" style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; animation-delay: .34s">
-<a href="tel:+12063178163" class="cta" style="display: inline-flex; align-items: center; gap: 10px; background: #2563EB; color: #FFFFFF; text-decoration: none; padding: 18px 28px; border-radius: 12px; font-weight: 800; font-size: 17px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>Call (206) 317-8163</a>
+<a href="tel:+12063178163" class="cta" style="display: inline-flex; align-items: center; gap: 10px; background: #2563EB; color: #FFFFFF; text-decoration: none; padding: 18px 28px; border-radius: 12px; font-weight: 800; font-size: 17px"><svg class="ring" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>Call (206) 317-8163</a>
 <a href="https://www.google.com/maps?cid=4772903273611329891" style="border: 1.5px solid rgba(255,255,255,.35); color: #FFFFFF; text-decoration: none; padding: 17px 24px; border-radius: 12px; font-weight: 600; font-size: 16px">Get directions</a>
 </div>
 <p class="up" style="margin: 22px 0 0; color: #93A8C4; font-size: 14px; animation-delay: .4s">Serving Seattle · 3219 Franklin Ave E #4</p>

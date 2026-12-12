@@ -24,7 +24,7 @@ the robots build the business's website here instead of sending the webdesign.so
    - `phone` like "(206) 317-8163", `tel` like "+12063178163", `city`, `street`, `address`, `maps` (the maps_url),
    - `rating` and `reviews` only if it has a Google rating (else leave them out), `color` (the polish button color),
    - `tz` "America/Los_Angeles", `hours` exactly as get_lead's listing.hours (leave out if none),
-   - `services`: 1–2 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car) based only on the trade and words in
+   - `services`: 1–3 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car) based only on the trade and words in
      the business name (e.g. "Sewer" in the name -> a Sewer service card; "Water Heater" -> water heater card).
      Plain, general wording; no prices, years, licences or guarantees. A third "hours" card is added automatically.
    - `svc_head`: optional services heading (default "Plumbing, handled"; e.g. "Plumbing and sewer, handled" when the name says Sewer),

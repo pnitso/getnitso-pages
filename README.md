@@ -8,3 +8,8 @@ One-page summaries sent to prospects with their free preview site, served at get
 - Only facts from the business's public Google listing. No prices on the page (price is for the call).
 - Pages are noindex and robots.txt blocks crawlers, so they don't show up on Google.
 - The bare getnitso.com goes to nitso.ai (see `_redirects`).
+
+## Free preview form
+- getnitso.com/free-preview/ : the public form (for ads). getnitso.com/free-preview/thanks/ : the "being built" page.
+- functions/api/preview.js : Cloudflare Pages Function. Creates a Close lead with status "Preview requested" (plus a contact with the mobile number and consent note). Needs the CLOSE_API_KEY secret set in Cloudflare (Pages > getnitso-pages > Settings > Variables and Secrets). The key is never stored in this repo.
+- An hourly scheduled task builds the site and prospect page for each "Preview requested" lead, sets it to "Preview ready" and drafts the text in Slack #leads-hot.

@@ -39,6 +39,16 @@ a{color:inherit}
 .bar i{width:9px;height:9px;border-radius:50%;background:#3b3842;display:block}
 .bar span{margin-left:8px;font-size:12px;color:#a7a1b2;background:#2a2731;border-radius:6px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frame img{display:block;width:100%;height:auto}
+.mock{position:relative;aspect-ratio:16/9;background:#1C0F3D;color:#fff;overflow:hidden}
+.mock-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.mock-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,4,15,.45),rgba(7,4,15,.15) 40%,rgba(7,4,15,.8))}
+.mock-top{position:absolute;top:5%;left:5%;display:flex;gap:8px;align-items:center;font-size:clamp(10px,2vw,14px);z-index:1}
+.mock-top b{border-bottom:2px solid var(--btn)}
+.mock-copy{position:absolute;left:5%;right:5%;bottom:7%;z-index:1;display:grid;gap:6px;justify-items:start}
+.mock-copy small{font-size:clamp(9px,1.8vw,12px);opacity:.85}
+.mock-copy strong{font:600 clamp(18px,4.4vw,32px)/1.08 Inter,sans-serif;max-width:16em}
+.mock-copy em{font:600 normal clamp(10px,1.8vw,13px) Inter,sans-serif;background:var(--btn);padding:6px 12px;border-radius:4px}
+
 .cta{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 0 0;min-height:54px;border-radius:12px;background:var(--ink);color:var(--bg);font:600 17px Inter,sans-serif;text-decoration:none;transition:transform .15s}
 .cta:hover{transform:translateY(-2px)}
 .cta:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
@@ -55,7 +65,7 @@ a{color:inherit}
     <p>It's ready to look at right now. We made it from your Google listing, so it already has your phone number, {{FACTS_INLINE}}.</p>
     <div class="frame">
       <div class="bar"><i></i><i></i><i></i><span>{{PREVIEW_HOST}}</span></div>
-      <img src="data:image/webp;base64,{{SHOT}}" alt="The home page of the new {{BUSINESS}} website" width="1000" height="551">
+      <div class="mock" style="--btn:{{BTN}}"><div class="mock-bg" style="background-image:url('{{HERO_IMG}}')"></div><div class="mock-top"><b>{{INITIALS}}</b><span>{{BUSINESS}}</span></div><div class="mock-copy"><small>{{CATEGORY_CITY}}</small><strong>{{HEADLINE}}</strong><em>Call now</em></div></div>
     </div>
     <a class="cta" href="{{PREVIEW_URL}}">See your website →</a>
   </section>

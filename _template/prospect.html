@@ -148,6 +148,11 @@ a{color:inherit}
 .who b{display:block;font-size:17px}
 .who span{font-size:14px;opacity:.75}
 .call{display:flex;justify-content:center;align-items:center;min-height:54px;margin:20px 0 0;border-radius:12px;background:var(--grad);color:#07040F;font:600 17px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.call{position:relative;overflow:hidden;animation:glow 2.8s ease-in-out infinite}
+.call::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+.call:hover{transform:translateY(-2px)}
+@keyframes shine{0%,55%{left:-40%}100%{left:120%}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,79,216,0)}50%{box-shadow:0 0 22px 2px rgba(255,79,216,.45)}}
 .call:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fine{font-size:13px;color:var(--mute);padding:22px 0 40px;text-align:center}
 </style>

@@ -32,7 +32,7 @@ body{margin:0;background:#F5F8FC}
 .ph{position:relative;overflow:hidden;border-radius:20px;background:#1E293B}.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
 .howbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;animation:kb 18s ease-in-out infinite alternate}
-@media (max-width:720px){}
+@media (max-width:720px){.heroart{order:-1;margin:-30px -10px -40px}#top{padding-top:28px!important}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -83,30 +83,8 @@ body{margin:0;background:#F5F8FC}
 </div>
 <p class="up" style="margin: 22px 0 0; color: #94A3B8; font-size: 14px; animation-delay: .4s">Serving <span data-k="city"></span> · <span data-k="street"></span></p>
 </div>
-<div class="up" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center; animation-delay: .25s">
-<svg viewBox="0 0 560 480" style="width: 100%; max-width: 560px; height: auto; -webkit-mask-image: radial-gradient(ellipse 60% 62% at 50% 48%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 60% 62% at 50% 48%, #000 50%, transparent 100%)" role="img" aria-label="Seattle at night with lights switching on and an electric car charging">
-<path d="M20 250 L140 180 L196 118 L218 108 L240 116 L276 156 L360 210 L480 250 Z" fill="#1B2236"></path>
-<path d="M196 118 L218 108 L240 116 L254 134 L240 128 L230 140 L218 130 L206 140 Z" fill="#CBD5E1" opacity=".8"></path>
-<g fill="#121829"><rect x="30" y="210" width="44" height="190"></rect><rect x="80" y="180" width="36" height="220"></rect><rect x="122" y="230" width="40" height="170"></rect><rect x="360" y="200" width="40" height="200"></rect><rect x="406" y="170" width="34" height="230"></rect><rect x="446" y="220" width="54" height="180"></rect></g>
-<g fill="#FDE047"><rect class="win" x="40" y="225" width="8" height="8"></rect><rect class="win" x="56" y="250" width="8" height="8" style="animation-delay:.6s"></rect><rect class="win" x="90" y="200" width="8" height="8" style="animation-delay:1.2s"></rect><rect class="win" x="100" y="240" width="8" height="8" style="animation-delay:.3s"></rect><rect class="win" x="132" y="260" width="8" height="8" style="animation-delay:1.8s"></rect><rect class="win" x="370" y="220" width="8" height="8" style="animation-delay:.9s"></rect><rect class="win" x="416" y="190" width="8" height="8" style="animation-delay:1.5s"></rect><rect class="win" x="426" y="230" width="8" height="8" style="animation-delay:.2s"></rect><rect class="win" x="460" y="240" width="8" height="8" style="animation-delay:2.1s"></rect><rect class="win" x="480" y="270" width="8" height="8" style="animation-delay:1.1s"></rect></g>
-<g stroke="#FACC15" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M300 400 L306 250 L298 180 M320 400 L314 250 L322 180 M306 250 L314 250"></path><line x1="310" y1="110" x2="310" y2="168"></line></g>
-<ellipse cx="310" cy="172" rx="24" ry="6" fill="#FACC15"></ellipse><ellipse cx="310" cy="166" rx="15" ry="4" fill="#FEF08A"></ellipse>
-<circle cx="310" cy="110" r="3.5" fill="#FDE047"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"></animate></circle>
-<g stroke="#475569" stroke-width="5" stroke-linecap="round"><line x1="184" y1="400" x2="184" y2="236"></line><line x1="166" y1="248" x2="202" y2="248"></line></g>
-<path d="M166 248 Q100 300 20 270 M202 248 Q300 300 420 262" stroke="#334155" stroke-width="2.5" fill="none"></path>
-<path class="zap" d="M202 248 Q300 300 420 262" stroke="#FDE047" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
-<path class="zap" d="M166 248 Q100 300 20 270" stroke="#FDE047" stroke-width="3.5" fill="none" stroke-linecap="round" style="animation-delay:.7s"></path>
-<g class="bolt"><path d="M262 300 L236 352 H258 L246 400 L292 336 H268 L282 300 Z" fill="#FACC15"></path></g>
-<rect x="0" y="400" width="560" height="80" fill="#0E1322"></rect>
-<g transform="translate(330 352)">
-<rect x="0" y="0" width="34" height="58" rx="6" fill="#1E293B" stroke="#FACC15" stroke-width="2.5"></rect>
-<rect x="7" y="8" width="20" height="12" rx="2" fill="#0B0F1A"></rect><rect class="charge" x="9" y="10" width="16" height="8" rx="1" fill="#4ADE80"></rect>
-<path d="M34 30 Q60 30 64 44" stroke="#94A3B8" stroke-width="4" fill="none"></path>
-<path d="M60 48 h120 l-14 -26 h-72 z" fill="#334155"></path><rect x="58" y="44" width="126" height="22" rx="8" fill="#475569"></rect>
-<circle cx="84" cy="68" r="10" fill="#0B0F1A" stroke="#64748B" stroke-width="3"></circle><circle cx="158" cy="68" r="10" fill="#0B0F1A" stroke="#64748B" stroke-width="3"></circle>
-<rect x="176" y="50" width="8" height="6" rx="2" fill="#FDE047"></rect>
-</g>
-</svg>
+<div class="up heroart" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center; animation-delay: .25s">
+<div id="hst" style="position: relative; width: 100%; max-width: 600px; aspect-ratio: 640 / 560; touch-action: pan-y; -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%); mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%)"><canvas id="hcv" role="img" aria-label="A switch flips, a lightning arc races along the wire and a house lights up" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas><div id="hcap" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #FDE047; opacity: .9"></div></div>
 </div>
 </div>
 </section>
@@ -188,6 +166,102 @@ body{margin:0;background:#F5F8FC}
 </div>
 
 
+<script>
+(function(){
+const st=document.getElementById('hst'),cv=document.getElementById('hcv'),ctx=cv.getContext('2d'),cap=document.getElementById('hcap');
+const W=640,H=560;
+function size(){const d=Math.min(2,devicePixelRatio||1),r=st.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;}
+size();addEventListener('resize',size);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sparks=[];let mx=-999,my=-999,last=performance.now(),t0=last;
+st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*W;my=(e.clientY-r.top)/r.height*H;
+  if(!reduce)for(let i=0;i<3;i++){const a=Math.random()*7;sparks.push({x:mx,y:my,vx:Math.cos(a)*120,vy:Math.sin(a)*120-40,l:1});}});
+// wire path: from switch box (left) up to pole then across to house roof
+const wire=[[118,300],[118,200],[200,150],[300,140],[380,165],[425,205]];
+const LOOP=10;
+function ease(x){return x<0?0:x>1?1:x*x*(3-2*x)}
+function along(p){ // point at fraction p along the polyline
+  let L=0,seg=[];for(let i=1;i<wire.length;i++){const d=Math.hypot(wire[i][0]-wire[i-1][0],wire[i][1]-wire[i-1][1]);seg.push(d);L+=d;}
+  let d=p*L;for(let i=1;i<wire.length;i++){if(d<=seg[i-1]){const k=d/seg[i-1];return[wire[i-1][0]+(wire[i][0]-wire[i-1][0])*k,wire[i-1][1]+(wire[i][1]-wire[i-1][1])*k];}d-=seg[i-1];}
+  return wire[wire.length-1];
+}
+function bolt(x1,y1,x2,y2,disp,depth){
+  if(depth===0||disp<1.5){ctx.lineTo(x2,y2);return;}
+  const mx2=(x1+x2)/2+(Math.random()-.5)*disp,my2=(y1+y2)/2+(Math.random()-.5)*disp;
+  bolt(x1,y1,mx2,my2,disp/2,depth-1);bolt(mx2,my2,x2,y2,disp/2,depth-1);
+}
+function drawBolt(pts,width,alpha){
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+  const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)bolt(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],26,5);};
+  ctx.shadowColor='rgba(250,204,21,.95)';ctx.shadowBlur=30;ctx.strokeStyle='rgba(250,204,21,'+(.55*alpha)+')';ctx.lineWidth=width*3;path();ctx.stroke();
+  ctx.shadowBlur=12;ctx.strokeStyle='rgba(255,250,220,'+alpha+')';ctx.lineWidth=width;path();ctx.stroke();ctx.restore();
+}
+const windows=[[452,268,40,36],[512,268,40,36],[452,330,40,36],[512,330,40,36],[488,212,30,28]];
+let vis=true;try{new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(st)}catch(e){}
+function frame(now){
+  if(!vis||document.hidden){last=now;requestAnimationFrame(frame);return;}
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const T=reduce?7:((now-t0)/1000)%LOOP,tt=(now-t0)/1000;
+  const flip=ease((T-1.2)/.35);            // switch lever
+  const run=ease((T-1.6)/1.4);             // arc travelling
+  const lit=ease((T-3.0)/.4);              // house on
+  const fade=ease((T-8.8)/1.0);            // back to dark
+  const on=lit*(1-fade);
+  cap.textContent=T<1.4?'Power out':T<3.0?'Switching on':T<8.8?'Power on. Lights on.':'Power out';
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  // sky
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0B0D1A');sky.addColorStop(1,'#12131C');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*71)%260;ctx.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(tt*2+i))+')';ctx.fillRect(x,y,1.6,1.6);}
+  // warm ambience when lit
+  if(on>0){const g=ctx.createRadialGradient(500,300,10,500,300,320);g.addColorStop(0,'rgba(253,224,71,'+(.28*on)+')');g.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  // ground
+  ctx.fillStyle='#0E1018';ctx.fillRect(0,420,W,H-420);
+  if(on>0){const lg=ctx.createRadialGradient(500,430,5,500,430,220);lg.addColorStop(0,'rgba(253,224,71,'+(.35*on)+')');lg.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.ellipse(500,432,220,30,0,0,7);ctx.fill();}
+  // pole
+  ctx.fillStyle='#2A2D38';ctx.fillRect(296,140,10,280);ctx.fillRect(272,146,58,8);
+  ctx.fillStyle='#4B5563';ctx.beginPath();ctx.arc(278,142,4,0,7);ctx.arc(324,142,4,0,7);ctx.fill();
+  // house
+  ctx.fillStyle='#1A1D29';ctx.beginPath();ctx.moveTo(430,420);ctx.lineTo(430,250);ctx.lineTo(505,190);ctx.lineTo(580,250);ctx.lineTo(580,420);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=on>0?'rgba(253,224,71,'+(.5+.5*on)+')':'#2E3242';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(420,256);ctx.lineTo(505,184);ctx.lineTo(590,256);ctx.stroke();
+  windows.forEach((w,i)=>{const k=ease((on*1.6)-i*.15);
+    ctx.fillStyle='#0B0C12';ctx.fillRect(w[0],w[1],w[2],w[3]);
+    if(k>0){ctx.save();ctx.shadowColor='rgba(253,224,71,.9)';ctx.shadowBlur=24*k;const wg=ctx.createLinearGradient(0,w[1],0,w[1]+w[3]);wg.addColorStop(0,'rgba(255,241,170,'+k+')');wg.addColorStop(1,'rgba(250,204,21,'+k+')');ctx.fillStyle=wg;ctx.fillRect(w[0],w[1],w[2],w[3]);ctx.restore();}
+    ctx.strokeStyle='#2E3242';ctx.lineWidth=2;ctx.strokeRect(w[0],w[1],w[2],w[3]);ctx.beginPath();ctx.moveTo(w[0]+w[2]/2,w[1]);ctx.lineTo(w[0]+w[2]/2,w[1]+w[3]);ctx.stroke();});
+  ctx.fillStyle='#0B0C12';ctx.fillRect(490,372,30,48);
+  // wire
+  ctx.strokeStyle='#3A3F52';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wire[0][0],wire[0][1]);for(let i=1;i<wire.length;i++)ctx.lineTo(wire[i][0],wire[i][1]);ctx.stroke();
+  if(on>0){ctx.save();ctx.strokeStyle='rgba(253,224,71,'+(.55*on)+')';ctx.lineWidth=3;ctx.setLineDash([10,16]);ctx.lineDashOffset=-tt*90;ctx.beginPath();ctx.moveTo(wire[0][0],wire[0][1]);for(let i=1;i<wire.length;i++)ctx.lineTo(wire[i][0],wire[i][1]);ctx.stroke();ctx.restore();}
+  // switch box
+  ctx.save();ctx.translate(118,330);
+  const bg=ctx.createLinearGradient(-44,-60,44,60);bg.addColorStop(0,'#3B3F4C');bg.addColorStop(1,'#1C1F28');ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-44,-60,88,120,14);ctx.fill();
+  ctx.strokeStyle='#FACC15';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#0B0C12';ctx.beginPath();ctx.roundRect(-14,-34,28,68,8);ctx.fill();
+  const ly=-18+36*(1-flip);ctx.fillStyle=flip>.5?'#FDE047':'#9CA3AF';ctx.shadowColor='#FDE047';ctx.shadowBlur=flip>.5?18:0;ctx.beginPath();ctx.roundRect(-10,ly-12,20,24,6);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle=flip>.5?'#4ADE80':'#7F1D1D';ctx.beginPath();ctx.arc(30,-46,5,0,7);ctx.fill();
+  ctx.fillStyle='#D4D4D8';ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.fillText(flip>.5?'ON':'OFF',0,52);
+  ctx.restore();
+  // travelling arc
+  if(!reduce&&run>0&&run<1){const head=along(run),tail=along(Math.max(0,run-.18));
+    for(let k=0;k<2;k++)drawBolt([tail,along(Math.max(0,run-.09)),head],2.2,1);
+    for(let i=0;i<4;i++){const a=Math.random()*7;sparks.push({x:head[0],y:head[1],vx:Math.cos(a)*220,vy:Math.sin(a)*220-60,l:1});}
+    ctx.save();ctx.globalCompositeOperation='lighter';const hg=ctx.createRadialGradient(head[0],head[1],0,head[0],head[1],60);hg.addColorStop(0,'rgba(255,250,210,.9)');hg.addColorStop(1,'rgba(250,204,21,0)');ctx.fillStyle=hg;ctx.fillRect(head[0]-60,head[1]-60,120,120);ctx.restore();}
+  // big bolt flash when house lights
+  if(!reduce&&T>2.95&&T<3.25){drawBolt([[425,205],[470,120],[505,40]],3,1-(T-2.95)/.3);ctx.fillStyle='rgba(255,255,230,'+(.25*(1-(T-2.95)/.3))+')';ctx.fillRect(0,0,W,H);}
+  // ambient crackle on the pole insulators while on
+  if(!reduce&&on>.9&&Math.random()<.04){drawBolt([[278,142],[300,128],[324,142]],1.2,.8);}
+  // sparks
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.vy+=500*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=1.6*dt;if(s.l<=0||s.y>425){sparks.splice(i,1);continue;}
+    ctx.strokeStyle='rgba(255,230,120,'+s.l+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.02,s.y-s.vy*.02);ctx.stroke();}
+  ctx.restore();
+  if(sparks.length>300)sparks.splice(0,sparks.length-300);
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(7,8,13,0)');vg.addColorStop(1,'rgba(7,8,13,.9)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
 <script id="site-data" type="application/json">{"name": "Star Power Electric", "initials": "SP", "trade_label": "Electrician", "headline": "Electrical repairs and upgrades in Seattle, any hour", "phone": "(206) 239-8424", "tel": "+12062398424", "city": "Seattle", "street": "Lake Washington Blvd", "address": "Lake Washington Blvd, Seattle, WA 98118", "area": "Serving Seattle and the Puget Sound", "maps": "https://www.google.com/maps?cid=16277520176903184579", "rating": 5, "reviews": 27, "color": "#FACC15", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Panel upgrades", "text": "Out of space or out of date? We upgrade electrical panels.", "icon": "panel"}, {"title": "EV charger installs", "text": "Get your electric car charging at home.", "icon": "car"}, {"title": "Lighting", "text": "New lighting, inside and out.", "icon": "bulb"}], "svc_head": "Power, handled", "tags": ["Panel upgrades", "EV chargers", "Lighting", "Emergency repairs"], "faq": [["Do you handle emergencies?", "Yes. We're open 24 hours, and emergency repairs and troubleshooting are part of what we do."], ["What kinds of jobs do you take?", "Residential, commercial and industrial electrical work."]], "slug": "star-power-electric-seattle"}</script>
 <script>
 (function(){

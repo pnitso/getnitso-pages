@@ -196,8 +196,8 @@ a{color:#1D5BF0}a:hover{color:#0B3FB8}
 })();
 document.getElementById('f').addEventListener('submit',function(ev){
   ev.preventDefault();var f=ev.target;
-  var body='Name: '+f.name.value+'\nEmail: '+f.email.value+'\n\n'+f.msg.value;
-  location.href='mailto:office@airtecco.com?subject='+encodeURIComponent('Website inquiry from '+f.name.value)+'&body='+encodeURIComponent(body);
+  var body='Name: '+f.elements['name'].value+'\nEmail: '+f.email.value+'\n\n'+f.msg.value;
+  location.href='mailto:office@airtecco.com?subject='+encodeURIComponent('Website inquiry from '+f.elements['name'].value)+'&body='+encodeURIComponent(body);
 });
 </script>
 </body>

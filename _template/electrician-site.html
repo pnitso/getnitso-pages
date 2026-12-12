@@ -32,7 +32,7 @@ body{margin:0;background:#F5F8FC}
 .ph{position:relative;overflow:hidden;border-radius:20px;background:#1E293B}.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
 .howbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;animation:kb 18s ease-in-out infinite alternate}
-@media (max-width:720px){.gal{grid-template-columns:1fr!important}.gal .big{grid-row:auto!important;height:260px!important}}
+@media (max-width:720px){}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -116,19 +116,12 @@ body{margin:0;background:#F5F8FC}
 <span data-marquee></span></div>
 </div>
 
-<section data-gallery style="display: none; padding: 72px 24px 0">
-<div class="gal rv" style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 220px 220px; gap: 18px">
-<div class="ph big" style="grid-row: span 2"><img data-photo="0" alt=""></div>
-<div class="ph" style="height: 220px"><img data-photo="1" alt=""></div>
-<div class="ph" style="height: 220px"><img data-photo="2" alt=""></div>
-</div>
-</section>
 <section id="services" style="padding: 92px 24px">
 <div style="max-width: 1200px; margin: 0 auto">
-<div class="rv" style="max-width: 700px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 32px"><div class="rv" style="flex: 1 1 380px; min-width: 0; max-width: 620px">
 <div style="color: #A16207; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">What we do</div>
 <h2 style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; letter-spacing: -.01em; margin: 12px 0 0" data-k="svcHead"></h2>
-</div>
+</div><div class="ph rv" data-p1 style="display: none; flex: 1 1 380px; min-width: 0; height: 260px"><img data-photo="0" alt=""></div></div>
 <div data-services style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; margin-top: 44px"></div>
 </div>
 </section>
@@ -155,7 +148,7 @@ body{margin:0;background:#F5F8FC}
 </div>
 </div>
 <div class="rv" style="flex: 1 1 420px; min-width: 0; display: grid; gap: 20px">
-<div style="background: linear-gradient(135deg, #0B0F1A, #3F3A12); color: #FFFFFF; border-radius: 20px; padding: 34px">
+<div data-areacard style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0B0F1A, #3F3A12); color: #FFFFFF; border-radius: 20px; padding: 34px">
 <div style="font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FDE68A">Where we work</div>
 <p style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2; margin: 10px 0 8px" data-k="areaLine"></p><p style="margin: 0 0 18px; color: #FEF9C3" data-k="baseLine"></p>
 <a data-maps data-rating-or-maps href="#" style="display: inline-block; background: #FFFFFF; color: #0B0F1A; text-decoration: none; padding: 14px 20px; border-radius: 10px; font-weight: 700">See us on Google</a>
@@ -236,8 +229,9 @@ var svc=(D.services||[]).slice(0,3);
 if(svc.length<4&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
 document.querySelector('[data-services]').innerHTML=svc.map(function(x){var dk=x.dark;return '<div class="rv lift" style="background:'+(dk?'#0B0F1A':'#FFFFFF')+';color:'+(dk?'#FFFFFF':'inherit')+';border:1px solid '+(dk?'#0B0F1A':'#DCE5F1')+';border-radius:18px;padding:30px"><div style="width:52px;height:52px;border-radius:14px;background:'+(dk?'rgba(34,197,94,.16)':'#FEF9C3')+';display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="'+(dk?'#4ADE80':'#A16207')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[x.icon]||IC.wrench)+'</svg></div><h3 style="font-family:Archivo,sans-serif;font-size:24px;margin:18px 0 8px">'+esc(x.title)+'</h3><p style="margin:0;color:'+(dk?'#CBD5E1':'#4A5D78')+';line-height:1.6">'+esc(x.text)+'</p></div>'}).join('');
 var P=(D.photos||[]).filter(Boolean);
-if(P.length>=3){document.querySelector('[data-gallery]').style.display='block';document.querySelectorAll('[data-photo]').forEach(function(im){var k=+im.getAttribute('data-photo');im.src=P[k];im.alt=D.name+' photo';im.loading='lazy'})}
-if(P.length){var hb2=document.querySelector('[data-howbg]');hb2.style.backgroundImage='url("'+(P[3]||P[1]||P[0]).replace(/"/g,'')+'")';hb2.style.display='block'}
+if(P[0]){var w=document.querySelector('[data-p1]');w.style.display='block';var im=w.querySelector('img');im.src=P[0];im.alt=D.name;im.loading='lazy'}
+if(P[1]){var hb2=document.querySelector('[data-howbg]');hb2.style.backgroundImage='url("'+P[1].replace(/"/g,'')+'")';hb2.style.display='block'}
+if(P[2]){var ac=document.querySelector('[data-areacard]');if(ac){var bg=document.createElement('div');bg.className='howbg';bg.style.opacity='.28';bg.style.backgroundImage='url("'+P[2].replace(/"/g,'')+'")';ac.insertBefore(bg,ac.firstChild);[].forEach.call(ac.children,function(c){if(c!==bg){c.style.position='relative'}})}}
 var hb=document.querySelector('[data-hours]');
 if(hasHours){hb.innerHTML=['mon','tue','wed','thu','fri','sat','sun'].map(function(d){var hs=byDay[d],t=!hs?'Closed':hs.some(is24)?'Open 24 hours':hs.map(function(h){return fmt(h.open)+' – '+fmt(h.close)}).join(', ');return '<span'+(d===today?' style="font-weight:700"':'')+'>'+NAMES[d]+(d===today?' (today)':'')+'</span><strong>'+t+'</strong>'}).join('')}
 else{hb.closest('.rv').style.display='none'}

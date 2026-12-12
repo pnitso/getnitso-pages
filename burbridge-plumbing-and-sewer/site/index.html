@@ -22,6 +22,11 @@ body{margin:0;background:#F5F8FC}
 @keyframes rain{0%{transform:translate(0,-10px);opacity:0}30%{opacity:1}100%{transform:translate(-10px,60px);opacity:0}}
 @keyframes turn{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes ring{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-16deg)}10%,20%,30%{transform:rotate(16deg)}}.ring{transform-origin:50% 50%;animation:ring 2.2s ease-in-out infinite}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+.ph{position:relative;overflow:hidden;border-radius:20px;background:#1E293B}.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+.howbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;animation:kb 18s ease-in-out infinite alternate}
+@media (max-width:720px){.gal{grid-template-columns:1fr!important}.gal .big{grid-row:auto!important;height:260px!important}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -109,6 +114,13 @@ body{margin:0;background:#F5F8FC}
 <span data-marquee></span></div>
 </div>
 
+<section data-gallery style="display: none; padding: 72px 24px 0">
+<div class="gal rv" style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 220px 220px; gap: 18px">
+<div class="ph big" style="grid-row: span 2"><img data-photo="0" alt=""></div>
+<div class="ph" style="height: 220px"><img data-photo="1" alt=""></div>
+<div class="ph" style="height: 220px"><img data-photo="2" alt=""></div>
+</div>
+</section>
 <section id="services" style="padding: 92px 24px">
 <div style="max-width: 1200px; margin: 0 auto">
 <div class="rv" style="max-width: 700px">
@@ -119,8 +131,8 @@ body{margin:0;background:#F5F8FC}
 </div>
 </section>
 
-<section id="how" style="background: #0A1A2F; color: #FFFFFF; padding: 88px 24px">
-<div style="max-width: 1200px; margin: 0 auto">
+<section id="how" style="position: relative; overflow: hidden; background: #0A1A2F; color: #FFFFFF; padding: 88px 24px"><div class="howbg" data-howbg style="display: none"></div>
+<div style="max-width: 1200px; margin: 0 auto; position: relative">
 <div class="rv" style="text-align: center; max-width: 640px; margin: 0 auto">
 <div style="color: #60A5FA; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">How it works</div>
 <h2 style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(34px, 4.4vw, 50px); line-height: 1.02; margin: 12px 0 0">Fixed in three steps</h2>
@@ -181,7 +193,7 @@ body{margin:0;background:#F5F8FC}
 </div>
 
 
-<script id="site-data" type="application/json">{"name": "Burbridge Plumbing & Sewer", "initials": "BP", "trade_label": "Plumber", "headline": "Plumbing and sewer repair in Seattle, every day", "phone": "(206) 317-8163", "tel": "+12063178163", "city": "Seattle", "street": "3219 Franklin Ave E #4", "address": "3219 Franklin Ave E #4, Seattle, WA 98102", "maps": "https://www.google.com/maps?cid=4772903273611329891", "rating": 5, "reviews": 1, "color": "#2563EB", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Plumbing repair", "text": "Leaks, drips and broken fixtures. Call and tell us what's wrong.", "icon": "drop"}, {"title": "Sewer service", "text": "Sewer is part of our name and our work. Call and tell us what's happening.", "icon": "pipe"}], "tags": ["Plumbing", "Sewer"], "faq": [["Do you do sewer work?", "Yes, plumbing and sewer are what we do. Call and tell us about the problem."]], "slug": "burbridge-plumbing-and-sewer", "lead": "lead_gd56pqnUBpYuuBXZSCZhfYGK9THauCI2j8OUIcHrhZd", "svc_head": "Plumbing and sewer, handled"}</script>
+<script id="site-data" type="application/json">{"name": "Burbridge Plumbing & Sewer", "initials": "BP", "trade_label": "Plumber", "headline": "Plumbing and sewer repair in Seattle, every day", "phone": "(206) 317-8163", "tel": "+12063178163", "city": "Seattle", "street": "3219 Franklin Ave E #4", "address": "3219 Franklin Ave E #4, Seattle, WA 98102", "maps": "https://www.google.com/maps?cid=4772903273611329891", "rating": 5, "reviews": 1, "color": "#2563EB", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Plumbing repair", "text": "Leaks, drips and broken fixtures. Call and tell us what's wrong.", "icon": "drop"}, {"title": "Sewer service", "text": "Sewer is part of our name and our work. Call and tell us what's happening.", "icon": "pipe"}], "tags": ["Plumbing", "Sewer"], "faq": [["Do you do sewer work?", "Yes, plumbing and sewer are what we do. Call and tell us about the problem."]], "slug": "burbridge-plumbing-and-sewer", "lead": "lead_gd56pqnUBpYuuBXZSCZhfYGK9THauCI2j8OUIcHrhZd", "svc_head": "Plumbing and sewer, handled", "photos": ["https://webdesign.so/example-assets/niche-plumbing/hero.webp", "https://webdesign.so/example-assets/niche-plumbing/about.webp", "https://webdesign.so/example-assets/niche-plumbing/band.webp", "https://webdesign.so/example-assets/niche-plumbing/band.webp"]}</script>
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('site-data').textContent);
@@ -221,6 +233,9 @@ var IC={drop:'<path d="M12 2.7c3 3.7 6 7 6 10.3a6 6 0 0 1-12 0c0-3.3 3-6.6 6-10.
 var svc=(D.services||[]).slice(0,3);
 if(svc.length<4&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
 document.querySelector('[data-services]').innerHTML=svc.map(function(x){var dk=x.dark;return '<div class="rv lift" style="background:'+(dk?'#0A1A2F':'#FFFFFF')+';color:'+(dk?'#FFFFFF':'inherit')+';border:1px solid '+(dk?'#0A1A2F':'#DCE5F1')+';border-radius:18px;padding:30px"><div style="width:52px;height:52px;border-radius:14px;background:'+(dk?'rgba(34,197,94,.16)':'#EFF6FF')+';display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="'+(dk?'#4ADE80':'var(--c)')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[x.icon]||IC.wrench)+'</svg></div><h3 style="font-family:Archivo,sans-serif;font-size:24px;margin:18px 0 8px">'+esc(x.title)+'</h3><p style="margin:0;color:'+(dk?'#C7D4E6':'#4A5D78')+';line-height:1.6">'+esc(x.text)+'</p></div>'}).join('');
+var P=(D.photos||[]).filter(Boolean);
+if(P.length>=3){document.querySelector('[data-gallery]').style.display='block';document.querySelectorAll('[data-photo]').forEach(function(im){var k=+im.getAttribute('data-photo');im.src=P[k];im.alt=D.name+' photo';im.loading='lazy'})}
+if(P.length){var hb2=document.querySelector('[data-howbg]');hb2.style.backgroundImage='url("'+(P[3]||P[1]||P[0]).replace(/"/g,'')+'")';hb2.style.display='block'}
 var hb=document.querySelector('[data-hours]');
 if(hasHours){hb.innerHTML=['mon','tue','wed','thu','fri','sat','sun'].map(function(d){var hs=byDay[d],t=!hs?'Closed':hs.some(is24)?'Open 24 hours':hs.map(function(h){return fmt(h.open)+' – '+fmt(h.close)}).join(', ');return '<span'+(d===today?' style="font-weight:700"':'')+'>'+NAMES[d]+(d===today?' (today)':'')+'</span><strong>'+t+'</strong>'}).join('')}
 else{hb.closest('.rv').style.display='none'}

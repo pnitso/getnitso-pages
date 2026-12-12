@@ -31,6 +31,7 @@ a{color:#1D5BF0}a:hover{color:#0B3FB8}
 .cta::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3s ease-in-out infinite}
 .rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
 .lift{transition:transform .25s,box-shadow .25s}.lift:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(11,27,43,.14)}
+@media (max-width:720px){.tb{display:none!important}.nl{display:none!important}.cb{padding:12px 16px!important}.cbx{display:none}.hdr{flex-wrap:nowrap!important}.lg{font-size:20px!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -40,7 +41,7 @@ a{color:#1D5BF0}a:hover{color:#0B3FB8}
 
 <div style="font-family: Inter, system-ui, sans-serif; color: #0B1B2B; min-width: 0">
 
-<div style="background: #07131F; color: #B8C4D3; font-size: 13px; padding: 10px 24px">
+<div class="tb" style="background: #07131F; color: #B8C4D3; font-size: 13px; padding: 10px 24px">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between">
 <span>85 S Orcas St, Seattle, WA 98108</span>
 <span style="display: flex; flex-wrap: wrap; gap: 8px 24px"><a href="tel:2067639911" style="color: #FFFFFF; text-decoration: none">(206) 763-9911</a><a href="mailto:office@airtecco.com" style="color: #FFFFFF; text-decoration: none">office@airtecco.com</a></span>
@@ -48,17 +49,17 @@ a{color:#1D5BF0}a:hover{color:#0B3FB8}
 </div>
 
 <header style="background: #0B1B2B; padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,.08)">
-<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div class="hdr" style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#1D5BF0"></rect><path d="M9 26c5-8 9-8 11-4s6 4 11-4" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M9 18c5-8 9-8 11-4s6 4 11-4" stroke="#9EC0FF" stroke-width="3" fill="none" stroke-linecap="round"></path></svg>
-<span style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: .04em">AIR TEC <span style="color: #7FA8FF">COMPANY</span></span>
+<span class="lg" style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: .04em">AIR TEC <span style="color: #7FA8FF">COMPANY</span></span>
 </a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; font-size: 15px; font-weight: 500">
-<a href="#top" style="color: #FFFFFF; text-decoration: none">Home</a>
-<a href="#about" style="color: #C9D3E0; text-decoration: none">About Us</a>
-<a href="#manufacturers" style="color: #C9D3E0; text-decoration: none">Manufacturers</a>
-<a href="#contact" style="color: #C9D3E0; text-decoration: none">Contact</a>
-<a href="tel:2067639911" style="background: #1D5BF0; color: #FFFFFF; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-weight: 600">Call (206) 763-9911</a>
+<a class="nl" href="#top" style="color: #FFFFFF; text-decoration: none">Home</a>
+<a class="nl" href="#about" style="color: #C9D3E0; text-decoration: none">About Us</a>
+<a class="nl" href="#manufacturers" style="color: #C9D3E0; text-decoration: none">Manufacturers</a>
+<a class="nl" href="#contact" style="color: #C9D3E0; text-decoration: none">Contact</a>
+<a class="cb" href="tel:2067639911" style="background: #1D5BF0; color: #FFFFFF; text-decoration: none; padding: 12px 18px; border-radius: 8px; font-weight: 600; white-space: nowrap">Call<span class="cbx"> (206) 763-9911</span></a>
 </nav>
 </div>
 </header>

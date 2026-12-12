@@ -13,3 +13,26 @@ One-page summaries sent to prospects with their free preview site, served at get
 - getnitso.com/free-preview/ : the public form (for ads). getnitso.com/free-preview/thanks/ : the "being built" page.
 - functions/api/preview.js : Cloudflare Pages Function. Creates a Close lead with status "Preview requested" (plus a contact with the mobile number and consent note). Needs the CLOSE_API_KEY secret set in Cloudflare (Pages > getnitso-pages > Settings > Variables and Secrets). The key is never stored in this repo.
 - An hourly scheduled task builds the site and prospect page for each "Preview requested" lead, sets it to "Preview ready" and drafts the text in Slack #leads-hot.
+
+## Nitso sites (our own trade templates)
+
+For trades that have a template in `_template/<trade>-site.html` (so far: `plumber-site.html`),
+the robots build the business's website here instead of sending the webdesign.so preview.
+
+1. Make a JSON file with ONLY real facts from webdesign.so (get_lead / get_site):
+   - `name`, `initials` (2 letters), `trade_label` ("Plumber"), `headline` (the site's headline from get_site),
+   - `phone` like "(206) 317-8163", `tel` like "+12063178163", `city`, `street`, `address`, `maps` (the maps_url),
+   - `rating` and `reviews` only if it has a Google rating (else leave them out), `color` (the polish button color),
+   - `tz` "America/Los_Angeles", `hours` exactly as get_lead's listing.hours (leave out if none),
+   - `services`: 1–2 cards `{title, text, icon}` (icon: drop, pipe, flame, wrench) based only on the trade and words in
+     the business name (e.g. "Sewer" in the name -> a Sewer service card; "Water Heater" -> water heater card).
+     Plain, general wording; no prices, years, licences or guarantees. A third "hours" card is added automatically.
+   - `tags`: 1–3 short words for the scrolling strip (e.g. ["Plumbing","Sewer"]), optional `faq`: [[question, answer]] from real facts only,
+   - `slug` (same slug as the prospect page) and `lead` (the Close lead id, so opens are tracked).
+2. `python3 tools/make_site.py _template/plumber-site.html data.json <slug>/site/index.html`
+3. The site lives at `https://getnitso.com/<slug>/site/`. On the prospect page, set PREVIEW_URL to that link and
+   PREVIEW_HOST to `getnitso.com/<slug>/site`.
+
+Open tracking: when someone opens the site (real browser, not a link preview), `functions/api/open.js` moves the
+Close lead from Potential/Contacted to "Opened Site (Warm)" and adds a note. Peter can add `?me=1` to the link once
+on his own phone so his own visits are never counted.

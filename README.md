@@ -16,7 +16,7 @@ One-page summaries sent to prospects with their free preview site, served at get
 
 ## Nitso sites (our own trade templates)
 
-For trades that have a template in `_template/<trade>-site.html` (so far: `plumber-site.html`),
+For trades that have a template in `_template/<trade>-site.html` (so far: `plumber-site.html` for plumbers and `electrician-site.html` for electricians),
 the robots build the business's website here instead of sending the webdesign.so preview.
 
 1. Make a JSON file with ONLY real facts from webdesign.so (get_lead / get_site):
@@ -24,12 +24,14 @@ the robots build the business's website here instead of sending the webdesign.so
    - `phone` like "(206) 317-8163", `tel` like "+12063178163", `city`, `street`, `address`, `maps` (the maps_url),
    - `rating` and `reviews` only if it has a Google rating (else leave them out), `color` (the polish button color),
    - `tz` "America/Los_Angeles", `hours` exactly as get_lead's listing.hours (leave out if none),
-   - `services`: 1–2 cards `{title, text, icon}` (icon: drop, pipe, flame, wrench) based only on the trade and words in
+   - `services`: 1–2 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car) based only on the trade and words in
      the business name (e.g. "Sewer" in the name -> a Sewer service card; "Water Heater" -> water heater card).
      Plain, general wording; no prices, years, licences or guarantees. A third "hours" card is added automatically.
+   - `svc_head`: optional services heading (default "Plumbing, handled"; e.g. "Plumbing and sewer, handled" when the name says Sewer),
    - `tags`: 1–3 short words for the scrolling strip (e.g. ["Plumbing","Sewer"]), optional `faq`: [[question, answer]] from real facts only,
    - `slug` (same slug as the prospect page) and `lead` (the Close lead id, so opens are tracked).
-2. `python3 tools/make_site.py _template/plumber-site.html data.json <slug>/site/index.html`
+2. `python3 tools/make_site.py _template/<trade>-site.html data.json <slug>/site/index.html`
+   Optional keys: `intro` (one sentence under the headline), `area` (e.g. "Serving Seattle and the Puget Sound" only if their listing says so). Up to 3 services; the hours card is added as a 4th. Services may come from the business's own listing description (get_lead listing.untrusted_description), reworded plainly, never copying claims like licensed or insured.
 3. The site lives at `https://getnitso.com/<slug>/site/`. On the prospect page, set PREVIEW_URL to that link and
    PREVIEW_HOST to `getnitso.com/<slug>/site`.
 

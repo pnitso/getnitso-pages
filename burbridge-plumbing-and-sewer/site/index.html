@@ -113,7 +113,7 @@ body{margin:0;background:#F5F8FC}
 <div style="max-width: 1200px; margin: 0 auto">
 <div class="rv" style="max-width: 700px">
 <div style="color: var(--c); font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase">What we do</div>
-<h2 style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; letter-spacing: -.01em; margin: 12px 0 0">Plumbing and sewer, handled</h2>
+<h2 style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(34px, 4.4vw, 52px); line-height: 1.02; letter-spacing: -.01em; margin: 12px 0 0" data-k="svcHead"></h2>
 </div>
 <div data-services style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; margin-top: 44px"></div>
 </div>
@@ -181,7 +181,7 @@ body{margin:0;background:#F5F8FC}
 </div>
 
 
-<script id="site-data" type="application/json">{"name": "Burbridge Plumbing & Sewer", "initials": "BP", "trade_label": "Plumber", "headline": "Plumbing and sewer repair in Seattle, every day", "phone": "(206) 317-8163", "tel": "+12063178163", "city": "Seattle", "street": "3219 Franklin Ave E #4", "address": "3219 Franklin Ave E #4, Seattle, WA 98102", "maps": "https://www.google.com/maps?cid=4772903273611329891", "rating": 5, "reviews": 1, "color": "#2563EB", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Plumbing repair", "text": "Leaks, drips and broken fixtures. Call and tell us what's wrong.", "icon": "drop"}, {"title": "Sewer service", "text": "Sewer is part of our name and our work. Call and tell us what's happening.", "icon": "pipe"}], "tags": ["Plumbing", "Sewer"], "faq": [["Do you do sewer work?", "Yes, plumbing and sewer are what we do. Call and tell us about the problem."]], "slug": "burbridge-plumbing-and-sewer", "lead": "lead_gd56pqnUBpYuuBXZSCZhfYGK9THauCI2j8OUIcHrhZd"}</script>
+<script id="site-data" type="application/json">{"name": "Burbridge Plumbing & Sewer", "initials": "BP", "trade_label": "Plumber", "headline": "Plumbing and sewer repair in Seattle, every day", "phone": "(206) 317-8163", "tel": "+12063178163", "city": "Seattle", "street": "3219 Franklin Ave E #4", "address": "3219 Franklin Ave E #4, Seattle, WA 98102", "maps": "https://www.google.com/maps?cid=4772903273611329891", "rating": 5, "reviews": 1, "color": "#2563EB", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Plumbing repair", "text": "Leaks, drips and broken fixtures. Call and tell us what's wrong.", "icon": "drop"}, {"title": "Sewer service", "text": "Sewer is part of our name and our work. Call and tell us what's happening.", "icon": "pipe"}], "tags": ["Plumbing", "Sewer"], "faq": [["Do you do sewer work?", "Yes, plumbing and sewer are what we do. Call and tell us about the problem."]], "slug": "burbridge-plumbing-and-sewer", "lead": "lead_gd56pqnUBpYuuBXZSCZhfYGK9THauCI2j8OUIcHrhZd", "svc_head": "Plumbing and sewer, handled"}</script>
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('site-data').textContent);
@@ -201,12 +201,12 @@ var openText=all24?'Open now · 24 hours, 7 days':open?'Open now · until '+fmt(
 var r=D.rating,n=D.reviews||0,stars=r?'★★★★★'.slice(0,Math.round(r))+'☆☆☆☆☆'.slice(0,5-Math.round(r)):'';
 var city=D.city,phone=D.phone;
 var head=(D.headline||('Plumbing in '+city)).trim(),hw=head.split(' '),cut=Math.max(1,hw.length-2);
-var V={name:D.name,initials:D.initials,phone:phone,city:city,street:D.street||'',address:D.address||'',
+var V={svcHead:D.svc_head||'Plumbing, handled',name:D.name,initials:D.initials,phone:phone,city:city,street:D.street||'',address:D.address||'',
 headA:hw.slice(0,cut).join(' '),headB:hw.slice(cut).join(' '),
 intro:'Leak, clog or burst pipe? Call '+D.name+(all24?' any hour, day or night,':'')+' and tell us what’s going on.',
 openText:openText,openShort:all24||open?'Open now':'Closed now',stars:stars,ratingShort:r?r.toFixed(1)+' on Google':'',ratingNum:r?r.toFixed(1):'',
 ratingLong:r?'Rated '+r.toFixed(1)+' on Google ('+n+' review'+(n===1?'':'s')+') · See reviews':'',
-anyTime:all24?', any time':'',areaLine:'Serving '+city+' and nearby',baseLine:D.address?'Based at '+D.address:'',
+anyTime:all24?', any time':'',areaLine:D.area||('Serving '+city+' and nearby'),baseLine:D.address?'Based at '+D.address:'',
 ctaLine:all24?'We pick up 24 hours a day.':'Call us and tell us what’s going on.'};
 document.querySelectorAll('[data-k]').forEach(function(e){var v=V[e.getAttribute('data-k')];e.textContent=v==null?'':v});
 document.querySelectorAll('[data-tel]').forEach(function(e){e.href='tel:'+D.tel});
@@ -219,7 +219,7 @@ var mq=(all24?['Open 24 hours','7 days a week']:[]).concat(D.tags||['Plumbing'])
 var m=mq.map(function(t){return '<span>'+esc(t)+' ●</span>'}).join('');document.querySelector('[data-marquee]').outerHTML=m+m.replace(/<span>/g,'<span aria-hidden="true">');
 var IC={drop:'<path d="M12 2.7c3 3.7 6 7 6 10.3a6 6 0 0 1-12 0c0-3.3 3-6.6 6-10.3z"></path>',pipe:'<path d="M3 7h6v4h6V7h6"></path><path d="M9 11v6h6v-6"></path><path d="M3 17h18"></path>',clock:'<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',flame:'<path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z"></path>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"></path>'};
 var svc=(D.services||[]).slice(0,3);
-if(svc.length<3&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
+if(svc.length<4&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
 document.querySelector('[data-services]').innerHTML=svc.map(function(x){var dk=x.dark;return '<div class="rv lift" style="background:'+(dk?'#0A1A2F':'#FFFFFF')+';color:'+(dk?'#FFFFFF':'inherit')+';border:1px solid '+(dk?'#0A1A2F':'#DCE5F1')+';border-radius:18px;padding:30px"><div style="width:52px;height:52px;border-radius:14px;background:'+(dk?'rgba(34,197,94,.16)':'#EFF6FF')+';display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="'+(dk?'#4ADE80':'var(--c)')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[x.icon]||IC.wrench)+'</svg></div><h3 style="font-family:Archivo,sans-serif;font-size:24px;margin:18px 0 8px">'+esc(x.title)+'</h3><p style="margin:0;color:'+(dk?'#C7D4E6':'#4A5D78')+';line-height:1.6">'+esc(x.text)+'</p></div>'}).join('');
 var hb=document.querySelector('[data-hours]');
 if(hasHours){hb.innerHTML=['mon','tue','wed','thu','fri','sat','sun'].map(function(d){var hs=byDay[d],t=!hs?'Closed':hs.some(is24)?'Open 24 hours':hs.map(function(h){return fmt(h.open)+' – '+fmt(h.close)}).join(', ');return '<span'+(d===today?' style="font-weight:700"':'')+'>'+NAMES[d]+(d===today?' (today)':'')+'</span><strong>'+t+'</strong>'}).join('')}

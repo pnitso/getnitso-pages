@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Waddle Plumbing | Plumbing fixed, no quackery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--v:#5B21FF;--v2:#4313D9;--vd:#2A0A99;--y:#FFE234;--y2:#F5CF00;--ink:#160F3A;--lil:#F3EFFF;--mut:#5D5683;--r:22px;--spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;overflow-x:clip;background:#FAF8FF;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.disp{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-.02em;line-height:.98;margin:0}
+.it{font-style:italic}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;border-radius:999px;border:0;font:700 16px/1 Inter,sans-serif;text-decoration:none;cursor:pointer;transition:transform .12s var(--out),box-shadow .2s}
+.btn:active{transform:scale(.96)}
+.btn-y{background:var(--y);color:var(--ink);box-shadow:0 4px 0 var(--y2)}
+.btn-v{background:var(--v);color:#fff;box-shadow:0 4px 0 var(--vd)}
+.btn-w{background:#fff;color:var(--ink);box-shadow:0 4px 0 #D9D2F5}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font:700 13px/1 Inter,sans-serif}
+.eyebrow{display:inline-block;font:800 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--v);background:var(--lil);padding:7px 11px;border-radius:8px}
+.hl{background:var(--y);color:var(--ink);padding:0 .12em;border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* mascot */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wave{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(12deg)}}
+.duck{animation:bob 3s ease-in-out infinite}
+.duck .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.duck .tool{transform-box:view-box;transform-origin:150px 150px;animation:wave 1.6s ease-in-out infinite}
+/* hero */
+.hero{background:radial-gradient(800px 500px at 85% 10%,#7A47FF,var(--v) 55%,var(--v2));color:#fff;border-radius:0 0 34px 34px;padding:18px 0 34px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1.5px,transparent 1.6px);background-size:22px 22px;mask-image:linear-gradient(180deg,#000,transparent 70%);pointer-events:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo b{font:900 italic 22px/1 Archivo,sans-serif;letter-spacing:-.02em}
+.logo small{display:block;font:800 9px/1 Inter;letter-spacing:.24em;color:var(--y);margin-top:3px}
+.heroGrid>*{min-width:0}.heroGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;margin-top:22px;position:relative}
+.hero h1{font-size:clamp(44px,8vw,84px);font-style:italic}
+.hero h1 .y{color:var(--y)}
+.hero p.lede{font-size:18px;color:#E7E0FF;max-width:520px;margin:16px 0 0}
+.zip{background:#fff;color:var(--ink);border-radius:var(--r);padding:20px;margin-top:22px;max-width:520px;box-shadow:0 20px 50px rgba(20,0,90,.35)}
+.zip h3{font-size:22px;font-style:italic}
+.zip .row{display:flex;gap:10px;margin-top:12px}
+.zip input{flex:1;min-width:0;height:54px;border:2px solid #DAD3F7;border-radius:14px;padding:0 16px;font:600 18px Inter;color:var(--ink);transition:border-color .15s}
+.zip input:focus{outline:0;border-color:var(--v)}
+.zres{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--out)}
+.zres.open{grid-template-rows:1fr}
+.zres>div{overflow:hidden}
+.zbox{margin-top:12px;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.zbox.ok{background:var(--y)}.zbox.no{background:#FFE7E2}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,226,52,.9)}100%{box-shadow:0 0 0 18px rgba(255,226,52,0)}}
+.pulse{animation:ring .7s ease-out}
+.stars{color:var(--y2);letter-spacing:2px}
+.rating{display:flex;align-items:center;gap:8px;margin-top:14px;font:600 14px Inter;color:#E7E0FF}
+.rating .stars{color:var(--y)}
+.heroDuck{display:flex;justify-content:center}
+.heroDuck svg{width:min(380px,100%);height:auto;filter:drop-shadow(0 24px 30px rgba(20,0,90,.35))}
+/* marquee */
+.marq{background:var(--y);overflow:hidden;margin:-18px 0 0;padding:28px 0 12px;position:relative;z-index:-1}
+.marq .t{display:flex;gap:34px;width:max-content;animation:mq 26s linear infinite;font:900 italic 20px/1 Archivo;color:var(--ink)}
+.marq span::after{content:"✦";margin-left:34px;color:var(--v)}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* sections */
+section.s{padding:70px 0 10px}
+.sh{max-width:640px}
+.sh h2{font-size:clamp(36px,6vw,56px);font-style:italic;margin-top:12px}
+.sh h2 em{color:var(--v);font-style:italic}
+.sh p{color:var(--mut);font-size:17px;margin:12px 0 0}
+.reveal{-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 55%);mask-image:linear-gradient(180deg,#000 45%,transparent 55%);-webkit-mask-size:100% 220%;mask-size:100% 220%;-webkit-mask-position:0 100%;mask-position:0 100%;transform:translateY(14px);transition:-webkit-mask-position .9s var(--out),mask-position .9s var(--out),transform .9s var(--out)}
+.reveal.in{-webkit-mask-position:0 0;mask-position:0 0;transform:none}
+/* rails */
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 20px 30px;margin:0 -20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(300px,80vw);scroll-snap-align:start;background:#fff;border-radius:var(--r);box-shadow:0 2px 0 #E6E0FA,0 10px 30px rgba(40,10,140,.08);overflow:hidden;position:relative;transition:transform .2s var(--out)}
+.card .art{height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .tag{position:absolute;top:12px;left:12px;background:var(--y);color:var(--ink);font:800 12px/1 Inter;padding:7px 10px;border-radius:999px}
+.card .bd{padding:16px 18px 18px}
+.card h3{font-size:22px;font-style:italic}
+.card p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.card .from{margin-top:12px;font:700 14px Inter;color:var(--mut)}.card .from b{color:var(--ink);font-size:18px}
+.card .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--out)}
+.card .more>div{overflow:hidden}
+.card.open .more{grid-template-rows:1fr}
+.card .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;cursor:pointer;font:700 20px/1 Inter;color:var(--ink);transition:transform .3s var(--spring)}
+.card.open .x{transform:rotate(45deg)}
+.rail.focus .card:not(.open){opacity:.35;transform:scale(.97)}
+/* calculator */
+.calc{background:var(--v);color:#fff;border-radius:28px;padding:24px;margin-top:26px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;position:relative;overflow:hidden}
+.lab{font:800 12px/1 Inter;letter-spacing:.14em;text-transform:uppercase;color:#CFC2FF}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 15px Inter;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--y);border-color:var(--y);color:var(--ink)}
+.calc .slab{margin-top:22px}
+.calc .val{font:900 italic 30px/1 Archivo;margin-top:8px}
+input[type=range]{width:100%;margin-top:12px;accent-color:var(--y);height:28px}
+.est{background:#fff;color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.est .num{font:900 italic clamp(44px,7vw,64px)/1 Archivo;color:var(--v)}
+.est small{color:var(--mut)}
+/* quote */
+.quote{background:var(--y);border-radius:28px;padding:24px;margin-top:26px;position:relative;max-width:760px}
+.bar{height:10px;background:rgba(22,15,58,.12);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:33%;background:var(--v);border-radius:99px;transition:width .45s var(--out)}
+.step{display:none}.step.on{display:block;animation:stepIn .35s var(--out)}
+@keyframes stepIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.quote h3{font-size:28px;font-style:italic;margin:18px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{min-height:58px;border-radius:16px;border:2px solid var(--ink);background:#fff;font:700 16px Inter;color:var(--ink);cursor:pointer}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+.field{display:grid;gap:6px;margin-bottom:10px;font:700 14px Inter}
+.field input{height:54px;border:2px solid var(--ink);border-radius:14px;padding:0 14px;font:500 17px Inter;background:#fff}
+.qnav{display:flex;gap:10px;margin-top:16px}
+.back{width:54px;height:54px;border-radius:50%;border:2px solid var(--ink);background:transparent;font:700 20px Inter;cursor:pointer}
+.done{text-align:center;padding:10px 0}
+.check{width:84px;height:84px;margin:0 auto;border-radius:50%;background:var(--v);display:flex;align-items:center;justify-content:center}
+.check svg{transition:opacity .35s,transform .45s var(--spring),filter .35s}
+/* faq */
+.faq{max-width:760px;margin-top:22px;display:grid;gap:10px}
+.qa{background:#fff;border-radius:18px;box-shadow:0 2px 0 #E6E0FA}
+.qa button{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:none;border:0;padding:16px 18px;font:700 17px Inter;color:var(--ink);text-align:left;cursor:pointer}
+.ic{position:relative;width:34px;height:34px;flex:none;border-radius:50%;background:var(--lil)}
+.ic svg{position:absolute;inset:7px;transition:opacity .25s,transform .3s var(--out),filter .25s}
+.ic .m{opacity:0;transform:scale(.5) rotate(-90deg);filter:blur(4px)}
+.qa.open .ic{background:var(--y)}
+.qa.open .ic .p{opacity:0;transform:scale(.5) rotate(90deg);filter:blur(4px)}
+.qa.open .ic .m{opacity:1;transform:none;filter:none}
+.qa .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--out)}
+.qa.open .a{grid-template-rows:1fr}
+.qa .a>div{overflow:hidden}.qa .a p{margin:0;padding:0 18px 18px;color:var(--mut)}
+/* reviews */
+.revs{background:var(--v);color:#fff;border-radius:28px;padding:26px 0 24px;margin-top:26px;overflow:hidden;position:relative}
+.revtop{display:flex;align-items:center;gap:10px;padding:0 24px}
+.track{display:flex;gap:16px;padding:20px 24px;touch-action:pan-y;cursor:grab;will-change:transform}
+.rv{flex:0 0 min(340px,78vw);background:#fff;color:var(--ink);border-radius:20px;padding:20px;user-select:none}
+.rv q{display:block;font:600 17px/1.5 Inter;quotes:"\201C" "\201D";margin:10px 0 14px}
+.who{display:flex;align-items:center;gap:10px;font:700 14px Inter}.who span{color:var(--mut);font-weight:500}
+.av{width:36px;height:36px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font:800 14px Inter}
+.rnav{display:flex;align-items:center;gap:10px;padding:0 24px}
+.rnav button{width:50px;height:50px;border-radius:50%;border:0;background:var(--y);font:800 20px Inter;color:var(--ink);cursor:pointer}
+.rnav span{font:700 14px Inter;color:#E1D8FF}
+/* footer */
+footer{background:var(--v2);color:#fff;border-radius:34px 34px 0 0;margin-top:70px;padding:50px 0 120px;text-align:center;position:relative;overflow:hidden}
+footer h2{font-size:clamp(40px,7vw,72px);font-style:italic;margin-top:10px}
+footer h2 em{color:var(--y)}
+.fcta{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:24px auto 0}
+.small{color:#CFC2FF;font-size:14px;margin-top:22px}
+/* sticky bar */
+.sbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20;padding:8px;background:rgba(22,15,58,.88);backdrop-filter:blur(10px);border-radius:999px;transform:translateY(140%);transition:transform .4s var(--spring)}
+.sbar.on{transform:none}
+.sbar .btn{flex:1;min-height:52px}
+.sbar .call{flex:0 0 auto;padding:0 20px}
+@media (min-width:900px){.sbar{max-width:460px;left:auto;right:24px}}
+@media (max-width:820px){.top .pill{white-space:nowrap;font-size:12px;padding:8px 11px}.bk::before{content:"Booking this week"}.bk{font-size:0}.bk::before{font-size:12px}.heroGrid,.calc{grid-template-columns:1fr}.heroDuck{order:-1;margin:-6px 0 -30px}.heroDuck svg{width:230px}.opts{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{-webkit-mask-image:none;mask-image:none;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="duck" viewBox="0 0 220 230">
+<ellipse cx="108" cy="222" rx="62" ry="7" fill="rgba(0,0,0,.18)"></ellipse>
+<g stroke="#160F3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M80 205 q-14 12 -30 8 q8 -12 26 -16z" fill="#FF8A1F"></path><path d="M136 205 q14 12 30 8 q-8 -12 -26 -16z" fill="#FF8A1F"></path>
+<path d="M46 160 C40 112 70 100 108 100 C150 100 176 116 170 162 C166 196 138 212 108 212 C76 212 50 196 46 160Z" fill="#FFD93B"></path>
+<path d="M78 150 C78 132 138 132 138 150 L138 200 C124 208 92 208 78 200Z" fill="#3B82F6"></path>
+<path d="M78 150 L64 118 M138 150 L152 118" fill="none"></path>
+<rect x="96" y="158" width="24" height="18" rx="4" fill="#2563EB"></rect>
+<circle cx="84" cy="154" r="4" fill="#FFE234" stroke-width="3"></circle><circle cx="132" cy="154" r="4" fill="#FFE234" stroke-width="3"></circle>
+<circle cx="108" cy="78" r="50" fill="#FFD93B"></circle>
+<path d="M56 66 C58 22 158 22 160 66Z" fill="#5B21FF"></path>
+<path d="M48 64 h120 a6 6 0 0 1 0 12 h-120 a6 6 0 0 1 0 -12z" fill="#4313D9"></path>
+<path d="M100 30 h16 v34 h-16z" fill="#FFE234" stroke-width="4"></path>
+<path d="M112 94 C112 84 160 84 164 96 C160 104 124 106 112 100Z" fill="#FF8A1F"></path>
+<path d="M114 100 C126 110 154 110 158 102" fill="#F06A00"></path>
+</g>
+<g class="eye"><ellipse cx="90" cy="80" rx="11" ry="13" fill="#fff" stroke="#160F3A" stroke-width="4"></ellipse><circle cx="93" cy="82" r="6" fill="#160F3A"></circle><circle cx="95" cy="79" r="2" fill="#fff"></circle></g>
+<g class="eye"><ellipse cx="122" cy="80" rx="11" ry="13" fill="#fff" stroke="#160F3A" stroke-width="4"></ellipse><circle cx="125" cy="82" r="6" fill="#160F3A"></circle><circle cx="127" cy="79" r="2" fill="#fff"></circle></g>
+<ellipse cx="76" cy="98" rx="8" ry="5" fill="#FF9EB5" opacity=".8"></ellipse>
+<path d="M70 132 q-18 6 -20 24 q14 4 26 -8z" fill="#F5C518" stroke="#160F3A" stroke-width="5" stroke-linejoin="round"></path>
+<g class="tool">
+<path d="M150 150 L186 48" stroke="#8B5A2B" stroke-width="9" stroke-linecap="round"></path>
+<path d="M150 150 L186 48" stroke="#160F3A" stroke-width="13" stroke-linecap="round" opacity=".0"></path>
+<path d="M166 40 C170 18 210 30 204 52 Z" fill="#E11D48" stroke="#160F3A" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M162 40 L208 56" stroke="#160F3A" stroke-width="6" stroke-linecap="round"></path>
+<path d="M160 146 q22 -12 6 -26 q-18 6 -18 24z" fill="#F5C518" stroke="#160F3A" stroke-width="5" stroke-linejoin="round"></path>
+</g>
+</symbol>
+</defs>
+</svg>
+
+<header class="hero" id="top">
+<div class="wrap">
+<div class="top">
+<a class="logo" href="#top" aria-label="Waddle Plumbing home"><svg class="duck" width="46" height="48" aria-hidden="true"><use href="#duck"></use></svg><span><b>Waddle</b><small>PLUMBING</small></span></a>
+<span class="pill" style="background:rgba(255,255,255,.14)"><span style="width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.25)"></span><span class="bk">Booking visits this week</span></span>
+<a class="pill" href="tel:+12065550142" style="background:#fff;color:var(--ink);text-decoration:none;min-height:44px">Call Waddle</a>
+</div>
+<div class="heroGrid">
+<div>
+<h1>Plumbing fixed, <span class="y">no quackery.</span></h1>
+<p class="lede">Leaks, blocked drains and hot water repairs. Fixed price, tidy crew, done on time.</p>
+<div class="zip" id="zipCard">
+<h3>Do we cover your street?</h3>
+<div style="color:var(--mut);font-size:14px;margin-top:4px">Pop in your ZIP. Takes two seconds.</div>
+<form class="row" id="zipForm" novalidate>
+<label for="zipIn" style="position:absolute;left:-9999px">ZIP code</label>
+<input id="zipIn" inputmode="numeric" maxlength="5" placeholder="98103" autocomplete="postal-code">
+<button class="btn btn-v" type="submit">Check</button>
+</form>
+<div class="zres" id="zres"><div><div class="zbox" id="zbox"></div></div></div>
+</div>
+<div class="rating"><span class="stars">★★★★★</span>4.9 from 212 reviews</div>
+</div>
+<div class="heroDuck"><svg class="duck" viewBox="0 0 220 230" role="img" aria-label="Wade, the Waddle Plumbing duck, holding a plunger"><use href="#duck"></use></svg></div>
+</div>
+</div>
+</header>
+<div class="marq" aria-hidden="true"><div class="t"><span>Saturday bookings</span><span>Tidy every time</span><span>Upfront quotes</span><span>Fixed prices</span><span>Free visits</span><span>Saturday bookings</span><span>Tidy every time</span><span>Upfront quotes</span><span>Fixed prices</span><span>Free visits</span></div></div>
+
+<main>
+<section class="s" id="services"><div class="wrap">
+<div class="sh reveal"><span class="eyebrow">What we do</span><h2>Pick a job. <em>We'll fix it.</em></h2><p>One leaky tap or the whole bathroom, same crew start to finish.</p></div>
+<div class="rail" id="svcRail"></div>
+</div></section>
+
+<section class="s" id="price"><div class="wrap">
+<div class="sh reveal"><span class="eyebrow">Price guide</span><h2>Rough cost in <em>ten seconds.</em></h2><p>Pick a job. Move the slider.</p></div>
+<div class="calc reveal">
+<div>
+<div class="lab">The job</div>
+<div class="chips" id="chips"></div>
+<div class="slab"><div class="lab" id="sLab"></div><div class="val" id="sVal"></div><input type="range" id="slider" aria-label="Job size"></div>
+</div>
+<div class="est"><div><div class="lab" style="color:var(--mut)">Estimated cost for your job</div><div class="num" id="priceNum">$0</div><small id="pNote"></small></div><a class="btn btn-v" href="#quote">Get my exact price</a></div>
+</div>
+</div></section>
+
+<section class="s" id="quote"><div class="wrap">
+<div class="sh reveal"><span class="eyebrow">Free visit</span><h2>Three taps to <em>a free quote.</em></h2></div>
+<div class="quote reveal" id="qBox">
+<div class="bar"><i id="qBar"></i></div>
+<div class="step on" data-s="1"><h3>What needs fixing?</h3><div class="opts" data-k="job"><button class="opt" type="button">Leak</button><button class="opt" type="button">Blocked drain</button><button class="opt" type="button">Hot water</button><button class="opt" type="button">Something else</button></div></div>
+<div class="step" data-s="2"><h3>When are you thinking?</h3><div class="opts" data-k="when"><button class="opt" type="button">ASAP</button><button class="opt" type="button">This month</button><button class="opt" type="button">Next 3 months</button><button class="opt" type="button">Just pricing</button></div><div class="qnav"><button class="back" type="button" aria-label="Back">←</button></div></div>
+<div class="step" data-s="3"><h3>Your contact details</h3>
+<form id="qForm"><label class="field">Your name<input name="n" autocomplete="name" required></label><label class="field">Phone number<input name="p" type="tel" autocomplete="tel" required></label><label class="field">ZIP<input name="z" inputmode="numeric" maxlength="5" id="qZip"></label>
+<div class="qnav"><button class="back" type="button" aria-label="Back">←</button><button class="btn btn-v" style="flex:1" type="submit">Review my request</button></div></form></div>
+<div class="step" data-s="4"><div class="done"><div class="check" id="chk"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFE234" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:0;transform:scale(.4);filter:blur(6px)"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div><h3 style="margin-top:16px">You're on the list!</h3><p style="margin:0;color:var(--ink)">Wade will call you back within the hour.<br><small>(Demo: nothing was sent.)</small></p></div></div>
+</div>
+</div></section>
+
+<section class="s" id="jobs"><div class="wrap">
+<div class="sh reveal"><span class="eyebrow">Recent jobs</span><h2>Fresh off <em>the tools.</em></h2><p>Named by neighborhood, so you know we've been down your road.</p></div>
+<div class="rail" id="jobRail"></div>
+</div></section>
+
+<section class="s" id="faq"><div class="wrap">
+<div class="sh reveal"><span class="eyebrow">Quick answers</span><h2>Good <em>questions.</em></h2></div>
+<div class="faq" id="faqList"></div>
+</div></section>
+
+<section class="s" id="reviews"><div class="wrap">
+<div class="revs reveal">
+<div class="revtop"><span class="eyebrow" style="background:rgba(255,255,255,.14);color:#fff">Reviews</span></div>
+<h2 class="it" style="font-size:clamp(34px,5.5vw,52px);padding:12px 24px 0">The neighbors <span style="color:var(--y)">are talking.</span></h2>
+<div class="revtop" style="margin-top:12px"><span class="pill" style="background:#fff;color:var(--ink)"><span class="stars">★★★★★</span>4.9 · 212 reviews</span></div>
+<div style="overflow:hidden"><div class="track" id="track"></div></div>
+<div class="rnav"><button type="button" id="rPrev" aria-label="Previous review">←</button><span id="rCount">1 / 5</span><button type="button" id="rNext" aria-label="Next review">→</button></div>
+</div>
+</div></section>
+</main>
+
+<footer>
+<div class="wrap">
+<svg class="duck" width="170" height="178" viewBox="0 0 220 230" aria-hidden="true"><use href="#duck"></use></svg>
+<div class="disp it" style="font-size:44px;margin-top:6px">Waddle</div><div style="font:800 11px Inter;letter-spacing:.3em;color:var(--y)">PLUMBING</div>
+<h2>Ready when <em>you are.</em></h2>
+<div class="fcta"><a class="btn btn-y" href="#quote">Get my free quote</a><a class="btn btn-w" href="tel:+12065550142">Call (206) 555-0142</a></div>
+<p class="small">Waddle Plumbing · Mon to Sat, 7am to 6pm · Serving Seattle and nearby</p>
+<p class="small" style="opacity:.75">Concept demo by Nitso AI. Waddle Plumbing, its reviews and prices are made up for this example.</p>
+</div>
+</footer>
+
+<div class="sbar" id="sbar"><a class="btn btn-w call" href="tel:+12065550142" aria-label="Call Waddle Plumbing">Call</a><a class="btn btn-y" href="#quote">Get my free quote</a></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// ---------- ZIP checker (instant, optimistic) ----------
+const nextDay=()=>{const d=new Date();d.setDate(d.getDate()+1);return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
+$('#zipForm').addEventListener('submit',e=>{e.preventDefault();const z=$('#zipIn').value.trim(),box=$('#zbox');
+  if(!/^\d{5}$/.test(z)){box.className='zbox no';box.innerHTML='<b>Pop in a 5-digit ZIP</b>';}
+  else if(/^98(0|1)\d\d$/.test(z)){box.className='zbox ok pulse';box.innerHTML='<svg width="44" height="46" aria-hidden="true"><use href="#duck"></use></svg><div><b style="font:900 italic 20px Archivo">Yes! We\'re in '+z+'.</b><div style="font-size:14px">Next visit '+nextDay()+', about 20 minutes away.</div></div>';
+    if(!$('#bookBtn')){const b=document.createElement('a');b.id='bookBtn';b.className='btn btn-v';b.href='#quote';b.textContent='Book my free visit';b.style.cssText='width:100%;margin-top:10px';box.parentNode.appendChild(b);}
+    $('#qZip').value=z;}
+  else{box.className='zbox no';box.innerHTML='<div><b>Not in '+z+' yet.</b><div style="font-size:14px">Leave your number below and we\'ll see what we can do.</div></div>';}
+  $('#zres').classList.add('open');setTimeout(()=>box.classList.remove('pulse'),800);});
+// ---------- services (expand in place + dim others) ----------
+const art=(bg,ic)=>'<div class="art" style="background:'+bg+'">'+ic+'</div>';
+const IC={
+leak:'<svg width="120" height="120" viewBox="0 0 120 120"><rect x="10" y="40" width="100" height="22" rx="8" fill="#fff" stroke="#160F3A" stroke-width="4"/><rect x="52" y="34" width="16" height="34" rx="4" fill="#FFE234" stroke="#160F3A" stroke-width="4"/><path d="M60 76c8 10 10 16 10 20a10 10 0 0 1-20 0c0-4 2-10 10-20z" fill="#3B82F6" stroke="#160F3A" stroke-width="4"><animateTransform attributeName="transform" type="translate" values="0 -6;0 10;0 -6" dur="1.6s" repeatCount="indefinite"/></path></svg>',
+drain:'<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="64" r="40" fill="#fff" stroke="#160F3A" stroke-width="4"/><g stroke="#160F3A" stroke-width="4" stroke-linecap="round"><path d="M40 64h40M60 44v40M46 50l28 28M74 50L46 78"/></g><circle cx="60" cy="64" r="40" fill="none" stroke="#5B21FF" stroke-width="6" stroke-dasharray="20 230"><animateTransform attributeName="transform" type="rotate" from="0 60 64" to="360 60 64" dur="2s" repeatCount="indefinite"/></circle></svg>',
+heat:'<svg width="120" height="120" viewBox="0 0 120 120"><rect x="34" y="18" width="52" height="86" rx="22" fill="#fff" stroke="#160F3A" stroke-width="4"/><circle cx="60" cy="48" r="12" fill="#FFE234" stroke="#160F3A" stroke-width="4"/><path d="M60 48l6-6" stroke="#160F3A" stroke-width="4" stroke-linecap="round"/><path d="M52 84q8-14 8-4q8-10 8 4" fill="#F97316" stroke="#160F3A" stroke-width="3"><animate attributeName="opacity" values="1;.5;1" dur=".6s" repeatCount="indefinite"/></path></svg>',
+tap:'<svg width="120" height="120" viewBox="0 0 120 120"><path d="M20 50h50a14 14 0 0 1 14 14v6" fill="none" stroke="#160F3A" stroke-width="14" stroke-linecap="round"/><path d="M20 50h50a14 14 0 0 1 14 14v6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="38" y="26" width="26" height="10" rx="5" fill="#FFE234" stroke="#160F3A" stroke-width="4"/><path d="M84 80v20" stroke="#3B82F6" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 8"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur=".8s" repeatCount="indefinite"/></path></svg>',
+loo:'<svg width="120" height="120" viewBox="0 0 120 120"><rect x="30" y="16" width="44" height="34" rx="6" fill="#fff" stroke="#160F3A" stroke-width="4"/><path d="M24 58h70a0 0 0 0 1 0 0c0 22-16 34-36 34s-34-12-34-34z" fill="#fff" stroke="#160F3A" stroke-width="4"/><path d="M46 92l-4 14h30l-4-14" fill="#fff" stroke="#160F3A" stroke-width="4"/><circle cx="64" cy="30" r="5" fill="#FFE234" stroke="#160F3A" stroke-width="3"/></svg>',
+bath:'<svg width="120" height="120" viewBox="0 0 120 120"><path d="M14 60h92v12a24 24 0 0 1-24 24H38a24 24 0 0 1-24-24z" fill="#fff" stroke="#160F3A" stroke-width="4"/><path d="M26 60V30a10 10 0 0 1 20 0" fill="none" stroke="#160F3A" stroke-width="4"/><g fill="#3B82F6"><circle cx="70" cy="50" r="6"><animate attributeName="cy" values="54;40;54" dur="2s" repeatCount="indefinite"/></circle><circle cx="86" cy="46" r="4"><animate attributeName="cy" values="52;34;52" dur="2.4s" repeatCount="indefinite"/></circle></g></svg>'};
+const svcs=[['leak','#EDE6FF','Fast fix','Leak repairs','We trace the leak, repair the pipe and test the line.','$149','Same-day slots most weekdays. We check nearby joints while we are there, so you are not calling us again next month.'],
+['drain','#FFF6C9','Most booked','Blocked drains','Clear slow sinks, backed-up showers and outdoor drains.','$249','Camera check on request so you can see exactly what was in there, and how we cleared it.'],
+['heat','#FFE8DA','Hot again','Hot water','Replace or repair tanks and tankless units.','$1,180','Old unit hauled away. We size the new tank to your household so you do not run out mid-shower.'],
+['tap','#E3F3FF','','Taps & fixtures','Swap leaky taps, mixers and shower heads.','$129','Bring your own fixture or pick from ours. Fitted, tested and cleaned up after.'],
+['loo','#EAFBEA','','Toilets','Fix running toilets or fit a brand-new one.','$195','Running toilets waste hundreds of gallons a week. Most are a quick part swap.'],
+['bath','#F3EFFF','Big job','Bathrooms','Full renovations, start to finish, one crew.','$8,900','Design, plumbing, tiling and fitting, managed by one crew with one point of contact.']];
+const rail=$('#svcRail');
+rail.innerHTML=svcs.map((s,i)=>'<article class="card" data-i="'+i+'">'+art(s[1],IC[s[0]])+(s[2]?'<span class="tag">'+s[2]+'</span>':'')+'<button class="x" type="button" aria-expanded="false" aria-label="More about '+s[3]+'">+</button><div class="bd"><h3>'+s[3]+'</h3><p>'+s[4]+'</p><div class="from">From <b>'+s[5]+'</b></div><div class="more"><div><p style="color:var(--ink);margin-top:12px">'+s[6]+'</p><a class="btn btn-v" href="#quote" style="width:100%;margin-top:14px">Quote this job</a></div></div></div></article>').join('');
+rail.addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const c=b.closest('.card'),open=!c.classList.contains('open');
+  rail.querySelectorAll('.card.open').forEach(x=>{x.classList.remove('open');x.querySelector('.x').setAttribute('aria-expanded','false')});
+  if(open){c.classList.add('open');b.setAttribute('aria-expanded','true');c.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'})}
+  rail.classList.toggle('focus',open);});
+// ---------- price calculator (instant) ----------
+const JOBS={Leaks:{l:'Number of leaks',min:1,max:5,u:n=>n+(n>1?' leaks':' leak'),p:n=>149+(n-1)*95},
+Drains:{l:'Drains blocked',min:1,max:4,u:n=>n+(n>1?' drains':' drain'),p:n=>249+(n-1)*120},
+'Hot water':{l:'Tank capacity',min:30,max:80,step:10,u:n=>n+' gal',p:n=>1180+(n-30)*14},
+Taps:{l:'Number of taps',min:1,max:6,u:n=>n+(n>1?' taps':' tap'),p:n=>129+(n-1)*85},
+Toilets:{l:'Number of toilets',min:1,max:4,u:n=>n+(n>1?' toilets':' toilet'),p:n=>195+(n-1)*160},
+Bathrooms:{l:'Bathroom size',min:40,max:150,step:10,u:n=>n+' sq ft',p:n=>8900+(n-40)*70}};
+let job='Hot water',shown=0;const sl=$('#slider');
+$('#chips').innerHTML=Object.keys(JOBS).map(k=>'<button class="chip" type="button" aria-pressed="'+(k===job)+'">'+k+'</button>').join('');
+function setJob(k){job=k;const j=JOBS[k];sl.min=j.min;sl.max=j.max;sl.step=j.step||1;sl.value=j.min+Math.round((j.max-j.min)/(j.step||1)/3)*(j.step||1);$$('.chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent===k));upd();}
+function upd(){const j=JOBS[job],n=+sl.value,t=j.p(n);$('#sLab').textContent=j.l;$('#sVal').textContent=j.u(n);$('#pNote').textContent='Most '+job.toLowerCase()+' jobs land within 15% of this.';
+  const a=shown,st=performance.now();(function f(now){const k=Math.min(1,(now-st)/220);shown=Math.round(a+(t-a)*(1-Math.pow(1-k,3)));$('#priceNum').textContent='$'+shown.toLocaleString();if(k<1)requestAnimationFrame(f)})(st);}
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)setJob(c.textContent)});sl.addEventListener('input',upd);setJob(job);
+// ---------- 3-step quote ----------
+let step=1;const go=n=>{step=n;$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));$('#qBar').style.width=Math.min(100,n*33.4)+'%';};
+$$('.opts').forEach(g=>g.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;g.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===o));setTimeout(()=>go(step+1),160)}));
+$$('.back').forEach(b=>b.addEventListener('click',()=>go(Math.max(1,step-1))));
+$('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!e.target.checkValidity()){e.target.reportValidity();return}go(4);
+  const c=$('#chk');c.classList.add('pulse');const s=c.querySelector('svg');requestAnimationFrame(()=>{s.style.opacity=1;s.style.transform='none';s.style.filter='none'});});
+// ---------- recent jobs ----------
+const jobs=[['The Ballard Bathroom','Full renovation','#EDE6FF','bath'],['The Fremont Kitchen','Sink & mixer','#FFF6C9','tap'],['The Queen Anne Tank','Hot water swap','#FFE8DA','heat'],['The Wallingford Drain','Root blockage','#E3F3FF','drain'],['The Capitol Hill Leak','Under-floor leak','#EAFBEA','leak']];
+$('#jobRail').innerHTML=jobs.map(j=>'<article class="card reveal">'+art(j[2],IC[j[3]])+'<div class="bd"><h3>'+j[0]+'</h3><p>'+j[1]+'</p></div></article>').join('');
+// ---------- FAQ (icon crossfade) ----------
+const P='<svg class="p" viewBox="0 0 20 20" fill="none" stroke="#160F3A" stroke-width="2.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>',M='<svg class="m" viewBox="0 0 20 20" fill="none" stroke="#160F3A" stroke-width="2.6" stroke-linecap="round"><path d="M4 10h12"/></svg>';
+const faqs=[['Is the visit really free?','Yes. We come out, look at the job and give you a fixed price. No call-out fee, no pressure.'],['How soon can you start?','Pop your ZIP in above to see the next free visit in your area. Most jobs start within the week.'],['Will the price change?','No. The price we quote is the price you pay, unless you ask us to add something.'],['Do you take the old fittings away?','Always. We haul away old tanks, taps and toilets and leave the place tidy.'],['Can I supply my own taps?','Yes. Have the model details handy at the visit so we can check the fit.']];
+$('#faqList').innerHTML=faqs.map((f,i)=>'<div class="qa reveal"><button type="button" aria-expanded="false" aria-controls="a'+i+'">'+f[0]+'<span class="ic">'+P+M+'</span></button><div class="a" id="a'+i+'"><div><p>'+f[1]+'</p></div></div></div>').join('');
+$('#faqList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.parentNode,o=!q.classList.contains('open');q.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
+// ---------- reviews slider with rubber-band ----------
+const revs=[['"The quote listed the tank, the fittings and taking the old unit away. That\'s exactly what we paid."','Alisha K.','Ballard · a month ago'],['"Showed up on a Saturday, fixed the leak in an hour and left the bathroom cleaner than before."','Marcus T.','Fremont · 2 weeks ago'],['"The price tool was spot on. No surprises on the bill at all."','Priya S.','Queen Anne · 3 weeks ago'],['"Cleared a drain two other companies gave up on. Camera footage and everything."','Dan R.','Wallingford · last month'],['"Friendly, quick and they took the old toilet away. Would book again."','Jo L.','Capitol Hill · 5 days ago']];
+const tr=$('#track');tr.innerHTML=revs.map(r=>'<figure class="rv" style="margin:0"><div class="stars">★★★★★</div><q>'+r[0].slice(1,-1)+'</q><figcaption class="who"><span class="av">'+r[1][0]+'</span><div>'+r[1]+'<br><span>'+r[2]+'</span></div></figcaption></figure>').join('');
+let idx=0,dx=0,sx=0,drag=false;const W=()=>tr.children[0].getBoundingClientRect().width+16;
+function place(anim){tr.style.transition=anim?'transform .5s cubic-bezier(.34,1.3,.64,1)':'none';tr.style.transform='translateX('+(-idx*W()+dx)+'px)';$('#rCount').textContent=(idx+1)+' / '+revs.length;}
+$('#rNext').onclick=()=>{idx=Math.min(revs.length-1,idx+1);place(true)};$('#rPrev').onclick=()=>{idx=Math.max(0,idx-1);place(true)};
+tr.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;tr.setPointerCapture(e.pointerId)});
+tr.addEventListener('pointermove',e=>{if(!drag)return;let d=e.clientX-sx;const edge=(idx===0&&d>0)||(idx===revs.length-1&&d<0);dx=edge?d*0.25:d;place(false)});
+const end=()=>{if(!drag)return;drag=false;if(dx<-60)idx=Math.min(revs.length-1,idx+1);else if(dx>60)idx=Math.max(0,idx-1);dx=0;place(true)};
+tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);addEventListener('resize',()=>place(false));place(false);
+// ---------- mask reveals + sticky bar ----------
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+const hero=$('#top');new IntersectionObserver(es=>$('#sbar').classList.toggle('on',!es[0].isIntersecting),{threshold:.05}).observe(hero);
+})();
+</script>
+</body>
+</html>

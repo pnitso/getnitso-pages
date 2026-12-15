@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Elbo Plumbing · Plumbing sorted, no stress (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#5B2EFF;--g2:#4318E6;--l:#FFE14A;--ink:#17112E;--mist:#F4F1FF;--line:#E3DCFF;--cu:#E8782E}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.h{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.02em;line-height:.98;margin:0}
+.hl{color:var(--l)} .hlg{color:var(--g)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;font:700 16px Inter,sans-serif;padding:16px 22px;cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn-l{background:var(--l);color:var(--ink)} .btn-g{background:var(--g);color:#fff} .btn-w{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.card{background:#fff;border-radius:22px;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:10px 14px;font:600 14px Inter;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{background:var(--l)}
+/* mask reveal (tip 5) */
+.reveal{clip-path:inset(0 0 100% 0 round 22px);transform:translateY(18px);transition:clip-path .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{clip-path:inset(0 0 0 0 round 22px);transform:none}
+/* pulse confirm (tip 1) */
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,225,74,.9),5px 5px 0 var(--ink)}100%{box-shadow:0 0 0 18px rgba(255,225,74,0),5px 5px 0 var(--ink)}}
+.pulse{animation:ring .6s ease-out}
+/* mascot motion */
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+.elbo{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 80%}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.arm{transform-box:fill-box;transform-origin:20% 80%;animation:wave 1.4s ease-in-out infinite}
+@keyframes dot{0%,100%{box-shadow:0 0 0 0 rgba(255,225,74,.8)}70%{box-shadow:0 0 0 8px rgba(255,225,74,0)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+/* icon crossfade (tip 3) */
+.ico{position:relative;width:26px;height:26px;flex:none}
+.ico svg{position:absolute;inset:0;transition:opacity .25s,transform .25s,filter .25s}
+.ico .b{opacity:0;transform:scale(.5);filter:blur(4px)}
+details[open] .ico .a{opacity:0;transform:scale(.5) rotate(90deg);filter:blur(4px)}
+details[open] .ico .b{opacity:1;transform:none;filter:none}
+summary{list-style:none;cursor:pointer} summary::-webkit-details-marker{display:none}
+/* focus staging (tip 6) */
+.scrim{position:fixed;inset:0;background:rgba(23,17,46,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;top:50%;width:min(560px,92vw);max-height:86vh;overflow:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.8,.2,1);z-index:41}
+.sheet.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+input[type=range]{width:100%;accent-color:var(--l);height:30px}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 24px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.jcard{flex:0 0 min(300px,78vw);scroll-snap-align:start;overflow:hidden;transition:flex-basis .45s cubic-bezier(.2,.8,.2,1)}
+.jcard.open{flex-basis:min(560px,88vw)}
+.jmore{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.2,.8,.2,1)}
+.jcard.open .jmore{max-height:220px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-top:2px solid var(--ink);display:flex;gap:10px}
+@media (min-width:900px){.bar{left:auto;right:20px;bottom:20px;border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{clip-path:none;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB27A"/><stop offset=".5" stop-color="#E8782E"/><stop offset="1" stop-color="#B9541C"/></linearGradient>
+<symbol id="elbo" viewBox="0 0 220 240">
+<!-- plunger arm -->
+<g class="arm"><path d="M150 120 q30 -10 38 -40" stroke="#17112E" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="183" y="10" width="8" height="70" rx="4" fill="#8B5A2B" stroke="#17112E" stroke-width="3"/><path d="M168 12 q19 -22 38 0 z" fill="#E11D48" stroke="#17112E" stroke-width="4" stroke-linejoin="round"/></g>
+<!-- body: L-shaped elbow pipe -->
+<path d="M60 60 h70 v80 a20 20 0 0 0 20 20 h40 v62 h-60 a70 70 0 0 1 -70 -70 z" fill="url(#cu)" stroke="#17112E" stroke-width="6" stroke-linejoin="round"/>
+<rect x="52" y="46" width="86" height="22" rx="8" fill="#F59E5B" stroke="#17112E" stroke-width="6"/>
+<rect x="178" y="152" width="22" height="78" rx="8" fill="#F59E5B" stroke="#17112E" stroke-width="6"/>
+<path d="M78 80 v70" stroke="#FFD2B0" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+<!-- cap (backwards) -->
+<path d="M58 50 q37 -44 76 0 z" fill="#FFE14A" stroke="#17112E" stroke-width="6" stroke-linejoin="round"/>
+<path d="M50 50 q-24 2 -30 12 q20 4 40 -4 z" fill="#FFE14A" stroke="#17112E" stroke-width="5" stroke-linejoin="round"/>
+<text x="96" y="44" text-anchor="middle" font-family="Archivo" font-weight="900" font-style="italic" font-size="20" fill="#5B2EFF">E</text>
+<!-- face -->
+<g class="eye"><ellipse cx="82" cy="92" rx="11" ry="14" fill="#fff" stroke="#17112E" stroke-width="4"/><circle cx="85" cy="95" r="5.5" fill="#17112E"/></g>
+<g class="eye"><ellipse cx="114" cy="92" rx="11" ry="14" fill="#fff" stroke="#17112E" stroke-width="4"/><circle cx="117" cy="95" r="5.5" fill="#17112E"/></g>
+<path d="M72 74 q10 -7 20 -2 M104 72 q10 -5 20 2" stroke="#17112E" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M80 116 q18 20 38 0 z" fill="#17112E"/><path d="M90 124 q9 7 18 0" stroke="#FF6B8B" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="68" cy="112" r="6" fill="#FF8F6B" opacity=".7"/><circle cx="130" cy="112" r="6" fill="#FF8F6B" opacity=".7"/>
+<!-- legs + sneakers -->
+<path d="M96 200 v20 M128 210 v12" stroke="#17112E" stroke-width="8" stroke-linecap="round"/>
+<path d="M80 222 h28 q6 0 6 8 h-38 q0 -8 4 -8z" fill="#fff" stroke="#17112E" stroke-width="4"/><path d="M116 222 h26 q6 0 6 8 h-36 q0 -8 4 -8z" fill="#fff" stroke="#17112E" stroke-width="4"/>
+<!-- other arm -->
+<path d="M62 140 q-26 6 -30 -20" stroke="#17112E" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="32" cy="118" r="9" fill="#F59E5B" stroke="#17112E" stroke-width="4"/>
+</symbol>
+</defs>
+</svg>
+
+<!-- HERO -->
+<header style="background:var(--g);color:#fff;overflow:hidden;position:relative">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(600px 400px at 85% 20%,rgba(255,225,74,.22),transparent 60%),radial-gradient(500px 300px at 0% 100%,rgba(255,255,255,.12),transparent 60%)"></div>
+<div class="wrap" style="position:relative;padding-top:18px;padding-bottom:40px">
+<nav style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<a href="#top" style="display:flex;align-items:center;gap:10px;text-decoration:none"><span style="width:46px;height:46px;border-radius:14px;background:#fff;border:2px solid var(--ink);display:grid;place-items:center"><svg width="36" height="40" aria-hidden="true"><use href="#elbo"/></svg></span><span class="h" style="font-size:24px">Elbo<span class="hl">.</span></span></a>
+<a href="tel:+12065550142" class="btn" style="background:#fff;color:var(--ink);padding:10px 16px;border:2px solid var(--ink);font-size:14px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call Elbo</a>
+</nav>
+<div id="top" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px;margin-top:34px">
+<div style="flex:1 1 440px;min-width:0">
+<div style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:999px"><span style="width:9px;height:9px;border-radius:50%;background:var(--l);animation:dot 1.8s infinite"></span>Booking visits this week</div>
+<h1 class="h" style="font-size:clamp(52px,9vw,96px);margin-top:18px">Plumbing<br>sorted,<br><span class="hl">no stress.</span></h1>
+<p style="font-size:18px;line-height:1.55;max-width:440px;color:#E9E3FF;margin:18px 0 0">Leaks, blocked drains and hot water repairs. Fixed price, tidy crew, done on time.</p>
+</div>
+<div style="flex:0 1 300px;display:flex;justify-content:center"><svg class="elbo" width="260" height="284" role="img" aria-label="Elbo, the Elbo Plumbing mascot, waving a plunger"><use href="#elbo"/></svg></div>
+</div>
+<!-- ZIP checker -->
+<form id="zipf" class="card" style="margin-top:26px;padding:22px;max-width:560px;color:var(--ink)" novalidate>
+<h2 class="h" style="font-size:26px">Do we cover your street?</h2>
+<p style="margin:6px 0 14px;color:#5B5476;font-size:15px">Pop in your ZIP code. Takes two seconds.</p>
+<div style="display:flex;gap:10px">
+<label style="flex:1"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ZIP code</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="98101" autocomplete="postal-code" style="width:100%;font:600 20px Inter;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;outline-color:var(--g)"></label>
+<button class="btn btn-l" style="border:2px solid var(--ink);min-width:96px">Check</button>
+</div>
+<div id="zipres" aria-live="polite"></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:#5B5476"><span style="color:#F59E0B;letter-spacing:2px">★★★★★</span><b style="color:var(--ink)">4.9</b> sample rating · demo</div>
+</form>
+</div>
+<div style="background:var(--l);color:var(--ink);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden;padding:12px 0">
+<div style="display:flex;width:max-content;gap:34px;padding-right:34px;animation:slide 26s linear infinite;font:italic 900 18px Archivo">
+<span>Saturday bookings ●</span><span>Tidy every time ●</span><span>Upfront quotes ●</span><span>Fixed prices ●</span><span>Free visits ●</span>
+<span aria-hidden="true">Saturday bookings ●</span><span aria-hidden="true">Tidy every time ●</span><span aria-hidden="true">Upfront quotes ●</span><span aria-hidden="true">Fixed prices ●</span><span aria-hidden="true">Free visits ●</span>
+</div></div>
+</header>
+
+<main>
+<!-- WHAT WE DO -->
+<section style="padding:64px 0 24px">
+<div class="wrap">
+<div style="display:flex;align-items:end;justify-content:space-between;gap:16px">
+<div><div class="eyebrow">What we do</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">Pick a job.<br><span class="hlg">We'll fix it.</span></h2><p style="color:#5B5476;margin:12px 0 0">One leaky tap or the whole bathroom, same crew start to finish. Tap a card for more.</p></div>
+<svg class="elbo" width="96" height="104" aria-hidden="true" style="flex:none"><use href="#elbo"/></svg>
+</div>
+<div class="track" id="jobs">
+<article class="card jcard reveal"><img src="https://webdesign.so/example-assets/niche-plumbing/hero.webp" alt="Plumber fixing pipes under a sink" style="width:100%;height:170px;object-fit:cover;display:block;border-bottom:2px solid var(--ink)"><div style="padding:16px"><span class="chip" style="padding:4px 10px;min-height:0;font-size:12px;background:var(--l)">Most booked</span><h3 class="h" style="font-size:24px;margin-top:10px">Leak repairs</h3><p style="margin:6px 0;color:#5B5476;font-size:14px">We trace the leak, repair the pipe and test the line.</p><div class="jmore"><p style="font-size:14px;margin:8px 0">Includes moisture check, pipe repair or replace, pressure test and full clean-up.</p></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>From $189</b><button class="btn btn-w jbtn" style="padding:8px 12px;font-size:13px" aria-expanded="false">More</button></div></div></article>
+<article class="card jcard reveal"><img src="https://webdesign.so/example-assets/niche-plumbing/about.webp" alt="Clearing a blocked drain" style="width:100%;height:170px;object-fit:cover;display:block;border-bottom:2px solid var(--ink)"><div style="padding:16px"><span class="chip" style="padding:4px 10px;min-height:0;font-size:12px">Same day</span><h3 class="h" style="font-size:24px;margin-top:10px">Blocked drains</h3><p style="margin:6px 0;color:#5B5476;font-size:14px">Slow sinks, backed-up showers and outdoor drains.</p><div class="jmore"><p style="font-size:14px;margin:8px 0">Camera inspection, high-pressure jetting and advice to stop it coming back.</p></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>From $249</b><button class="btn btn-w jbtn" style="padding:8px 12px;font-size:13px" aria-expanded="false">More</button></div></div></article>
+<article class="card jcard reveal"><img src="https://webdesign.so/example-assets/niche-plumbing/band.webp" alt="Hot water system" style="width:100%;height:170px;object-fit:cover;display:block;border-bottom:2px solid var(--ink)"><div style="padding:16px"><span class="chip" style="padding:4px 10px;min-height:0;font-size:12px">Hot again</span><h3 class="h" style="font-size:24px;margin-top:10px">Hot water</h3><p style="margin:6px 0;color:#5B5476;font-size:14px">Repairs and replacements for tanks and tankless.</p><div class="jmore"><p style="font-size:14px;margin:8px 0">Supply, install, take away the old unit and set the temperature right.</p></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>From $1,180</b><button class="btn btn-w jbtn" style="padding:8px 12px;font-size:13px" aria-expanded="false">More</button></div></div></article>
+<article class="card jcard reveal"><img src="https://webdesign.so/example-assets/niche-construction-renovations/hero.webp" alt="Bathroom renovation" style="width:100%;height:170px;object-fit:cover;display:block;border-bottom:2px solid var(--ink)"><div style="padding:16px"><span class="chip" style="padding:4px 10px;min-height:0;font-size:12px">Full reno</span><h3 class="h" style="font-size:24px;margin-top:10px">Bathrooms</h3><p style="margin:6px 0;color:#5B5476;font-size:14px">New fixtures, fittings and full renovations.</p><div class="jmore"><p style="font-size:14px;margin:8px 0">Design help, rough-in, fit-off and one crew from first visit to last tile.</p></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><b>From $8,500</b><button class="btn btn-w jbtn" style="padding:8px 12px;font-size:13px" aria-expanded="false">More</button></div></div></article>
+</div>
+</div>
+</section>
+
+<!-- PRICE GUIDE -->
+<section style="padding:40px 0">
+<div class="wrap">
+<div style="display:flex;align-items:end;justify-content:space-between;gap:16px"><div><div class="eyebrow">Price guide</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">Rough cost in<br><span class="hlg">ten seconds.</span></h2><p style="color:#5B5476;margin:12px 0 0">Pick a job. Move the slider.</p></div><svg class="elbo" width="96" height="104" aria-hidden="true" style="flex:none"><use href="#elbo"/></svg></div>
+<div class="card reveal" style="background:var(--g);color:#fff;margin-top:22px;padding:22px;max-width:620px">
+<div style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#D9CFFF">THE JOB</div>
+<div id="jobchips" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+<div style="display:flex;justify-content:space-between;margin-top:20px;font-size:12px;font-weight:700;letter-spacing:.14em;color:#D9CFFF"><span id="slabel">TANK CAPACITY</span><span id="snote"></span></div>
+<div class="h" id="sval" style="font-size:30px;margin-top:6px">160 L</div>
+<label><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" id="srlab">Size</span><input type="range" id="sl" aria-labelledby="srlab"></label>
+<div class="card" style="margin-top:14px;padding:18px;text-align:center;color:var(--ink)"><div style="font-size:13px;color:#5B5476">Estimated cost for your job</div><div class="h" id="price" style="font-size:44px;margin-top:4px">$1,550</div></div>
+<a href="#quote" class="btn btn-l" style="width:100%;margin-top:14px;border:2px solid var(--ink)">Get my exact price</a>
+</div>
+</div>
+</section>
+
+<!-- QUOTE -->
+<section id="quote" style="padding:40px 0">
+<div class="wrap">
+<div style="display:flex;align-items:end;justify-content:space-between;gap:16px"><div><div class="eyebrow">Free visit</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">Three taps to<br><span class="hlg">a free quote.</span></h2></div><svg class="elbo" width="96" height="104" aria-hidden="true" style="flex:none"><use href="#elbo"/></svg></div>
+<form id="qf" class="card reveal" style="background:var(--l);margin-top:22px;padding:22px;max-width:620px" novalidate>
+<div style="height:10px;border-radius:99px;background:#fff;border:2px solid var(--ink);overflow:hidden"><div id="qbar" style="height:100%;width:33%;background:var(--g);transition:width .35s"></div></div>
+<div id="q1" style="margin-top:18px"><h3 class="h" style="font-size:26px">When are you thinking?</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button type="button" class="chip qopt">ASAP</button><button type="button" class="chip qopt">This month</button><button type="button" class="chip qopt">Next 3 months</button><button type="button" class="chip qopt">Just pricing</button></div></div>
+<div id="q2" hidden style="margin-top:18px"><h3 class="h" style="font-size:26px">Your contact details</h3><div style="display:grid;gap:10px;margin-top:14px">
+<label style="display:grid;gap:4px;font-size:13px;font-weight:600">Your name<input required id="qn" style="font:16px Inter;padding:14px;border:2px solid var(--ink);border-radius:12px"></label>
+<label style="display:grid;gap:4px;font-size:13px;font-weight:600">Phone number<input required id="qp" inputmode="tel" style="font:16px Inter;padding:14px;border:2px solid var(--ink);border-radius:12px"></label>
+<label style="display:grid;gap:4px;font-size:13px;font-weight:600">ZIP code<input id="qz" inputmode="numeric" maxlength="5" style="font:16px Inter;padding:14px;border:2px solid var(--ink);border-radius:12px"></label></div>
+<div style="display:flex;gap:10px;margin-top:14px"><button type="button" class="btn btn-w" id="qback" aria-label="Back">←</button><button type="button" class="btn btn-g" id="qnext" style="flex:1">Review my request</button></div></div>
+<div id="q3" hidden style="margin-top:18px;text-align:center"><svg class="elbo" width="120" height="130" aria-hidden="true"><use href="#elbo"/></svg><h3 class="h" style="font-size:28px">Request sent!</h3><p id="qdone" style="margin:8px 0 0"></p><p style="font-size:12px;color:#5B5476">(Demo only. Nothing was actually sent.)</p></div>
+</form>
+</div>
+</section>
+
+<!-- RECENT JOBS -->
+<section style="padding:40px 0">
+<div class="wrap">
+<div class="eyebrow">Recent jobs</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">Fresh off<br><span class="hlg">the tools.</span></h2><p style="color:#5B5476;margin:12px 0 0">Tap a project to see more.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px">
+<button class="card reveal proj" data-t="The Ballard Ensuite" data-d="Bath, basin and shower. Old cast iron out, new everything in, five days." style="padding:0;overflow:hidden;text-align:left;cursor:pointer;position:relative;height:230px;background:#000"><img src="https://webdesign.so/example-assets/niche-construction-renovations/hero.webp" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.75"><span style="position:absolute;left:14px;bottom:14px;color:#fff"><span class="h" style="font-size:24px;display:block">The Ballard Ensuite</span><span style="font-size:13px">Bath, basin &amp; shower</span></span></button>
+<button class="card reveal proj" data-t="The Fremont Kitchen" data-d="Sink and mixer swap, new shut-off valves and a dishwasher hook-up." style="padding:0;overflow:hidden;text-align:left;cursor:pointer;position:relative;height:230px;background:#000"><img src="https://webdesign.so/example-assets/niche-plumbing/about.webp" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.75"><span style="position:absolute;left:14px;bottom:14px;color:#fff"><span class="h" style="font-size:24px;display:block">The Fremont Kitchen</span><span style="font-size:13px">Sink &amp; mixer</span></span></button>
+<button class="card reveal proj" data-t="The Queen Anne Water Heater" data-d="Old tank out, new high-efficiency unit in, hot water back the same afternoon." style="padding:0;overflow:hidden;text-align:left;cursor:pointer;position:relative;height:230px;background:#000"><img src="https://webdesign.so/example-assets/niche-plumbing/band.webp" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.75"><span style="position:absolute;left:14px;bottom:14px;color:#fff"><span class="h" style="font-size:24px;display:block">The Queen Anne Heater</span><span style="font-size:13px">Hot water &amp; drainage</span></span></button>
+</div>
+</div>
+</section>
+
+<!-- FAQ -->
+<section style="padding:40px 0">
+<div class="wrap" style="max-width:760px">
+<div class="eyebrow">Quick answers</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">Good<br><span class="hlg">questions.</span></h2>
+<div id="faq" style="display:grid;gap:12px;margin-top:22px"></div>
+</div>
+</section>
+
+<!-- REVIEWS -->
+<section style="padding:40px 0 60px">
+<div class="wrap">
+<div class="eyebrow">Reviews</div><h2 class="h" style="font-size:clamp(40px,6vw,64px);margin-top:8px">The neighbours<br><span class="hlg">are talking.</span></h2>
+<div style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:700"><span>4.9</span><span style="color:#F59E0B">★★★★★</span><span style="font-weight:500;color:#5B5476;font-size:13px">sample reviews · demo</span></div>
+<div id="rv" class="card" style="margin-top:18px;padding:22px;max-width:620px;overflow:hidden;touch-action:pan-y;cursor:grab"><div id="rvin" style="will-change:transform"></div></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:14px"><button class="btn btn-l" id="rprev" aria-label="Previous review" style="border:2px solid var(--ink);padding:12px 16px">←</button><span id="rcount" style="font-weight:700">1/4</span><button class="btn btn-l" id="rnext" aria-label="Next review" style="border:2px solid var(--ink);padding:12px 16px">→</button></div>
+</div>
+</section>
+</main>
+
+<footer style="background:var(--g);color:#fff;padding:56px 0 120px;text-align:center;border-top:2px solid var(--ink)">
+<div class="wrap">
+<svg class="elbo" width="170" height="186" aria-hidden="true"><use href="#elbo"/></svg>
+<div class="h" style="font-size:56px;margin-top:6px">Elbo<span class="hl">.</span></div>
+<div style="font:700 12px Inter;letter-spacing:.3em;margin-top:4px">PLUMBING</div>
+<p class="h" style="font-size:34px;margin:22px 0 18px">Ready when <span class="hl">you are.</span></p>
+<div style="display:grid;gap:10px;max-width:420px;margin:0 auto"><a href="#quote" class="btn btn-l" style="border:2px solid var(--ink)">Get my free quote</a><a href="tel:+12065550142" class="btn btn-w">Call (206) 555-0142</a></div>
+<p style="margin:22px 0 0;color:#D9CFFF;font-size:14px">Elbo Plumbing · Mon to Sat, 8am to 6pm</p>
+<p style="margin:14px auto 0;color:#B9A8FF;font-size:12px;max-width:480px">Demo site by Nitso AI. Elbo Plumbing is a made-up company; prices, jobs and reviews are samples.</p>
+</div>
+</footer>
+
+<div class="bar"><a href="tel:+12065550142" class="btn btn-w" style="padding:14px 18px">Call</a><a href="#quote" class="btn btn-l" style="flex:1;border:2px solid var(--ink)">Get my free quote</a></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet card" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div style="padding:22px"><div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><h3 class="h" id="sht" style="font-size:30px"></h3><button class="btn btn-w" id="shx" aria-label="Close" style="padding:8px 12px">✕</button></div><p id="shd" style="color:#5B5476;line-height:1.6"></p><a href="#quote" class="btn btn-l" id="shq" style="width:100%;border:2px solid var(--ink)">Get a quote like this</a></div></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// reveal with masks
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+// ZIP checker (instant, optimistic)
+const covered=z=>/^98[01]\d\d$/.test(z);
+$('#zipf').addEventListener('submit',e=>{e.preventDefault();const z=$('#zip').value.trim(),r=$('#zipres');
+  if(!/^\d{5}$/.test(z)){r.innerHTML='<p style="color:#B91C1C;font-weight:600;margin:12px 0 0">Pop in a 5-digit ZIP.</p>';return;}
+  const d=new Date();d.setDate(d.getDate()+(d.getDay()===6?2:1));const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  r.innerHTML=covered(z)?`<div class="card pulse" style="margin-top:14px;padding:14px;background:var(--l);display:flex;gap:12px;align-items:center"><svg width="44" height="48" aria-hidden="true"><use href="#elbo"/></svg><div><b>Yes! We're in ${z}.</b><div style="font-size:13px">Suggested visit ${day}, 8am. Allow about 30 minutes.</div></div></div><a href="#quote" class="btn btn-g" style="width:100%;margin-top:10px">Book my free visit</a>`:`<div class="card" style="margin-top:14px;padding:14px"><b>Not in ${z} yet.</b><div style="font-size:13px;color:#5B5476">Call us and we'll see what we can do.</div></div>`;
+  $('#qz').value=z;});
+// job cards expand in place (shared element)
+$$('.jbtn').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.jcard'),o=c.classList.toggle('open');b.textContent=o?'Less':'More';b.setAttribute('aria-expanded',o);if(o)setTimeout(()=>c.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'}),150)}));
+// rubber band on the jobs track
+const tr=$('#jobs');let rb=0;tr.addEventListener('wheel',e=>{const max=tr.scrollWidth-tr.clientWidth;if((tr.scrollLeft<=0&&e.deltaX<0)||(tr.scrollLeft>=max-1&&e.deltaX>0)){rb=Math.max(-40,Math.min(40,rb-e.deltaX*.3));tr.style.transform=`translateX(${rb}px)`;clearTimeout(tr._t);tr._t=setTimeout(()=>{tr.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';tr.style.transform='';rb=0;setTimeout(()=>tr.style.transition='',460)},90)}},{passive:true});
+// price guide
+const J={'Leaks':{l:'FIXTURES AFFECTED',u:'',min:1,max:6,v:1,f:n=>189+ (n-1)*95,fmt:n=>n+(n>1?' fixtures':' fixture')},'Drains':{l:'DRAINS BLOCKED',min:1,max:5,v:1,f:n=>249+(n-1)*120,fmt:n=>n+(n>1?' drains':' drain')},'Hot water':{l:'TANK CAPACITY',min:80,max:300,v:160,step:10,f:n=>Math.round((900+n*4.1)/10)*10,fmt:n=>n+' L',note:'Storage replacement'},'Taps':{l:'TAPS',min:1,max:6,v:1,f:n=>140+(n-1)*85,fmt:n=>n+(n>1?' taps':' tap')},'Toilets':{l:'NUMBER OF TOILETS',min:1,max:4,v:1,f:n=>195+(n-1)*170,fmt:n=>n+(n>1?' toilets':' toilet')},'Bathrooms':{l:'BATHROOM SIZE',min:3,max:15,v:6,f:n=>8500+(n-3)*650,fmt:n=>n+' m²'}};
+let cur='Hot water';const sl=$('#sl');
+function money(n){return '$'+n.toLocaleString('en-US')}
+function draw(){const j=J[cur];$('#slabel').textContent=j.l;$('#snote').textContent=j.note||'';$('#sval').textContent=j.fmt(+sl.value);$('#price').textContent=money(j.f(+sl.value));$('#srlab').textContent=j.l.toLowerCase()}
+function pick(k){cur=k;const j=J[k];sl.min=j.min;sl.max=j.max;sl.step=j.step||1;sl.value=j.v;$$('#jobchips .chip').forEach(c=>c.setAttribute('aria-pressed',c.textContent===k));draw()}
+Object.keys(J).forEach(k=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k;b.onclick=()=>pick(k);$('#jobchips').appendChild(b)});
+sl.addEventListener('input',draw);pick(cur);
+// quote steps
+let when='';const bar=$('#qbar');
+$$('.qopt').forEach(b=>b.addEventListener('click',()=>{when=b.textContent;$$('.qopt').forEach(x=>x.setAttribute('aria-pressed',x===b));setTimeout(()=>{$('#q1').hidden=true;$('#q2').hidden=false;bar.style.width='66%';$('#qn').focus()},180)}));
+$('#qback').onclick=()=>{$('#q2').hidden=true;$('#q1').hidden=false;bar.style.width='33%'};
+$('#qnext').onclick=()=>{const n=$('#qn'),p=$('#qp');if(!n.value.trim()){n.focus();n.style.borderColor='#B91C1C';return}if(p.value.replace(/\D/g,'').length<10){p.focus();p.style.borderColor='#B91C1C';return}
+  $('#q2').hidden=true;$('#q3').hidden=false;bar.style.width='100%';$('#qf').classList.remove('pulse');void $('#qf').offsetWidth;$('#qf').classList.add('pulse');
+  $('#qdone').textContent=`Thanks ${n.value.trim().split(' ')[0]}! We'll text ${p.value} to lock in a time (${when.toLowerCase()}).`};
+// project sheet with staged focus
+const scrim=$('#scrim'),sheet=$('#sheet');let last=null;
+function open(t,d){$('#sht').textContent=t;$('#shd').textContent=d;scrim.classList.add('on');sheet.classList.add('on');$('#shx').focus()}
+function close(){scrim.classList.remove('on');sheet.classList.remove('on');last&&last.focus()}
+$$('.proj').forEach(b=>b.addEventListener('click',()=>{last=b;open(b.dataset.t,b.dataset.d)}));
+scrim.onclick=close;$('#shx').onclick=close;$('#shq').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))close()});
+// FAQ with icon crossfade
+const F=[['Is the visit really free?','Yes. We come out, look at the job and give you a fixed price. No call-out fee.'],['How soon can you start?','Pop your ZIP in up top to see the next visit in your area. We agree a start date once you have seen the quote.'],['Will the price change?','No. The quote is fixed unless you ask us to add something.'],['Do you take the old fittings away?','Yes, we take away old fixtures and clean up before we leave.'],['Can I supply my own taps?','Yes. Have the model details handy at the visit so we can check the fit.']];
+$('#faq').innerHTML=F.map(([q,a])=>`<details class="card" style="padding:16px 18px"><summary style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700">${q}<span class="ico"><svg class="a" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#fff" stroke="#17112E" stroke-width="2"/><path d="M13 7v12M7 13h12" stroke="#17112E" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="b" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#FFE14A" stroke="#17112E" stroke-width="2"/><path d="M7.5 13.5l3.5 3.5 7.5-8" stroke="#17112E" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary><p style="margin:12px 0 0;color:#5B5476;line-height:1.6">${a}</p></details>`).join('');
+// reviews with drag + rubber band
+const R=[['The quote listed the tank, the fittings and taking the old unit away. That\'s exactly what we paid.','Sample reviewer','Ballard'],['Booked on a Saturday, done by lunch. Cleaner than when they arrived.','Sample reviewer','Fremont'],['Price slider was spot on. No surprises.','Sample reviewer','Queen Anne'],['Found a leak two other plumbers missed.','Sample reviewer','Capitol Hill']];
+let ri=0;const rin=$('#rvin');
+function rshow(){const [t,n,s]=R[ri];rin.innerHTML=`<div style="color:#F59E0B;letter-spacing:2px">★★★★★</div><p class="h" style="font-size:24px;line-height:1.2;margin:10px 0 16px">“${t}”</p><div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700">${s[0]}</span><div><b>${n}</b><div style="font-size:13px;color:#5B5476">${s} · demo</div></div></div>`;$('#rcount').textContent=(ri+1)+'/'+R.length}
+$('#rnext').onclick=()=>{ri=(ri+1)%R.length;rshow()};$('#rprev').onclick=()=>{ri=(ri-1+R.length)%R.length;rshow()};rshow();
+const rv=$('#rv');let sx=null,dx=0;
+rv.addEventListener('pointerdown',e=>{sx=e.clientX;rv.setPointerCapture(e.pointerId);rin.style.transition='none'});
+rv.addEventListener('pointermove',e=>{if(sx===null)return;dx=e.clientX-sx;const edge=(ri===0&&dx>0)||(ri===R.length-1&&dx<0);rin.style.transform=`translateX(${edge?dx*.25:dx}px)`});
+rv.addEventListener('pointerup',()=>{if(sx===null)return;rin.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';if(dx<-60&&ri<R.length-1){ri++;rshow()}else if(dx>60&&ri>0){ri--;rshow()}rin.style.transform='';sx=null;dx=0});
+})();
+</script>
+</body>
+</html>

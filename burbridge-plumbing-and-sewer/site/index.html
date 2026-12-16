@@ -72,6 +72,29 @@ body{margin:0;background:#F5F8FC}
 .grv-btns button:active{transform:scale(.92)}.grv-btns button:disabled{opacity:.35}
 @keyframes peek{0%,100%{transform:translateX(0)}40%{transform:translateX(-46px)}}
 .grv-list.peek .grv-card{animation:peek 1.1s cubic-bezier(.3,.7,.3,1) 1}
+.lf{max-width:760px;margin:0 auto;background:#FFFFFF;border:1px solid #DCE5F1;border-radius:24px;padding:34px 30px;box-shadow:0 20px 50px rgba(10,26,47,.07)}
+.lf h2{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0}
+.lf-sub{color:#4A5D78;margin:10px 0 22px;font-size:17px}
+.lf label.f{display:grid;gap:6px;font-weight:700;font-size:14px;margin-bottom:14px}
+.lf input[type=text],.lf input[type=tel],.lf textarea{font:500 17px Inter,system-ui,sans-serif;color:#0A1A2F;border:1.5px solid #CBD5E1;border-radius:12px;padding:14px;background:#F8FAFC;transition:border-color .15s,background .15s;width:100%;box-sizing:border-box}
+.lf input:focus,.lf textarea:focus{outline:0;border-color:var(--c);background:#FFFFFF}
+.lf textarea{min-height:110px;resize:vertical}
+.lf .bad{border-color:#EF4444!important;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.lf-chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #CBD5E1;background:#FFFFFF;font:600 15px Inter,system-ui,sans-serif;color:#0A1A2F;cursor:pointer;transition:transform .12s,background .15s,border-color .15s}
+.lf-chip:active{transform:scale(.95)}
+.lf-chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#FFFFFF}
+.lf-photo{display:flex;align-items:center;gap:10px;min-height:52px;border:1.5px dashed #CBD5E1;border-radius:12px;padding:0 14px;color:#4A5D78;font-weight:600;cursor:pointer;margin-bottom:18px}
+.lf-go{width:100%;min-height:58px;border:0;border-radius:14px;background:var(--c);color:#FFFFFF;font:800 18px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s}
+.lf-go:active{transform:scale(.97)}
+.lf-done{text-align:center;padding:16px 0 4px}
+.lf-check{width:84px;height:84px;margin:0 auto;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;animation:lfpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lfpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.lf-check svg{stroke:#FFFFFF}
+.lf-note{margin-top:16px;font-size:13px;color:#6B7A90}
+@media (max-width:560px){.lf{padding:26px 20px}.lf-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -176,6 +199,31 @@ body{margin:0;background:#F5F8FC}
 </div>
 </section>
 
+<section id="contact" style="padding: 0 24px 92px">
+<div class="lf rv" id="lf">
+<div data-lfform>
+<h2>Rather not call?</h2>
+<p class="lf-sub">Tell us what's going on and we'll call or text you back.</p>
+<form novalidate>
+<div style="font-weight:700;font-size:14px;margin-bottom:8px">What do you need?</div>
+<div class="lf-chips" data-lfchips></div>
+<div class="lf-row"><label class="f">Your name<input type="text" name="n" autocomplete="name"></label><label class="f">Phone<input type="tel" name="p" autocomplete="tel" inputmode="tel"></label></div>
+<label class="f">What's going on?<textarea name="m" placeholder="A few words about the job, and when works for you."></textarea></label>
+<label class="lf-photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 5l1.5-2h3L15 5"/></svg><span data-lfphoto>Add a photo (optional)</span><input type="file" accept="image/*" style="display:none"></label>
+<div style="font-weight:700;font-size:14px;margin-bottom:8px">Best way to reach you</div>
+<div class="lf-chips" data-lfpref style="margin-bottom:20px"><button type="button" class="lf-chip" aria-pressed="true">Text me</button><button type="button" class="lf-chip" aria-pressed="false">Call me</button></div>
+<button class="lf-go" type="submit">Send my request</button>
+</form>
+</div>
+<div class="lf-done" data-lfdone hidden>
+<div class="lf-check"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+<h2 style="margin-top:18px" data-lfthanks>Got it!</h2>
+<p class="lf-sub" style="margin-bottom:0">We'll be in touch soon.</p>
+<p class="lf-note">Preview: this form goes live with the site. Until then, please call <a data-tel href="#" style="color:inherit;font-weight:700"><span data-k="phone"></span></a>.</p>
+</div>
+</div>
+</section>
+
 <section style="padding: 0 24px 96px">
 <div class="rv" style="max-width: 1200px; margin: 0 auto; background: radial-gradient(800px 300px at 80% 0%, #1E40AF 0%, #0A1A2F 70%); color: #FFFFFF; border-radius: 26px; padding: 56px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
 <div><h2 style="font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(32px, 4vw, 48px); line-height: 1.02; margin: 0">Got a plumbing problem?</h2><p data-k="ctaLine" style="color: #C7D4E6; font-size: 18px; margin: 12px 0 0"></p></div>
@@ -198,6 +246,16 @@ body{margin:0;background:#F5F8FC}
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('site-data').textContent);
+(function(){var root=document.getElementById('lf');if(!root)return;var opts=(D.services||[]).slice(0,4).map(function(x){return x.title}).concat(['Something else']);
+var ch=root.querySelector('[data-lfchips]');opts.forEach(function(t){var b=document.createElement('button');b.type='button';b.className='lf-chip';b.textContent=t;b.setAttribute('aria-pressed','false');ch.appendChild(b)});
+function tog(g,multi){g.addEventListener('click',function(e){var b=e.target.closest('.lf-chip');if(!b)return;if(multi){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}else{g.querySelectorAll('.lf-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}})}
+tog(ch,true);tog(root.querySelector('[data-lfpref]'),false);
+var fi=root.querySelector('input[type=file]');fi.addEventListener('change',function(){root.querySelector('[data-lfphoto]').textContent=fi.files[0]?('📷 '+fi.files[0].name):'Add a photo (optional)'});
+var fm=root.querySelector('form');fm.addEventListener('submit',function(e){e.preventDefault();var n=fm.n,p=fm.p,ok=true;
+[n,p].forEach(function(x){x.classList.remove('bad');void x.offsetWidth;if(!x.value.trim()||(x===p&&x.value.replace(/\D/g,'').length<10)){x.classList.add('bad');ok=false}});
+if(!ok){fm.querySelector('.bad').focus();return}
+var b=fm.querySelector('.lf-go');b.textContent='Sending…';setTimeout(function(){root.querySelector('[data-lfform]').hidden=true;var d=root.querySelector('[data-lfdone]');d.hidden=false;root.querySelector('[data-lfthanks]').textContent='Got it, '+n.value.trim().split(' ')[0]+'!';root.scrollIntoView({behavior:'smooth',block:'center'})},350)})})();
+
 (function(){var L=D.review_list||[],box=document.querySelector('[data-revlist]');if(!box)return;if(!L.length){box.style.display='none';return}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('');box.addEventListener('click',function(e){var c=e.target.closest('.grv-card');if(c)c.classList.toggle('open')})

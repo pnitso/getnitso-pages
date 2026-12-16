@@ -24,11 +24,12 @@
    "home"
   ],
   "headlines": [
-   "Roof leaking? |Stop it before the next storm.",
-   "Keep the rain where it belongs: |outside.",
-   "A roof you can |finally stop worrying about."
+   "Roof repair in {city}. |Stop leaks before the next storm.",
+   "{city} roofers who keep the rain |outside.",
+   "Roof leaking in {city}? |We'll find it and fix it."
   ],
-  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp",
+  "schema": "RoofingContractor"
  },
  "hvac": {
   "label": "HVAC contractor",
@@ -55,10 +56,11 @@
    "wrench"
   ],
   "headlines": [
-   "Comfortable again, |without the runaround.",
-   "Warm winters. Cool summers. |One call.",
-   "No heat? No AC? |Let's get you comfortable."
-  ]
+   "Heating and AC repair in {city}. |Comfortable again.",
+   "{city} furnace and AC repair, |without the runaround.",
+   "No heat or AC in {city}? |Let's get you comfortable."
+  ],
+  "schema": "HVACBusiness"
  },
  "landscaper": {
   "label": "Landscaper",
@@ -85,10 +87,11 @@
    "sparkle"
   ],
   "headlines": [
-   "The yard your neighbors |slow down to look at.",
-   "Get your weekends back. |We'll handle the yard.",
-   "Love your yard again. |Skip the work."
-  ]
+   "Landscaping in {city} |your neighbors slow down for.",
+   "{city} yard care. |Get your weekends back.",
+   "Landscaping and yard care in {city}. |Skip the work."
+  ],
+  "schema": "LocalBusiness"
  },
  "house cleaning service": {
   "label": "House cleaning",
@@ -115,10 +118,11 @@
    "clock"
   ],
   "headlines": [
-   "Come home to a clean house. |Every time.",
-   "Get your weekends back. |We'll do the cleaning.",
-   "Walk in, exhale. |It's already clean."
-  ]
+   "House cleaning in {city}. |Come home to clean.",
+   "{city} house cleaners. |Get your weekends back.",
+   "Home cleaning in {city}. |Walk in and exhale."
+  ],
+  "schema": "HousekeepingService"
  },
  "painter": {
   "label": "Painter",
@@ -146,11 +150,12 @@
    "clock"
   ],
   "headlines": [
-   "The fresh look your home |has been waiting for.",
-   "Clean lines. Fresh color. |Done right.",
-   "Love your walls again, |inside and out."
+   "House painting in {city}. |The fresh look you've waited for.",
+   "{city} painters, |inside and out.",
+   "Interior and exterior painting in {city}. |Done right."
   ],
-  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp",
+  "schema": "HousePainter"
  },
  "handyman": {
   "label": "Handyman",
@@ -177,11 +182,12 @@
    "drop"
   ],
   "headlines": [
-   "That to-do list? |Consider it done.",
-   "One call. |Your whole to-do list, handled.",
-   "Stop putting it off. |We'll fix it."
+   "Handyman in {city}. |Your to-do list, done.",
+   "{city} handyman service. |One call, the whole list.",
+   "Home repairs in {city}. |Stop putting them off."
   ],
-  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp",
+  "schema": "HomeAndConstructionBusiness"
  },
  "auto repair shop": {
   "label": "Auto repair",
@@ -208,11 +214,12 @@
    "tire"
   ],
   "headlines": [
-   "Car trouble? |Get back on the road.",
-   "Straight answers about your car, |then we fix it.",
-   "Warning light on? |Let's find out why."
+   "Auto repair in {city}. |Get back on the road.",
+   "{city} car repair. |Straight answers, then we fix it.",
+   "Car trouble in {city}? |Let's find out why."
   ],
-  "photo": "https://webdesign.so/example-assets/niche-auto-repair/hero.webp"
+  "photo": "https://webdesign.so/example-assets/niche-auto-repair/hero.webp",
+  "schema": "AutoRepair"
  },
  "tree service": {
   "label": "Tree service",
@@ -239,9 +246,10 @@
    "clock"
   ],
   "headlines": [
-   "That tree worrying you? |We'll handle it.",
-   "Big tree. Small worry. |One call.",
-   "Take back your yard, |your view and your light."
-  ]
+   "Tree service in {city}. |Big tree, small worry.",
+   "Tree removal and trimming in {city}. |We'll handle it.",
+   "{city} tree service. |Take back your yard."
+  ],
+  "schema": "LocalBusiness"
  }
 }

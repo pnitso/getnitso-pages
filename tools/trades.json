@@ -1,10 +1,247 @@
 {
- "roofer": {"label":"Roofer","head":"Roofing","svc_head":"Roofing, handled","intro":"Leak, missing shingles or storm damage?","how":"Sorted in three steps","s2t":"Tell us what you see","s2p":"Where it's leaking, what's damaged, and how old the roof is.","s3t":"We come take a look","s3p":"We head to you in {city} and get it sorted.","cta":"Got a roof problem?","tags":["Roofing","Roof repair"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"roof","icons":["roof","drop","hammer","home"]},
- "hvac": {"label":"HVAC contractor","head":"Heating and cooling","svc_head":"Heating and cooling, handled","intro":"No heat, no AC or a strange noise?","how":"Comfortable in three steps","s2t":"Tell us what's going on","s2p":"No heat, no cooling, odd noises or a high bill. Tell us what you've noticed.","s3t":"We come fix it","s3p":"We head to you in {city} and get it sorted.","cta":"Too hot or too cold?","tags":["Heating","Cooling"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"fan","icons":["flame","snow","fan","wrench"]},
- "landscaper": {"label":"Landscaper","head":"Landscaping","svc_head":"Your yard, handled","intro":"Overgrown yard, new beds or regular upkeep?","how":"Done in three steps","s2t":"Tell us about your yard","s2p":"What you'd like done, the size of the space, and how often.","s3t":"We get to work","s3p":"We come to you in {city} and get it looking right.","cta":"Need help with your yard?","tags":["Landscaping","Yard care"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"leaf","icons":["leaf","tree","home","sparkle"]},
- "house cleaning service": {"label":"House cleaning","head":"House cleaning","svc_head":"A clean home, handled","intro":"Regular cleans, deep cleans or move-out cleans?","how":"Clean in three steps","s2t":"Tell us about your home","s2p":"How many rooms, what kind of clean, and when suits you.","s3t":"We clean it","s3p":"We come to you in {city} and leave it spotless.","cta":"Need a clean home?","tags":["House cleaning","Deep cleaning"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"sparkle","icons":["sparkle","home","drop","clock"]},
- "painter": {"label":"Painter","head":"Painting","svc_head":"Painting, handled","intro":"Fresh paint inside or out?","how":"Painted in three steps","s2t":"Tell us about the job","s2p":"Which rooms or walls, inside or out, and when you'd like it done.","s3t":"We paint it","s3p":"We come to you in {city} and get it done neatly.","cta":"Ready for fresh paint?","tags":["Painting","Interior","Exterior"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"roller","icons":["roller","home","sparkle","clock"]},
- "handyman": {"label":"Handyman","head":"Handyman service","svc_head":"Odd jobs, handled","intro":"Repairs, installs or that to-do list?","how":"Done in three steps","s2t":"Tell us the list","s2p":"What needs fixing, hanging, assembling or patching.","s3t":"We get it done","s3p":"We come to you in {city} and tick it off.","cta":"Got a to-do list?","tags":["Handyman","Home repairs"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"hammer","icons":["hammer","wrench","home","drop"]},
- "auto repair shop": {"label":"Auto repair","head":"Auto repair","svc_head":"Car repairs, handled","intro":"Warning light, odd noise or due for service?","how":"Back on the road in three steps","s2t":"Tell us what's going on","s2p":"The make and model, and what you're seeing, hearing or feeling.","s3t":"Bring it in","s3p":"Drop it at our shop in {city} and we'll get it sorted.","cta":"Car trouble?","tags":["Auto repair","Car service"],"area":"Our shop is in {city}. Bring your car to us.","areaLine":"Find us in {city}","icon":"car","icons":["car","wrench","gauge","tire"]},
- "tree service": {"label":"Tree service","head":"Tree service","svc_head":"Trees, handled","intro":"Tree down, overgrown or too close to the house?","how":"Sorted in three steps","s2t":"Tell us about the tree","s2p":"Which tree, how big, and what's worrying you about it.","s3t":"We take care of it","s3p":"We come to you in {city} and clean up after.","cta":"Got a tree problem?","tags":["Tree service","Tree removal"],"area":"We're based in {city} and come to you.","areaLine":"Serving {city} and nearby","icon":"tree","icons":["tree","leaf","home","clock"]}
+ "roofer": {
+  "label": "Roofer",
+  "head": "Roofing",
+  "svc_head": "Roofing, handled",
+  "intro": "Leaks, missing shingles and storm damage, found and fixed.",
+  "how": "Sorted in three steps",
+  "s2t": "Tell us what you see",
+  "s2p": "Where it's leaking, what's damaged, and how old the roof is.",
+  "s3t": "We come take a look",
+  "s3p": "We head to you in {city} and get it sorted.",
+  "cta": "Got a roof problem?",
+  "tags": [
+   "Roofing",
+   "Roof repair"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "roof",
+  "icons": [
+   "roof",
+   "drop",
+   "hammer",
+   "home"
+  ],
+  "headlines": [
+   "Roof leaking? |Stop it before the next storm.",
+   "Keep the rain where it belongs: |outside.",
+   "A roof you can |finally stop worrying about."
+  ],
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+ },
+ "hvac": {
+  "label": "HVAC contractor",
+  "head": "Heating and cooling",
+  "svc_head": "Heating and cooling, handled",
+  "intro": "Furnaces, heat pumps and AC, repaired and running right.",
+  "how": "Comfortable in three steps",
+  "s2t": "Tell us what's going on",
+  "s2p": "No heat, no cooling, odd noises or a high bill. Tell us what you've noticed.",
+  "s3t": "We come fix it",
+  "s3p": "We head to you in {city} and get it sorted.",
+  "cta": "Too hot or too cold?",
+  "tags": [
+   "Heating",
+   "Cooling"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "fan",
+  "icons": [
+   "flame",
+   "snow",
+   "fan",
+   "wrench"
+  ],
+  "headlines": [
+   "Comfortable again, |without the runaround.",
+   "Warm winters. Cool summers. |One call.",
+   "No heat? No AC? |Let's get you comfortable."
+  ]
+ },
+ "landscaper": {
+  "label": "Landscaper",
+  "head": "Landscaping",
+  "svc_head": "Your yard, handled",
+  "intro": "Mowing, planting, cleanups and new beds, done for you.",
+  "how": "Done in three steps",
+  "s2t": "Tell us about your yard",
+  "s2p": "What you'd like done, the size of the space, and how often.",
+  "s3t": "We get to work",
+  "s3p": "We come to you in {city} and get it looking right.",
+  "cta": "Need help with your yard?",
+  "tags": [
+   "Landscaping",
+   "Yard care"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "leaf",
+  "icons": [
+   "leaf",
+   "tree",
+   "home",
+   "sparkle"
+  ],
+  "headlines": [
+   "The yard your neighbors |slow down to look at.",
+   "Get your weekends back. |We'll handle the yard.",
+   "Love your yard again. |Skip the work."
+  ]
+ },
+ "house cleaning service": {
+  "label": "House cleaning",
+  "head": "House cleaning",
+  "svc_head": "A clean home, handled",
+  "intro": "Regular cleans, deep cleans and move-out cleans, done for you.",
+  "how": "Clean in three steps",
+  "s2t": "Tell us about your home",
+  "s2p": "How many rooms, what kind of clean, and when suits you.",
+  "s3t": "We clean it",
+  "s3p": "We come to you in {city} and leave it spotless.",
+  "cta": "Need a clean home?",
+  "tags": [
+   "House cleaning",
+   "Deep cleaning"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "sparkle",
+  "icons": [
+   "sparkle",
+   "home",
+   "drop",
+   "clock"
+  ],
+  "headlines": [
+   "Come home to a clean house. |Every time.",
+   "Get your weekends back. |We'll do the cleaning.",
+   "Walk in, exhale. |It's already clean."
+  ]
+ },
+ "painter": {
+  "label": "Painter",
+  "head": "Painting",
+  "svc_head": "Painting, handled",
+  "intro": "Interior and exterior painting, prepped, painted and cleaned up.",
+  "how": "Painted in three steps",
+  "s2t": "Tell us about the job",
+  "s2p": "Which rooms or walls, inside or out, and when you'd like it done.",
+  "s3t": "We paint it",
+  "s3p": "We come to you in {city} and get it done neatly.",
+  "cta": "Ready for fresh paint?",
+  "tags": [
+   "Painting",
+   "Interior",
+   "Exterior"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "roller",
+  "icons": [
+   "roller",
+   "home",
+   "sparkle",
+   "clock"
+  ],
+  "headlines": [
+   "The fresh look your home |has been waiting for.",
+   "Clean lines. Fresh color. |Done right.",
+   "Love your walls again, |inside and out."
+  ],
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+ },
+ "handyman": {
+  "label": "Handyman",
+  "head": "Handyman service",
+  "svc_head": "Odd jobs, handled",
+  "intro": "Repairs, installs, patching and assembly, all in one visit.",
+  "how": "Done in three steps",
+  "s2t": "Tell us the list",
+  "s2p": "What needs fixing, hanging, assembling or patching.",
+  "s3t": "We get it done",
+  "s3p": "We come to you in {city} and tick it off.",
+  "cta": "Got a to-do list?",
+  "tags": [
+   "Handyman",
+   "Home repairs"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "hammer",
+  "icons": [
+   "hammer",
+   "wrench",
+   "home",
+   "drop"
+  ],
+  "headlines": [
+   "That to-do list? |Consider it done.",
+   "One call. |Your whole to-do list, handled.",
+   "Stop putting it off. |We'll fix it."
+  ],
+  "photo": "https://webdesign.so/example-assets/niche-construction-renovations/hero.webp"
+ },
+ "auto repair shop": {
+  "label": "Auto repair",
+  "head": "Auto repair",
+  "svc_head": "Car repairs, handled",
+  "intro": "Diagnostics, brakes, maintenance and repairs, all under one roof.",
+  "how": "Back on the road in three steps",
+  "s2t": "Tell us what's going on",
+  "s2p": "The make and model, and what you're seeing, hearing or feeling.",
+  "s3t": "Bring it in",
+  "s3p": "Drop it at our shop in {city} and we'll get it sorted.",
+  "cta": "Car trouble?",
+  "tags": [
+   "Auto repair",
+   "Car service"
+  ],
+  "area": "Our shop is in {city}. Bring your car to us.",
+  "areaLine": "Find us in {city}",
+  "icon": "car",
+  "icons": [
+   "car",
+   "wrench",
+   "gauge",
+   "tire"
+  ],
+  "headlines": [
+   "Car trouble? |Get back on the road.",
+   "Straight answers about your car, |then we fix it.",
+   "Warning light on? |Let's find out why."
+  ],
+  "photo": "https://webdesign.so/example-assets/niche-auto-repair/hero.webp"
+ },
+ "tree service": {
+  "label": "Tree service",
+  "head": "Tree service",
+  "svc_head": "Trees, handled",
+  "intro": "Removals, trimming and storm cleanup, with the mess hauled away.",
+  "how": "Sorted in three steps",
+  "s2t": "Tell us about the tree",
+  "s2p": "Which tree, how big, and what's worrying you about it.",
+  "s3t": "We take care of it",
+  "s3p": "We come to you in {city} and clean up after.",
+  "cta": "Got a tree problem?",
+  "tags": [
+   "Tree service",
+   "Tree removal"
+  ],
+  "area": "We're based in {city} and come to you.",
+  "areaLine": "Serving {city} and nearby",
+  "icon": "tree",
+  "icons": [
+   "tree",
+   "leaf",
+   "home",
+   "clock"
+  ],
+  "headlines": [
+   "That tree worrying you? |We'll handle it.",
+   "Big tree. Small worry. |One call.",
+   "Take back your yard, |your view and your light."
+  ]
+ }
 }

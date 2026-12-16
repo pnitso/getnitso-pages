@@ -27,6 +27,8 @@ EVERY business gets a Nitso site (Peter, Dec 15 2026). Which template:
   (roofer, hvac, landscaper, house cleaning service, painter, handyman, auto repair shop, tree service). The trade's wording
   (headline, intro, steps, call-to-action, strip words, area line) comes from trades.json; service icons for that trade are listed
   there under "icons". If a new trade comes up, add an entry to trades.json first (same keys, plain honest wording, no claims).
+HERO PHOTO IS REQUIRED (Peter): every Nitso site must open on a full photo behind the headline. Order: the business's own best photo; else the photo in the Hero slot of its webdesign.so site (list_site_photos slot 0, that's webdesign's sample for its trade); else trades.json "photo". Never ship a site with no hero photo; if none can be found, say so in #ops-alerts.
+HEADLINE (trade-site.html): leave out `headline`; the template picks one of the trade's direct-response headlines in trades.json (the part after "|" is highlighted). Only set `hero_head` to override it.
 The robots build the business's website here instead of sending the webdesign.so preview.
 
 1. Make a JSON file with ONLY real facts from webdesign.so (get_lead / get_site):

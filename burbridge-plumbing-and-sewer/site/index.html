@@ -22,11 +22,14 @@ body{margin:0;background:#F5F8FC}
 @keyframes rain{0%{transform:translate(0,-10px);opacity:0}30%{opacity:1}100%{transform:translate(-10px,60px);opacity:0}}
 @keyframes turn{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes ring{0%,40%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-16deg)}10%,20%,30%{transform:rotate(16deg)}}.ring{transform-origin:50% 50%;animation:ring 2.2s ease-in-out infinite}
-@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12)}}
 .ph{position:relative;overflow:hidden;border-radius:20px;background:#1E293B}.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
 .howbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;animation:kb 18s ease-in-out infinite alternate}
-@media (max-width:720px){.heroart{order:-1;margin:-30px -10px -40px}#top{padding-top:28px!important}}
+/* hero photo: the page's own surface, edge to edge; a navy tint carries it, no frame, no edge fade */
+.hbg{position:absolute;inset:0;display:none;background-size:cover;background-position:center;animation:kb 26s ease-in-out infinite alternate}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,26,47,.95) 0%,rgba(10,26,47,.86) 38%,rgba(10,26,47,.55) 72%,rgba(10,26,47,.45) 100%),linear-gradient(180deg,rgba(10,26,47,.55) 0%,rgba(10,26,47,0) 22%)}
+@media (max-width:720px){#top{padding-top:110px!important;min-height:0!important}.hbg::after{background:rgba(10,26,47,.84)}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -45,9 +48,9 @@ body{margin:0;background:#F5F8FC}
 </head>
 <body>
 
-<div style="font-family: Inter, system-ui, sans-serif; color: #0A1A2F; min-width: 0">
+<div style="font-family: Inter, system-ui, sans-serif; color: #0A1A2F; min-width: 0; position: relative">
 
-<header style="background: #0A1A2F; padding: 16px 24px; position: relative; z-index: 2">
+<header style="background: transparent; padding: 16px 24px; position: absolute; left: 0; right: 0; top: 0; z-index: 3">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF; min-width: 0">
 <span style="width: 42px; height: 42px; border-radius: 11px; background: var(--c); display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 900; font-size: 17px; flex: none"><span data-k="initials"></span></span>
@@ -62,9 +65,9 @@ body{margin:0;background:#F5F8FC}
 </div>
 </header>
 
-<section id="top" style="background: radial-gradient(1000px 620px at 76% 35%, #16335C 0%, #0A1A2F 62%); color: #FFFFFF; padding: 64px 24px 72px; overflow: hidden">
-<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 36px">
-<div style="flex: 1 1 500px; min-width: 0">
+<section id="top" style="position: relative; background: radial-gradient(1000px 620px at 76% 35%, #16335C 0%, #0A1A2F 62%); color: #FFFFFF; padding: 150px 24px 96px; min-height: 640px; overflow: hidden; display: flex; align-items: center"><div class="hbg" data-herobg aria-hidden="true"></div>
+<div style="position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 36px">
+<div style="flex: 0 1 640px; min-width: 0">
 <div class="up" style="display: flex; flex-wrap: wrap; gap: 10px">
 <span data-openbadge style="display: inline-flex; align-items: center; gap: 9px; background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.45); color: #BBF7D0; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span class="live" data-dot style="width: 9px; height: 9px; border-radius: 50%; background: #22C55E"></span><span data-k="openText"></span></span>
 <span data-rating style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span data-k="stars" style="color: #FBBF24; letter-spacing: 1px"></span><span data-k="ratingShort"></span></span>
@@ -76,9 +79,6 @@ body{margin:0;background:#F5F8FC}
 <a href="#how" style="border: 1.5px solid rgba(255,255,255,.35); color: #FFFFFF; text-decoration: none; padding: 17px 24px; border-radius: 12px; font-weight: 600; font-size: 16px">How it works</a>
 </div>
 <p class="up" style="margin: 22px 0 0; color: #93A8C4; font-size: 14px; animation-delay: .4s">Serving <span data-k="city"></span> · <span data-k="street"></span></p>
-</div>
-<div class="up heroart" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center; animation-delay: .25s">
-<div id="hst" style="position: relative; width: 100%; max-width: 600px; aspect-ratio: 640 / 560; touch-action: pan-y; -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%); mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%)"><canvas id="hcv" role="img" aria-label="A leaking pipe gets fixed with a wrench, then water flows clean" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas><div id="hcap" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #7FB3FF; opacity: .9"></div></div>
 </div>
 </div>
 </section>
@@ -160,138 +160,6 @@ body{margin:0;background:#F5F8FC}
 </div>
 
 
-<script>
-(function(){
-const st=document.getElementById('hst'),cv=document.getElementById('hcv'),ctx=cv.getContext('2d'),cap=document.getElementById('hcap');
-const W=640,H=560;let dpr=1;
-function size(){dpr=Math.min(2,window.devicePixelRatio||1);const r=st.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;}
-size();addEventListener('resize',size);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mx=W*.7,my=H*.25;
-st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*W;my=(e.clientY-r.top)/r.height*H;});
-// geometry
-const Y=250, X0=-40, X1=680, JX=300; // horizontal pipe with a joint at JX
-const R=34; // pipe radius
-const LOOP=9.5;
-const drops=[],ripples=[],bubbles=[],sparkles=[];
-let puddle=0,last=performance.now(),t0=last;
-function chrome(y,r,x0,x1,tint){
-  const g=ctx.createLinearGradient(0,y-r,0,y+r);
-  g.addColorStop(0,'#24364F');g.addColorStop(.18,'#B9C8DC');g.addColorStop(.32,'#F4F8FF');g.addColorStop(.48,'#8FA3BE');
-  g.addColorStop(.7,'#3A4E6A');g.addColorStop(.9,'#6E84A2');g.addColorStop(1,'#1A2638');
-  ctx.fillStyle=g;ctx.fillRect(x0,y-r,x1-x0,r*2);
-  if(tint){ctx.fillStyle=tint;ctx.fillRect(x0,y-r,x1-x0,r*2);}
-}
-function flange(x,y,r,rot){
-  const g=ctx.createLinearGradient(0,y-r-12,0,y+r+12);
-  g.addColorStop(0,'#2B3B52');g.addColorStop(.25,'#D6E2F2');g.addColorStop(.5,'#7E92AE');g.addColorStop(1,'#1B2738');
-  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x-18,y-r-12,36,r*2+24,8);ctx.fill();
-  // nut (rotates)
-  ctx.save();ctx.translate(x,y-r-26);ctx.rotate(rot);
-  ctx.fillStyle='#C9D6E8';ctx.strokeStyle='#4B5E7A';ctx.lineWidth=2;ctx.beginPath();
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);}ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#4B5E7A';ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill();ctx.restore();
-}
-function glass(x0,x1,y,r,t,flow){
-  ctx.save();ctx.beginPath();ctx.roundRect(x0,y-r+6,x1-x0,r*2-12,6);ctx.clip();
-  ctx.fillStyle='rgba(16,45,90,.85)';ctx.fillRect(x0,y-r,x1-x0,r*2);
-  // water body
-  const lvl=y-r*0.55;
-  const wg=ctx.createLinearGradient(0,lvl,0,y+r);wg.addColorStop(0,'#5AB8FF');wg.addColorStop(1,'#1D4ED8');
-  ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(x0,y+r);
-  for(let x=x0;x<=x1;x+=6){ctx.lineTo(x,lvl+Math.sin(x*.05-t*6*flow)*3*flow);}ctx.lineTo(x1,y+r);ctx.fill();
-  // flow streaks
-  ctx.strokeStyle='rgba(255,255,255,'+(.35*flow)+')';ctx.lineWidth=2;
-  for(let i=0;i<6;i++){const xx=x0+((t*220*flow+i*60)%(x1-x0+60))-30;ctx.beginPath();ctx.moveTo(xx,y+6+i%3*8);ctx.lineTo(xx+24,y+6+i%3*8);ctx.stroke();}
-  ctx.restore();
-  // glass highlight
-  ctx.strokeStyle='rgba(180,220,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x0,y-r+6,x1-x0,r*2-12,6);ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x0+6,y-r+10,x1-x0-12,5);
-}
-function wrench(x,y,a,alpha){
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(a);
-  const g=ctx.createLinearGradient(-10,0,10,0);g.addColorStop(0,'#B45309');g.addColorStop(.5,'#FCD34D');g.addColorStop(1,'#B45309');
-  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-9,10,18,150,9);ctx.fill();
-  ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#071426';ctx.beginPath();ctx.moveTo(-9,-30);ctx.lineTo(9,-30);ctx.lineTo(13,-2);ctx.lineTo(-13,-2);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-3,30,4,120);ctx.restore();
-}
-function ease(x){return x<0?0:x>1?1:x*x*(3-2*x)}
-let vis=true;try{new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(st)}catch(e){}
-function frame(now){
-  if(!vis||document.hidden){last=now;requestAnimationFrame(frame);return;}
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  const T=reduce?7.5:((now-t0)/1000)%LOOP;const tt=(now-t0)/1000;
-  // phases
-  const leak=T<3.6?1:T<5.2?1-ease((T-3.6)/1.6):0;       // spray strength
-  const wIn=ease((T-2.2)/.8)*(1-ease((T-6.4)/.8));      // wrench presence
-  const turn=T<2.9?0:T<5.2?(T-2.9)/2.3:1;               // wrench turning
-  const fixed=ease((T-5.2)/.6);
-  const flow=.25+.75*fixed;
-  cap.textContent=T<2.6?'Leak spotted':T<5.4?'On it':'Fixed. Flowing clean.';
-  ctx.setTransform(dpr*cv.width/(W*dpr),0,0,dpr*cv.height/(H*dpr),0,0);
-  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  // background
-  const bg=ctx.createRadialGradient(W*.55,H*.35,20,W*.5,H*.45,W*.75);bg.addColorStop(0,'#173A6B');bg.addColorStop(.55,'#0B1E3A');bg.addColorStop(1,'#071426');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  // caustic light bands
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let i=0;i<5;i++){ctx.strokeStyle='rgba(90,160,255,.05)';ctx.lineWidth=30;ctx.beginPath();
-    for(let x=0;x<=W;x+=20){const yy=80+i*90+Math.sin(x*.012+tt*.8+i)*22;x?ctx.lineTo(x,yy):ctx.moveTo(x,yy);}ctx.stroke();}
-  // pointer light
-  const pl=ctx.createRadialGradient(mx,my,0,mx,my,220);pl.addColorStop(0,'rgba(120,180,255,.20)');pl.addColorStop(1,'rgba(120,180,255,0)');
-  ctx.fillStyle=pl;ctx.fillRect(0,0,W,H);ctx.restore();
-  for(let i=0;i<14;i++){const bx=(i*97+tt*12*(1+i%3))%W,by=60+(i*53)%360+Math.sin(tt*.6+i)*10;ctx.fillStyle='rgba(150,200,255,'+(.05+.04*(i%3))+')';ctx.beginPath();ctx.arc(bx,by,6+i%4*5,0,7);ctx.fill();}
-  // floor + puddle
-  const fy=470;ctx.fillStyle='rgba(8,20,40,.9)';ctx.fillRect(0,fy,W,H-fy);
-  const fg=ctx.createLinearGradient(0,fy,0,fy+8);fg.addColorStop(0,'rgba(120,170,255,.35)');fg.addColorStop(1,'rgba(120,170,255,0)');ctx.fillStyle=fg;ctx.fillRect(0,fy,W,8);
-  puddle+= (leak>0.05? dt*0.5*leak : -dt*0.35);puddle=Math.max(0,Math.min(1,puddle));
-  if(puddle>0){const pg=ctx.createRadialGradient(JX,fy+6,4,JX,fy+6,150*puddle);pg.addColorStop(0,'rgba(90,184,255,.55)');pg.addColorStop(1,'rgba(90,184,255,0)');
-    ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(JX,fy+6,150*puddle,14*puddle+2,0,0,7);ctx.fill();}
-  // vertical supply pipe from floor
-  ctx.save();ctx.translate(560,0);ctx.rotate(0);
-  const vg=ctx.createLinearGradient(-26,0,26,0);vg.addColorStop(0,'#24364F');vg.addColorStop(.3,'#F4F8FF');vg.addColorStop(.55,'#8FA3BE');vg.addColorStop(1,'#1A2638');
-  ctx.fillStyle=vg;ctx.fillRect(-26,Y-R,52,fy-Y+R);ctx.restore();
-  // main pipe
-  chrome(Y,R,X0,JX-18);chrome(Y,R,JX+18,560);
-  // elbow
-  
-  {const cg=ctx.createRadialGradient(560-10,Y-14,4,560,Y,46);cg.addColorStop(0,'#F4F8FF');cg.addColorStop(.5,'#8FA3BE');cg.addColorStop(1,'#1A2638');ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(560-34,Y-R-6,68,R*2+12,14);ctx.fill();}
-  glass(90,230,Y,R,tt,flow);
-  glass(380,500,Y,R,tt+0.4,flow);
-  // moving glint on chrome after fix
-  if(fixed>0){const gx=((tt*260)%(W+300))-150;const gl=ctx.createLinearGradient(gx-60,0,gx+60,0);
-    gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,'+(.55*fixed)+')');gl.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=gl;ctx.fillRect(gx-60,Y-R,120,R*2);ctx.restore();}
-  flange(JX,Y,R,turn*Math.PI*1.5);
-  // spray particles from the joint
-  if(!reduce&&leak>0.02){for(let i=0;i<Math.ceil(9*leak);i++){const side=Math.random()<.5?-1:1;const a=-Math.PI/2+side*(0.25+Math.random()*0.75);const sp=(260+Math.random()*260)*(.5+.5*leak);
-    drops.push({x:JX+side*14,y:Y-4+(Math.random()-.5)*20,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:1.5+Math.random()*2.8,l:1});}}
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.vy+=900*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;
-    if(d.y>fy){ripples.push({x:d.x,y:fy+6,r:2,a:.7});drops.splice(i,1);continue;}
-    ctx.shadowColor='rgba(120,190,255,.9)';ctx.shadowBlur=8;ctx.fillStyle='rgba(170,220,255,.95)';ctx.beginPath();ctx.ellipse(d.x,d.y,d.r*.8,d.r*1.5,Math.atan2(d.vy,d.vx)+Math.PI/2,0,7);ctx.fill();}
-  ctx.restore();
-  for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.r+=60*dt;r.a-=1.4*dt;if(r.a<=0){ripples.splice(i,1);continue;}
-    ctx.strokeStyle='rgba(140,205,255,'+r.a+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.25,0,0,7);ctx.stroke();}
-  if(ripples.length>160)ripples.splice(0,ripples.length-160);
-  // wrench
-  if(wIn>0){const wx=JX+(1-wIn)*260,wy=Y-R-26;const ang=Math.PI*.95-turn*1.1+Math.sin(tt*14)*.03*(turn>0&&turn<1);wrench(wx,wy,ang,wIn);}
-  // sparkle when fixed
-  if(T>5.2&&T<5.4&&sparkles.length<1)for(let i=0;i<22;i++){const a=Math.random()*7;sparkles.push({x:JX,y:Y-R-26,vx:Math.cos(a)*160,vy:Math.sin(a)*160,l:1});}
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let i=sparkles.length-1;i>=0;i--){const s=sparkles[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.94;s.vy*=.94;s.l-=1.2*dt;if(s.l<=0){sparkles.splice(i,1);continue;}
-    ctx.fillStyle='rgba(255,236,160,'+s.l+')';ctx.beginPath();ctx.arc(s.x,s.y,2.6*s.l+1,0,7);ctx.fill();}
-  // check badge
-  if(fixed>0){const a=fixed*(1-ease((T-8.6)/.6));ctx.globalAlpha=a;ctx.fillStyle='rgba(34,197,94,.18)';ctx.beginPath();ctx.arc(JX,Y-R-90,26+4*Math.sin(tt*4),0,7);ctx.fill();
-    ctx.strokeStyle='#4ADE80';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(JX-11,Y-R-90);ctx.lineTo(JX-3,Y-R-81);ctx.lineTo(JX+13,Y-R-99);ctx.stroke();ctx.globalAlpha=1;}
-  ctx.restore();
-  {const vg2=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg2.addColorStop(0,'rgba(7,20,38,0)');vg2.addColorStop(1,'rgba(7,20,38,.85)');ctx.fillStyle=vg2;ctx.fillRect(0,0,W,H);}
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-})();
-</script>
 <script id="site-data" type="application/json">{"name": "Burbridge Plumbing & Sewer", "initials": "BP", "trade_label": "Plumber", "headline": "Plumbing and sewer repair in Seattle, every day", "phone": "(206) 317-8163", "tel": "+12063178163", "city": "Seattle", "street": "3219 Franklin Ave E #4", "address": "3219 Franklin Ave E #4, Seattle, WA 98102", "maps": "https://www.google.com/maps?cid=4772903273611329891", "rating": 5, "reviews": 1, "color": "#2563EB", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Plumbing repair", "text": "Leaks, drips and broken fixtures. Call and tell us what's wrong.", "icon": "drop"}, {"title": "Sewer service", "text": "Sewer is part of our name and our work. Call and tell us what's happening.", "icon": "pipe"}], "tags": ["Plumbing", "Sewer"], "faq": [["Do you do sewer work?", "Yes, plumbing and sewer are what we do. Call and tell us about the problem."]], "slug": "burbridge-plumbing-and-sewer", "lead": "lead_gd56pqnUBpYuuBXZSCZhfYGK9THauCI2j8OUIcHrhZd", "svc_head": "Plumbing and sewer, handled", "photos": ["https://webdesign.so/example-assets/niche-plumbing/hero.webp", "https://webdesign.so/example-assets/niche-plumbing/about.webp", "https://webdesign.so/example-assets/niche-plumbing/band.webp"]}</script>
 <script>
 (function(){
@@ -333,7 +201,7 @@ var svc=(D.services||[]).slice(0,3);
 if(svc.length<4&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
 document.querySelector('[data-services]').innerHTML=svc.map(function(x){var dk=x.dark;return '<div class="rv lift" style="background:'+(dk?'#0A1A2F':'#FFFFFF')+';color:'+(dk?'#FFFFFF':'inherit')+';border:1px solid '+(dk?'#0A1A2F':'#DCE5F1')+';border-radius:18px;padding:30px"><div style="width:52px;height:52px;border-radius:14px;background:'+(dk?'rgba(34,197,94,.16)':'#EFF6FF')+';display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="'+(dk?'#4ADE80':'var(--c)')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[x.icon]||IC.wrench)+'</svg></div><h3 style="font-family:Archivo,sans-serif;font-size:24px;margin:18px 0 8px">'+esc(x.title)+'</h3><p style="margin:0;color:'+(dk?'#C7D4E6':'#4A5D78')+';line-height:1.6">'+esc(x.text)+'</p></div>'}).join('');
 var P=(D.photos||[]).filter(Boolean);
-if(P[0]){var sb=document.querySelector('[data-svcbg]');sb.style.backgroundImage='url("'+P[0].replace(/"/g,'')+'")';sb.style.display='block'}
+var HP=D.hero_photo||P[0];if(HP){var hg=document.querySelector('[data-herobg]');hg.style.backgroundImage='url("'+HP.replace(/"/g,'')+'")';hg.style.display='block'}
 if(P[1]){var hb2=document.querySelector('[data-howbg]');hb2.style.backgroundImage='url("'+P[1].replace(/"/g,'')+'")';hb2.style.display='block'}
 if(P[2]){var ac=document.querySelector('[data-areacard]');if(ac){var bg=document.createElement('div');bg.className='howbg';bg.style.opacity='.28';bg.style.backgroundImage='url("'+P[2].replace(/"/g,'')+'")';ac.insertBefore(bg,ac.firstChild);[].forEach.call(ac.children,function(c){if(c!==bg){c.style.position='relative'}})}}
 var hb=document.querySelector('[data-hours]');

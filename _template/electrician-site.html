@@ -48,6 +48,21 @@ body{margin:0;background:#F5F8FC}
 </style>
 
 <style>html{scroll-behavior:smooth}</style>
+<style>
+.grv{background:#FFFFFF;border:1px solid #DCE5F1;border-radius:20px;padding:24px 26px;color:#0B0F1A}
+.grv-top{display:flex;align-items:center;gap:12px}
+.grv-top b{font:800 18px/1.2 Archivo,sans-serif}
+.grv-sum{display:flex;align-items:center;gap:14px;margin-top:14px}
+.grv-num{font:900 48px/1 Archivo,sans-serif}
+.grv-list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -4px 0;padding:2px 4px 6px;scrollbar-width:none}
+.grv-list::-webkit-scrollbar{display:none}
+.grv-card{flex:0 0 min(100%,320px);scroll-snap-align:start;background:#F6F8FC;border:1px solid #E6ECF5;border-radius:16px;padding:16px}
+.grv-who{display:flex;align-items:center;gap:10px}
+.grv-av{width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.grv-card p{margin:10px 0 0;color:#33445E;line-height:1.5}
+.grv-all{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;min-height:50px;border-radius:12px;border:1px solid #DCE5F1;text-decoration:none;color:#0B0F1A;font-weight:700;transition:transform .12s}
+.grv-all:active{transform:scale(.97)}
+</style>
 </head>
 <body>
 
@@ -131,10 +146,12 @@ body{margin:0;background:#F5F8FC}
 <p style="font-family: Archivo, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2; margin: 10px 0 8px" data-k="areaLine"></p><p style="margin: 0 0 18px; color: #FEF9C3" data-k="baseLine"></p>
 <a data-maps data-rating-or-maps href="#" style="display: inline-block; background: #FFFFFF; color: #0B0F1A; text-decoration: none; padding: 14px 20px; border-radius: 10px; font-weight: 700">See us on Google</a>
 </div>
-<a data-maps href="#" class="lift" data-rating style="background: #FFFFFF; border: 1px solid #DCE5F1; border-radius: 20px; padding: 28px 34px; display: flex; align-items: center; gap: 18px; text-decoration: none; color: #0B0F1A">
-<span style="font-family: Archivo, sans-serif; font-weight: 900; font-size: 48px" data-k="ratingNum"></span>
-<span><span data-k="stars" style="color: #F59E0B; font-size: 20px; letter-spacing: 2px"></span><br><span data-k="ratingLong" style="color: #4A5D78"></span></span>
-</a>
+<div class="grv lift" data-rating>
+<div class="grv-top"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b>Google reviews</b></div>
+<div class="grv-sum"><span class="grv-num" data-k="ratingNum"></span><span><span data-k="stars" style="color: #FBBC05; font-size: 20px; letter-spacing: 2px"></span><br><span data-k="ratingCount" style="color: #4A5D78"></span></span></div>
+<div class="grv-list" data-revlist></div>
+<a data-maps href="#" class="grv-all"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4185F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 18.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>See all reviews on Google</a>
+</div>
 </div>
 </div>
 </section>
@@ -266,6 +283,10 @@ requestAnimationFrame(frame);
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('site-data').textContent);
+(function(){var L=D.review_list||[],box=document.querySelector('[data-revlist]');if(!box)return;if(!L.length){box.style.display='none';return}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('')})();
+
 document.documentElement.style.setProperty('--c','#FACC15');
 var DAYS=['sun','mon','tue','wed','thu','fri','sat'],NAMES={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};
 var hours=D.hours||[],byDay={};hours.forEach(function(h){(byDay[h.day]=byDay[h.day]||[]).push(h)});
@@ -285,7 +306,7 @@ var head=(D.headline||('Electrician in '+city)).trim(),hw=head.split(' '),cut=Ma
 var V={svcHead:D.svc_head||'Power, handled',name:D.name,initials:D.initials,phone:phone,city:city,street:D.street||'',address:D.address||'',
 headA:hw.slice(0,cut).join(' '),headB:hw.slice(cut).join(' '),
 intro:D.intro||'Power out, breaker tripping or lights flickering? Call '+D.name+(all24?' any hour, day or night,':'')+' and tell us what’s going on.',
-openText:openText,openShort:all24||open?'Open now':'Closed now',stars:stars,ratingShort:r?r.toFixed(1)+' on Google':'',ratingNum:r?r.toFixed(1):'',
+openText:openText,openShort:all24||open?'Open now':'Closed now',stars:stars,ratingShort:r?r.toFixed(1)+' on Google':'',ratingNum:r?r.toFixed(1):'',ratingCount:r?n+' review'+(n===1?'':'s')+' on Google':'',
 ratingLong:r?'Rated '+r.toFixed(1)+' on Google ('+n+' review'+(n===1?'':'s')+') · See reviews':'',
 anyTime:all24?', any time':'',areaLine:D.area||('Serving '+city+' and nearby'),baseLine:D.address?'Based at '+D.address:'',
 ctaLine:all24?'We pick up 24 hours a day.':'Call us and tell us what’s going on.'};
@@ -317,6 +338,7 @@ faq.push(['What area do you serve?','We’re based in '+city+' and come to you.'
 document.querySelector('[data-faq]').innerHTML=faq.slice(0,5).map(function(f,i){return '<details class="rv"'+(i===0?' open':'')+' style="background:#FFFFFF;border:1px solid #DCE5F1;border-radius:14px;padding:20px 24px"><summary style="font-weight:700;font-size:17px;cursor:pointer">'+esc(f[0])+'</summary><p style="margin:12px 0 0;color:#4A5D78;line-height:1.6">'+esc(f[1])+'</p></details>'}).join('');
 try{var q=location.search;if(D.lead&&!/[?&]me=1/.test(q)&&!localStorage.getItem('nitso_me')&&!/bot|crawl|spider|preview/i.test(navigator.userAgent)){fetch('/api/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lead:D.lead,slug:D.slug}),keepalive:true}).catch(function(){})}if(/[?&]me=1/.test(q))localStorage.setItem('nitso_me','1')}catch(e){}
 })();
+
 </script>
 </body>
 </html>

@@ -24,6 +24,7 @@ the robots build the business's website here instead of sending the webdesign.so
 1. Make a JSON file with ONLY real facts from webdesign.so (get_lead / get_site):
    - `name`, `initials` (2 letters), `trade_label` ("Plumber"), `headline` (the site's headline from get_site),
    - `phone` like "(206) 317-8163", `tel` like "+12063178163", `city`, `street`, `address`, `maps` (the maps_url),
+   - optional `review_list`: up to 6 REAL Google reviews copied exactly, as [{"name","stars","when","text"}] (never write or edit reviews; leave it out if none were fetched). The reviews box always shows the Google G, rating and a 'See all reviews on Google' button.
    - `rating` and `reviews` only if it has a Google rating (else leave them out), `color` (the polish button color),
    - `tz` "America/Los_Angeles", `hours` exactly as get_lead's listing.hours (leave out if none),
    - `services`: 1–3 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car) based only on the trade and words in

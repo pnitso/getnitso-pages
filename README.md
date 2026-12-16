@@ -20,8 +20,14 @@ Electrician sample hero photo (when the business has no photos of its own): http
 
 **Rule (Peter, Dec 15 2026): every plumber site is built from `_template/plumber-site.html`, the same template as the approved reference site https://getnitso.com/burbridge-plumbing-and-sewer/site/ . Don't change its layout or design per business; only the data JSON changes.**
 
-For trades that have a template in `_template/<trade>-site.html` (so far: `plumber-site.html` for plumbers and `electrician-site.html` for electricians),
-the robots build the business's website here instead of sending the webdesign.so preview.
+EVERY business gets a Nitso site (Peter, Dec 15 2026). Which template:
+- plumbers -> `_template/plumber-site.html`
+- electricians -> `_template/electrician-site.html`
+- every other trade -> `_template/trade-site.html`, with `"trade"` in the JSON set to one of the keys in `tools/trades.json`
+  (roofer, hvac, landscaper, house cleaning service, painter, handyman, auto repair shop, tree service). The trade's wording
+  (headline, intro, steps, call-to-action, strip words, area line) comes from trades.json; service icons for that trade are listed
+  there under "icons". If a new trade comes up, add an entry to trades.json first (same keys, plain honest wording, no claims).
+The robots build the business's website here instead of sending the webdesign.so preview.
 
 1. Make a JSON file with ONLY real facts from webdesign.so (get_lead / get_site):
    - `name`, `initials` (2 letters), `trade_label` ("Plumber"), `headline` (the site's headline from get_site),
@@ -29,14 +35,14 @@ the robots build the business's website here instead of sending the webdesign.so
    - optional `review_list`: up to 6 REAL Google reviews copied exactly, as [{"name","stars","when","text"}] (never write or edit reviews; leave it out if none were fetched). The reviews box always shows the Google G, rating and a 'See all reviews on Google' button.
    - `rating` and `reviews` only if it has a Google rating (else leave them out), `color` (the polish button color),
    - `tz` "America/Los_Angeles", `hours` exactly as get_lead's listing.hours (leave out if none),
-   - `services`: 1–3 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car) based only on the trade and words in
+   - `services`: 1–3 cards `{title, text, icon}` (icons: plumbers drop, pipe, flame, wrench; electricians bolt, plug, panel, bulb, car; other trades: the "icons" list in tools/trades.json) based only on the trade and words in
      the business name (e.g. "Sewer" in the name -> a Sewer service card; "Water Heater" -> water heater card).
      Plain, general wording; no prices, years, licences or guarantees. A third "hours" card is added automatically.
    - `svc_head`: optional services heading (default "Plumbing, handled"; e.g. "Plumbing and sewer, handled" when the name says Sewer),
    - `tags`: 1–3 short words for the scrolling strip (e.g. ["Plumbing","Sewer"]), optional `faq`: [[question, answer]] from real facts only,
    - `slug` (same slug as the prospect page) and `lead` (the Close lead id, so opens are tracked).
 2. `python3 tools/make_site.py _template/<trade>-site.html data.json <slug>/site/index.html`
-   `photos`: up to 3 full image URLs: [0] is the hero, a full-bleed photo behind the whole top of the page (header included) under a navy tint, slowly zooming; [1] behind "How it works"; [2] behind the "Where we work" card. Optional `hero_photo` overrides [0] for the hero. Pick a sharp, real plumbing photo for [0] (a tech at work, pipes, a fixture); it carries the first impression. Use the business's own photos first (list_site_photos, kind other than "sample"), then fill with the samples for its own trade from list_site_photos (e.g. https://webdesign.so/example-assets/niche-plumbing/hero.webp, about.webp, band.webp). Never another trade's photos. Missing photos are simply skipped.
+   `photos`: up to 3 full image URLs: [0] is the hero, a full-bleed photo behind the whole top of the page (header included) under a navy tint, slowly zooming; [1] behind "How it works"; [2] behind the "Where we work" card. Optional `hero_photo` overrides [0] for the hero. Pick a sharp, real photo of the trade for [0] (a tech at work, pipes, a fixture); it carries the first impression. Use the business's own photos first (list_site_photos, kind other than "sample"), then fill with the samples for its own trade from list_site_photos (e.g. https://webdesign.so/example-assets/niche-plumbing/hero.webp, about.webp, band.webp). Never another trade's photos. Missing photos are simply skipped.
    Optional keys: `intro` (one sentence under the headline), `area` (e.g. "Serving Seattle and the Puget Sound" only if their listing says so). Up to 3 services; the hours card is added as a 4th. Services may come from the business's own listing description (get_lead listing.untrusted_description), reworded plainly, never copying claims like licensed or insured.
 3. The site lives at `https://getnitso.com/<slug>/site/`. On the prospect page, set PREVIEW_URL to that link and
    PREVIEW_HOST to `getnitso.com/<slug>/site`.

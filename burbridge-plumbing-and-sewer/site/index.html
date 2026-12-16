@@ -51,12 +51,13 @@ body{margin:0;background:#F5F8FC}
 .grv-top b{font:800 18px/1.2 Archivo,sans-serif}
 .grv-sum{display:flex;align-items:center;gap:14px;margin-top:14px}
 .grv-num{font:900 48px/1 Archivo,sans-serif}
-.grv-list{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -4px 0;padding:2px 4px 6px;scrollbar-width:none}
+.grv-list{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -4px 0;padding:2px 4px 6px;scrollbar-width:none}
 .grv-list::-webkit-scrollbar{display:none}
-.grv-card{flex:0 0 min(100%,320px);scroll-snap-align:start;background:#F6F8FC;border:1px solid #E6ECF5;border-radius:16px;padding:16px}
+.grv-card{flex:0 0 min(86%,320px);cursor:pointer;scroll-snap-align:start;background:#F6F8FC;border:1px solid #E6ECF5;border-radius:16px;padding:16px}
 .grv-who{display:flex;align-items:center;gap:10px}
 .grv-av{width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-.grv-card p{margin:10px 0 0;color:#33445E;line-height:1.5}
+.grv-card p{margin:10px 0 0;color:#33445E;line-height:1.5;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.grv-card.open p{-webkit-line-clamp:unset}
 .grv-all{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;min-height:50px;border-radius:12px;border:1px solid #DCE5F1;text-decoration:none;color:#0A1A2F;font-weight:700;transition:transform .12s}
 .grv-all:active{transform:scale(.97)}
 </style>
@@ -183,7 +184,7 @@ body{margin:0;background:#F5F8FC}
 var D=JSON.parse(document.getElementById('site-data').textContent);
 (function(){var L=D.review_list||[],box=document.querySelector('[data-revlist]');if(!box)return;if(!L.length){box.style.display='none';return}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('')})();
+box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('');box.addEventListener('click',function(e){var c=e.target.closest('.grv-card');if(c)c.classList.toggle('open')})})();
 
 document.documentElement.style.setProperty('--c',D.color||'#2563EB');
 var DAYS=['sun','mon','tue','wed','thu','fri','sat'],NAMES={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};

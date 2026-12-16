@@ -53,13 +53,25 @@ body{margin:0;background:#F5F8FC}
 .grv-num{font:900 48px/1 Archivo,sans-serif}
 .grv-list{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -4px 0;padding:2px 4px 6px;scrollbar-width:none}
 .grv-list::-webkit-scrollbar{display:none}
-.grv-card{flex:0 0 min(86%,320px);cursor:pointer;scroll-snap-align:start;background:#F6F8FC;border:1px solid #E6ECF5;border-radius:16px;padding:16px}
+.grv-card{flex:0 0 min(78%,300px);cursor:pointer;scroll-snap-align:start;background:#F6F8FC;border:1px solid #E6ECF5;border-radius:16px;padding:16px}
 .grv-who{display:flex;align-items:center;gap:10px}
 .grv-av{width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
 .grv-card p{margin:10px 0 0;color:#33445E;line-height:1.5;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .grv-card.open p{-webkit-line-clamp:unset}
 .grv-all{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;min-height:50px;border-radius:12px;border:1px solid #DCE5F1;text-decoration:none;color:#0A1A2F;font-weight:700;transition:transform .12s}
 .grv-all:active{transform:scale(.97)}
+.grv-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.grv-dots{display:flex;gap:6px;align-items:center}
+.grv-dots i{width:7px;height:7px;border-radius:99px;background:#CBD5E1;transition:width .25s,background .25s}
+.grv-dots i.on{width:20px;background:var(--c)}
+.grv-hint{margin-top:6px;font-size:13px;color:#6B7A90;display:flex;align-items:center;gap:6px}
+.grv-hint b{display:inline-block;animation:nud 1.4s ease-in-out infinite}
+@keyframes nud{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.grv-btns{display:flex;gap:8px}
+.grv-btns button{width:44px;height:44px;border-radius:50%;border:1px solid #DCE5F1;background:#fff;font-size:18px;cursor:pointer;color:inherit;transition:transform .12s,opacity .2s}
+.grv-btns button:active{transform:scale(.92)}.grv-btns button:disabled{opacity:.35}
+@keyframes peek{0%,100%{transform:translateX(0)}40%{transform:translateX(-46px)}}
+.grv-list.peek .grv-card{animation:peek 1.1s cubic-bezier(.3,.7,.3,1) 1}
 </style>
 </head>
 <body>
@@ -183,7 +195,20 @@ body{margin:0;background:#F5F8FC}
 var D=JSON.parse(document.getElementById('site-data').textContent);
 (function(){var L=D.review_list||[],box=document.querySelector('[data-revlist]');if(!box)return;if(!L.length){box.style.display='none';return}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('');box.addEventListener('click',function(e){var c=e.target.closest('.grv-card');if(c)c.classList.toggle('open')})})();
+box.innerHTML=L.slice(0,6).map(function(v){var k=Math.round(v.stars||5);return '<div class="grv-card"><div class="grv-who"><span class="grv-av">'+esc((v.name||'?').charAt(0))+'</span><div><b>'+esc(v.name||'Google user')+'</b><div style="font-size:13px;color:#6B7A90">'+esc(v.when||'')+'</div></div></div><div style="color:#FBBC05;margin-top:8px;letter-spacing:1px">'+'★★★★★'.slice(0,k)+'</div>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'</div>'}).join('');box.addEventListener('click',function(e){var c=e.target.closest('.grv-card');if(c)c.classList.toggle('open')})
+if(L.length>1){var n=Math.min(6,L.length),nav=document.createElement('div');nav.className='grv-nav';
+nav.innerHTML='<div><div class="grv-dots">'+Array(n+1).join('<i></i>')+'</div><div class="grv-hint">Swipe for more <b>→</b></div></div><div class="grv-btns"><button type="button" aria-label="Previous review">←</button><button type="button" aria-label="Next review">→</button></div>';
+box.parentNode.insertBefore(nav,box.nextSibling);
+var dots=nav.querySelectorAll('.grv-dots i'),bt=nav.querySelectorAll('button'),hint=nav.querySelector('.grv-hint');
+function step(){var c=box.children[0];return c?c.getBoundingClientRect().width+12:300}
+function cur(){return Math.round(box.scrollLeft/step())}
+function upd(){var k=Math.min(n-1,cur());[].forEach.call(dots,function(d,j){d.classList.toggle('on',j===k)});bt[0].disabled=k<=0;bt[1].disabled=box.scrollLeft+box.clientWidth>=box.scrollWidth-4;if(k>0)hint.style.visibility='hidden'}
+box.addEventListener('scroll',upd,{passive:true});
+bt[0].onclick=function(){box.scrollBy({left:-step(),behavior:'smooth'})};bt[1].onclick=function(){box.scrollBy({left:step(),behavior:'smooth'})};
+upd();
+try{new IntersectionObserver(function(es,o){if(es[0].isIntersecting){setTimeout(function(){box.classList.add('peek')},400);o.disconnect()}},{threshold:.6}).observe(box)}catch(e){}
+}else{box.style.overflow='visible'}
+})();
 
 document.documentElement.style.setProperty('--c',D.color||'#2563EB');
 var DAYS=['sun','mon','tue','wed','thu','fri','sat'],NAMES={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};

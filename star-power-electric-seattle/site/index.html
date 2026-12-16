@@ -32,7 +32,9 @@ body{margin:0;background:#F5F8FC}
 .ph{position:relative;overflow:hidden;border-radius:20px;background:#1E293B}.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
 .howbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;animation:kb 18s ease-in-out infinite alternate}
-@media (max-width:720px){.heroart{order:-1;margin:-30px -10px -40px}#top{padding-top:28px!important}}
+.hbg{position:absolute;inset:0;display:none;background-size:cover;background-position:center;animation:kb 26s ease-in-out infinite alternate}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,15,26,.95) 0%,rgba(11,15,26,.86) 38%,rgba(11,15,26,.55) 72%,rgba(11,15,26,.45) 100%),linear-gradient(180deg,rgba(11,15,26,.55) 0%,rgba(11,15,26,0) 22%)}
+@media (max-width:720px){#top{padding-top:110px!important;min-height:0!important}.hbg::after{background:rgba(11,15,26,.84)}}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
 .water{stroke-dasharray:12 14;animation:flow 1.3s linear infinite}
 .drip{animation:drip 1.8s ease-in infinite}.rip{animation:ripple 1.8s ease-out infinite}
@@ -52,7 +54,7 @@ body{margin:0;background:#F5F8FC}
 .grv{min-width:0;max-width:100%;background:#FFFFFF;border:1px solid #DCE5F1;border-radius:20px;padding:24px 26px;color:#0B0F1A}
 .grv-top{display:flex;align-items:center;gap:12px}
 .grv-top b{font:800 18px/1.2 Archivo,sans-serif}
-.grv-sum{display:flex;align-items:center;gap:14px;margin-top:14px}
+.grv-sum{display:flex;align-items:center;gap:14px}
 .grv-num{font:900 48px/1 Archivo,sans-serif}
 .grv-list{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -4px 0;padding:2px 4px 6px;scrollbar-width:none}
 .grv-list::-webkit-scrollbar{display:none}
@@ -67,9 +69,9 @@ body{margin:0;background:#F5F8FC}
 </head>
 <body>
 
-<div style="font-family: Inter, system-ui, sans-serif; color: #0B0F1A; min-width: 0">
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B0F1A; min-width: 0; position: relative">
 
-<header style="background: #0B0F1A; padding: 16px 24px; position: relative; z-index: 2">
+<header style="background: transparent; padding: 16px 24px; position: absolute; left: 0; right: 0; top: 0; z-index: 3">
 <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px">
 <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF; min-width: 0">
 <span style="width: 42px; height: 42px; border-radius: 11px; background: var(--c); display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 900; font-size: 17px; flex: none"><span data-k="initials"></span></span>
@@ -84,9 +86,9 @@ body{margin:0;background:#F5F8FC}
 </div>
 </header>
 
-<section id="top" style="background: radial-gradient(1000px 620px at 76% 35%, #2A2410 0%, #0B0F1A 62%); color: #FFFFFF; padding: 64px 24px 72px; overflow: hidden">
-<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 36px">
-<div style="flex: 1 1 500px; min-width: 0">
+<section id="top" style="position: relative; background: radial-gradient(1000px 620px at 76% 35%, #2A2410 0%, #0B0F1A 62%); color: #FFFFFF; padding: 150px 24px 96px; min-height: 640px; overflow: hidden; display: flex; align-items: center"><div class="hbg" data-herobg aria-hidden="true"></div>
+<div style="position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 36px">
+<div style="flex: 0 1 640px; min-width: 0">
 <div class="up" style="display: flex; flex-wrap: wrap; gap: 10px">
 <span data-openbadge style="display: inline-flex; align-items: center; gap: 9px; background: rgba(34,197,94,.14); border: 1px solid rgba(34,197,94,.45); color: #BBF7D0; padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span class="live" data-dot style="width: 9px; height: 9px; border-radius: 50%; background: #22C55E"></span><span data-k="openText"></span></span>
 <span data-rating style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600"><span data-k="stars" style="color: #FBBF24; letter-spacing: 1px"></span><span data-k="ratingShort"></span></span>
@@ -98,9 +100,6 @@ body{margin:0;background:#F5F8FC}
 <a href="#how" style="border: 1.5px solid rgba(255,255,255,.35); color: #FFFFFF; text-decoration: none; padding: 17px 24px; border-radius: 12px; font-weight: 600; font-size: 16px">How it works</a>
 </div>
 <p class="up" style="margin: 22px 0 0; color: #94A3B8; font-size: 14px; animation-delay: .4s">Serving <span data-k="city"></span> · <span data-k="street"></span></p>
-</div>
-<div class="up heroart" style="flex: 1 1 440px; min-width: 0; display: flex; justify-content: center; animation-delay: .25s">
-<div id="hst" style="position: relative; width: 100%; max-width: 600px; aspect-ratio: 640 / 560; touch-action: pan-y; -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%); mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 42%, transparent 98%)"><canvas id="hcv" role="img" aria-label="A switch flips, a lightning arc races along the wire and a house lights up" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas><div id="hcap" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #FDE047; opacity: .9"></div></div>
 </div>
 </div>
 </section>
@@ -148,7 +147,6 @@ body{margin:0;background:#F5F8FC}
 <a data-maps data-rating-or-maps href="#" style="display: inline-block; background: #FFFFFF; color: #0B0F1A; text-decoration: none; padding: 14px 20px; border-radius: 10px; font-weight: 700">See us on Google</a>
 </div>
 <div class="grv lift" data-rating>
-<div class="grv-top"><svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><b>Google reviews</b></div>
 <div class="grv-sum"><span class="grv-num" data-k="ratingNum"></span><span><span data-k="stars" style="color: #FBBC05; font-size: 20px; letter-spacing: 2px"></span><br><span data-k="ratingCount" style="color: #4A5D78"></span></span></div>
 <div class="grv-list" data-revlist></div>
 <a data-maps href="#" class="grv-all"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4185F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 18.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>See all reviews on Google</a>
@@ -184,103 +182,7 @@ body{margin:0;background:#F5F8FC}
 </div>
 
 
-<script>
-(function(){
-const st=document.getElementById('hst'),cv=document.getElementById('hcv'),ctx=cv.getContext('2d'),cap=document.getElementById('hcap');
-const W=640,H=560;
-function size(){const d=Math.min(2,devicePixelRatio||1),r=st.getBoundingClientRect();cv.width=r.width*d;cv.height=r.height*d;}
-size();addEventListener('resize',size);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sparks=[];let mx=-999,my=-999,last=performance.now(),t0=last;
-st.addEventListener('pointermove',e=>{const r=st.getBoundingClientRect();mx=(e.clientX-r.left)/r.width*W;my=(e.clientY-r.top)/r.height*H;
-  if(!reduce)for(let i=0;i<3;i++){const a=Math.random()*7;sparks.push({x:mx,y:my,vx:Math.cos(a)*120,vy:Math.sin(a)*120-40,l:1});}});
-// wire path: from switch box (left) up to pole then across to house roof
-const wire=[[118,300],[118,200],[200,150],[300,140],[380,165],[425,205]];
-const LOOP=10;
-function ease(x){return x<0?0:x>1?1:x*x*(3-2*x)}
-function along(p){ // point at fraction p along the polyline
-  let L=0,seg=[];for(let i=1;i<wire.length;i++){const d=Math.hypot(wire[i][0]-wire[i-1][0],wire[i][1]-wire[i-1][1]);seg.push(d);L+=d;}
-  let d=p*L;for(let i=1;i<wire.length;i++){if(d<=seg[i-1]){const k=d/seg[i-1];return[wire[i-1][0]+(wire[i][0]-wire[i-1][0])*k,wire[i-1][1]+(wire[i][1]-wire[i-1][1])*k];}d-=seg[i-1];}
-  return wire[wire.length-1];
-}
-function bolt(x1,y1,x2,y2,disp,depth){
-  if(depth===0||disp<1.5){ctx.lineTo(x2,y2);return;}
-  const mx2=(x1+x2)/2+(Math.random()-.5)*disp,my2=(y1+y2)/2+(Math.random()-.5)*disp;
-  bolt(x1,y1,mx2,my2,disp/2,depth-1);bolt(mx2,my2,x2,y2,disp/2,depth-1);
-}
-function drawBolt(pts,width,alpha){
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
-  const path=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)bolt(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],26,5);};
-  ctx.shadowColor='rgba(250,204,21,.95)';ctx.shadowBlur=30;ctx.strokeStyle='rgba(250,204,21,'+(.55*alpha)+')';ctx.lineWidth=width*3;path();ctx.stroke();
-  ctx.shadowBlur=12;ctx.strokeStyle='rgba(255,250,220,'+alpha+')';ctx.lineWidth=width;path();ctx.stroke();ctx.restore();
-}
-const windows=[[452,268,40,36],[512,268,40,36],[452,330,40,36],[512,330,40,36],[488,212,30,28]];
-let vis=true;try{new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(st)}catch(e){}
-function frame(now){
-  if(!vis||document.hidden){last=now;requestAnimationFrame(frame);return;}
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  const T=reduce?7:((now-t0)/1000)%LOOP,tt=(now-t0)/1000;
-  const flip=ease((T-1.2)/.35);            // switch lever
-  const run=ease((T-1.6)/1.4);             // arc travelling
-  const lit=ease((T-3.0)/.4);              // house on
-  const fade=ease((T-8.8)/1.0);            // back to dark
-  const on=lit*(1-fade);
-  cap.textContent=T<1.4?'Power out':T<3.0?'Switching on':T<8.8?'Power on. Lights on.':'Power out';
-  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
-  // sky
-  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0B0D1A');sky.addColorStop(1,'#12131C');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<40;i++){const x=(i*137)%W,y=(i*71)%260;ctx.fillStyle='rgba(255,255,255,'+(.25+.25*Math.sin(tt*2+i))+')';ctx.fillRect(x,y,1.6,1.6);}
-  // warm ambience when lit
-  if(on>0){const g=ctx.createRadialGradient(500,300,10,500,300,320);g.addColorStop(0,'rgba(253,224,71,'+(.28*on)+')');g.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
-  // ground
-  ctx.fillStyle='#0E1018';ctx.fillRect(0,420,W,H-420);
-  if(on>0){const lg=ctx.createRadialGradient(500,430,5,500,430,220);lg.addColorStop(0,'rgba(253,224,71,'+(.35*on)+')');lg.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.ellipse(500,432,220,30,0,0,7);ctx.fill();}
-  // pole
-  ctx.fillStyle='#2A2D38';ctx.fillRect(296,140,10,280);ctx.fillRect(272,146,58,8);
-  ctx.fillStyle='#4B5563';ctx.beginPath();ctx.arc(278,142,4,0,7);ctx.arc(324,142,4,0,7);ctx.fill();
-  // house
-  ctx.fillStyle='#1A1D29';ctx.beginPath();ctx.moveTo(430,420);ctx.lineTo(430,250);ctx.lineTo(505,190);ctx.lineTo(580,250);ctx.lineTo(580,420);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=on>0?'rgba(253,224,71,'+(.5+.5*on)+')':'#2E3242';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(420,256);ctx.lineTo(505,184);ctx.lineTo(590,256);ctx.stroke();
-  windows.forEach((w,i)=>{const k=ease((on*1.6)-i*.15);
-    ctx.fillStyle='#0B0C12';ctx.fillRect(w[0],w[1],w[2],w[3]);
-    if(k>0){ctx.save();ctx.shadowColor='rgba(253,224,71,.9)';ctx.shadowBlur=24*k;const wg=ctx.createLinearGradient(0,w[1],0,w[1]+w[3]);wg.addColorStop(0,'rgba(255,241,170,'+k+')');wg.addColorStop(1,'rgba(250,204,21,'+k+')');ctx.fillStyle=wg;ctx.fillRect(w[0],w[1],w[2],w[3]);ctx.restore();}
-    ctx.strokeStyle='#2E3242';ctx.lineWidth=2;ctx.strokeRect(w[0],w[1],w[2],w[3]);ctx.beginPath();ctx.moveTo(w[0]+w[2]/2,w[1]);ctx.lineTo(w[0]+w[2]/2,w[1]+w[3]);ctx.stroke();});
-  ctx.fillStyle='#0B0C12';ctx.fillRect(490,372,30,48);
-  // wire
-  ctx.strokeStyle='#3A3F52';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(wire[0][0],wire[0][1]);for(let i=1;i<wire.length;i++)ctx.lineTo(wire[i][0],wire[i][1]);ctx.stroke();
-  if(on>0){ctx.save();ctx.strokeStyle='rgba(253,224,71,'+(.55*on)+')';ctx.lineWidth=3;ctx.setLineDash([10,16]);ctx.lineDashOffset=-tt*90;ctx.beginPath();ctx.moveTo(wire[0][0],wire[0][1]);for(let i=1;i<wire.length;i++)ctx.lineTo(wire[i][0],wire[i][1]);ctx.stroke();ctx.restore();}
-  // switch box
-  ctx.save();ctx.translate(118,330);
-  const bg=ctx.createLinearGradient(-44,-60,44,60);bg.addColorStop(0,'#3B3F4C');bg.addColorStop(1,'#1C1F28');ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-44,-60,88,120,14);ctx.fill();
-  ctx.strokeStyle='#FACC15';ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle='#0B0C12';ctx.beginPath();ctx.roundRect(-14,-34,28,68,8);ctx.fill();
-  const ly=-18+36*(1-flip);ctx.fillStyle=flip>.5?'#FDE047':'#9CA3AF';ctx.shadowColor='#FDE047';ctx.shadowBlur=flip>.5?18:0;ctx.beginPath();ctx.roundRect(-10,ly-12,20,24,6);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle=flip>.5?'#4ADE80':'#7F1D1D';ctx.beginPath();ctx.arc(30,-46,5,0,7);ctx.fill();
-  ctx.fillStyle='#D4D4D8';ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.fillText(flip>.5?'ON':'OFF',0,52);
-  ctx.restore();
-  // travelling arc
-  if(!reduce&&run>0&&run<1){const head=along(run),tail=along(Math.max(0,run-.18));
-    for(let k=0;k<2;k++)drawBolt([tail,along(Math.max(0,run-.09)),head],2.2,1);
-    for(let i=0;i<4;i++){const a=Math.random()*7;sparks.push({x:head[0],y:head[1],vx:Math.cos(a)*220,vy:Math.sin(a)*220-60,l:1});}
-    ctx.save();ctx.globalCompositeOperation='lighter';const hg=ctx.createRadialGradient(head[0],head[1],0,head[0],head[1],60);hg.addColorStop(0,'rgba(255,250,210,.9)');hg.addColorStop(1,'rgba(250,204,21,0)');ctx.fillStyle=hg;ctx.fillRect(head[0]-60,head[1]-60,120,120);ctx.restore();}
-  // big bolt flash when house lights
-  if(!reduce&&T>2.95&&T<3.25){drawBolt([[425,205],[470,120],[505,40]],3,1-(T-2.95)/.3);ctx.fillStyle='rgba(255,255,230,'+(.25*(1-(T-2.95)/.3))+')';ctx.fillRect(0,0,W,H);}
-  // ambient crackle on the pole insulators while on
-  if(!reduce&&on>.9&&Math.random()<.04){drawBolt([[278,142],[300,128],[324,142]],1.2,.8);}
-  // sparks
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.vy+=500*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=1.6*dt;if(s.l<=0||s.y>425){sparks.splice(i,1);continue;}
-    ctx.strokeStyle='rgba(255,230,120,'+s.l+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.02,s.y-s.vy*.02);ctx.stroke();}
-  ctx.restore();
-  if(sparks.length>300)sparks.splice(0,sparks.length-300);
-  // vignette
-  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,'rgba(7,8,13,0)');vg.addColorStop(1,'rgba(7,8,13,.9)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-})();
-</script>
-<script id="site-data" type="application/json">{"name": "Star Power Electric", "initials": "SP", "trade_label": "Electrician", "headline": "Electrical repairs and upgrades in Seattle, any hour", "phone": "(206) 239-8424", "tel": "+12062398424", "city": "Seattle", "street": "Lake Washington Blvd", "address": "Lake Washington Blvd, Seattle, WA 98118", "area": "Serving Seattle and the Puget Sound", "maps": "https://www.google.com/maps?cid=16277520176903184579", "rating": 5, "reviews": 27, "color": "#FACC15", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Panel upgrades", "text": "Out of space or out of date? We upgrade electrical panels.", "icon": "panel"}, {"title": "EV charger installs", "text": "Get your electric car charging at home.", "icon": "car"}, {"title": "Lighting", "text": "New lighting, inside and out.", "icon": "bulb"}], "svc_head": "Power, handled", "tags": ["Panel upgrades", "EV chargers", "Lighting", "Emergency repairs"], "faq": [["Do you handle emergencies?", "Yes. We're open 24 hours, and emergency repairs and troubleshooting are part of what we do."], ["What kinds of jobs do you take?", "Residential, commercial and industrial electrical work."]], "slug": "star-power-electric-seattle", "review_list": [{"name": "Zoe V.", "stars": 5, "when": "2 months ago", "text": "Outdoor outlet installation — so communicative, made immediate time for me, got the job done perfectly and quickly! Would 100% recommend him and use him again."}, {"name": "Brian F.", "stars": 5, "when": "4 months ago", "text": "James installed more than a dozen recessed lights, a new ceiling fan, and a handful of new switches for my family and I. He was communicative, way to work with, efficient with his time, and even proactively solved some pre-existing issues with the wiring in the rooms he was working in I highly recommend James and Star Power for all your electrical needs. And I'm looking forward to working with them again."}, {"name": "Tommy P.", "stars": 5, "when": "4 months ago", "text": "James installed a new dedicated circuit for our electric dryer and did a great job. He explained what was needed, completed the wiring neatly, and tested everything before leaving. He was professional, easy to communicate with, and left the work area clean."}, {"name": "Thomas B.", "stars": 5, "when": "5 months ago", "text": "Jimmy being a one man army showed up, gave us an honest estimate, beat out the 3 other companies estimates I had been given. He’s a Friendly, hard working dad and I am so glad I took a shot on a small business in Star Power Electric. License, bonded and insured. He’s got you covered in any electrical needs or upgrades around your house buisness or property . Thank you again Jimmy for your professionalism, quality of work and constant great communication throughout the project 🙏 10/10 will recommend again and will 100% be using him again!"}, {"name": "Shailesh P.", "stars": 5, "when": "5 months ago", "text": "James did a wonderful job installing the NEMA 14-50 outlet in our garage. Since our panel was old, he walked us through the pros and cons of keeping the current panel versus upgrading it, while keeping our budget in mind."}, {"name": "Kate H.", "stars": 5, "when": "6 months ago", "text": "Jimmy is fantastic at what he does! Hired him to install all of our alarms and multiple light fixtures as well as relocating a bunch of outlets in our old tudor and he did such a good job, I recommended him to my dad, who also hired him. Will be the only person I go to for anything and everything electrical!"}]}</script>
+<script id="site-data" type="application/json">{"name": "Star Power Electric", "initials": "SP", "trade_label": "Electrician", "headline": "Electrical repairs and upgrades in Seattle, any hour", "phone": "(206) 239-8424", "tel": "+12062398424", "city": "Seattle", "street": "Lake Washington Blvd", "address": "Lake Washington Blvd, Seattle, WA 98118", "area": "Serving Seattle and the Puget Sound", "maps": "https://www.google.com/maps?cid=16277520176903184579", "rating": 5, "reviews": 27, "color": "#FACC15", "tz": "America/Los_Angeles", "hours": [{"day": "mon", "open": "00:00", "close": "24:00"}, {"day": "tue", "open": "00:00", "close": "24:00"}, {"day": "wed", "open": "00:00", "close": "24:00"}, {"day": "thu", "open": "00:00", "close": "24:00"}, {"day": "fri", "open": "00:00", "close": "24:00"}, {"day": "sat", "open": "00:00", "close": "24:00"}, {"day": "sun", "open": "00:00", "close": "24:00"}], "services": [{"title": "Panel upgrades", "text": "Out of space or out of date? We upgrade electrical panels.", "icon": "panel"}, {"title": "EV charger installs", "text": "Get your electric car charging at home.", "icon": "car"}, {"title": "Lighting", "text": "New lighting, inside and out.", "icon": "bulb"}], "svc_head": "Power, handled", "tags": ["Panel upgrades", "EV chargers", "Lighting", "Emergency repairs"], "faq": [["Do you handle emergencies?", "Yes. We're open 24 hours, and emergency repairs and troubleshooting are part of what we do."], ["What kinds of jobs do you take?", "Residential, commercial and industrial electrical work."]], "slug": "star-power-electric-seattle", "review_list": [{"name": "Zoe V.", "stars": 5, "when": "2 months ago", "text": "Outdoor outlet installation — so communicative, made immediate time for me, got the job done perfectly and quickly! Would 100% recommend him and use him again."}, {"name": "Brian F.", "stars": 5, "when": "4 months ago", "text": "James installed more than a dozen recessed lights, a new ceiling fan, and a handful of new switches for my family and I. He was communicative, way to work with, efficient with his time, and even proactively solved some pre-existing issues with the wiring in the rooms he was working in I highly recommend James and Star Power for all your electrical needs. And I'm looking forward to working with them again."}, {"name": "Tommy P.", "stars": 5, "when": "4 months ago", "text": "James installed a new dedicated circuit for our electric dryer and did a great job. He explained what was needed, completed the wiring neatly, and tested everything before leaving. He was professional, easy to communicate with, and left the work area clean."}, {"name": "Thomas B.", "stars": 5, "when": "5 months ago", "text": "Jimmy being a one man army showed up, gave us an honest estimate, beat out the 3 other companies estimates I had been given. He’s a Friendly, hard working dad and I am so glad I took a shot on a small business in Star Power Electric. License, bonded and insured. He’s got you covered in any electrical needs or upgrades around your house buisness or property . Thank you again Jimmy for your professionalism, quality of work and constant great communication throughout the project 🙏 10/10 will recommend again and will 100% be using him again!"}, {"name": "Shailesh P.", "stars": 5, "when": "5 months ago", "text": "James did a wonderful job installing the NEMA 14-50 outlet in our garage. Since our panel was old, he walked us through the pros and cons of keeping the current panel versus upgrading it, while keeping our budget in mind."}, {"name": "Kate H.", "stars": 5, "when": "6 months ago", "text": "Jimmy is fantastic at what he does! Hired him to install all of our alarms and multiple light fixtures as well as relocating a bunch of outlets in our old tudor and he did such a good job, I recommended him to my dad, who also hired him. Will be the only person I go to for anything and everything electrical!"}], "photos": ["https://webdesign.so/example-assets/niche-electricians/hero.webp"]}</script>
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('site-data').textContent);
@@ -325,7 +227,7 @@ var svc=(D.services||[]).slice(0,3);
 if(svc.length<4&&hasHours)svc.push(all24?{title:'Any hour, any day',text:'We’re open 24 hours, 7 days a week. Nights and weekends included.',icon:'clock',dark:true}:{title:'Clear hours',text:'See our hours below, then give us a call.',icon:'clock',dark:true});
 document.querySelector('[data-services]').innerHTML=svc.map(function(x){var dk=x.dark;return '<div class="rv lift" style="background:'+(dk?'#0B0F1A':'#FFFFFF')+';color:'+(dk?'#FFFFFF':'inherit')+';border:1px solid '+(dk?'#0B0F1A':'#DCE5F1')+';border-radius:18px;padding:30px"><div style="width:52px;height:52px;border-radius:14px;background:'+(dk?'rgba(34,197,94,.16)':'#FEF9C3')+';display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="'+(dk?'#4ADE80':'#A16207')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[x.icon]||IC.wrench)+'</svg></div><h3 style="font-family:Archivo,sans-serif;font-size:24px;margin:18px 0 8px">'+esc(x.title)+'</h3><p style="margin:0;color:'+(dk?'#CBD5E1':'#4A5D78')+';line-height:1.6">'+esc(x.text)+'</p></div>'}).join('');
 var P=(D.photos||[]).filter(Boolean);
-if(P[0]){var sb=document.querySelector('[data-svcbg]');sb.style.backgroundImage='url("'+P[0].replace(/"/g,'')+'")';sb.style.display='block'}
+var HP=D.hero_photo||P[0];if(HP){var hg=document.querySelector('[data-herobg]');hg.style.backgroundImage='url("'+HP.replace(/"/g,'')+'")';hg.style.display='block'}
 if(P[1]){var hb2=document.querySelector('[data-howbg]');hb2.style.backgroundImage='url("'+P[1].replace(/"/g,'')+'")';hb2.style.display='block'}
 if(P[2]){var ac=document.querySelector('[data-areacard]');if(ac){var bg=document.createElement('div');bg.className='howbg';bg.style.opacity='.28';bg.style.backgroundImage='url("'+P[2].replace(/"/g,'')+'")';ac.insertBefore(bg,ac.firstChild);[].forEach.call(ac.children,function(c){if(c!==bg){c.style.position='relative'}})}}
 var hb=document.querySelector('[data-hours]');

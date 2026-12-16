@@ -16,6 +16,8 @@ One-page summaries sent to prospects with their free preview site, served at get
 
 ## Nitso sites (our own trade templates)
 
+**Rule (Peter, Dec 15 2026): every plumber site is built from `_template/plumber-site.html`, the same template as the approved reference site https://getnitso.com/burbridge-plumbing-and-sewer/site/ . Don't change its layout or design per business; only the data JSON changes.**
+
 For trades that have a template in `_template/<trade>-site.html` (so far: `plumber-site.html` for plumbers and `electrician-site.html` for electricians),
 the robots build the business's website here instead of sending the webdesign.so preview.
 

@@ -60,3 +60,11 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 2. Host that folder on THEIR domain (not under getnitso.com, whose robots.txt blocks Google).
 3. After it's up, check the live page source: no "noindex", robots.txt says Allow. Then submit the sitemap in Google Search Console.
 (live/ is not committed.)
+
+
+## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
+- getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso Designs.
+- These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.
+- The homepage must keep a clear button to /free-preview/, and the form must keep linking to /privacy/ and /terms/ on getnitso.com.
+- Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.
+- Before changing any domain, redirect, Cloudflare rule, robots.txt or those four pages: check it doesn't break the texting registration.

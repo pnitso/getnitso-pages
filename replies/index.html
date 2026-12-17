@@ -149,7 +149,12 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .pc .btn{width:100%}
 .ghost2{background:#f1ecf7;color:#1a0b24}
 .fine2{font-size:14px;color:var(--mute);text-align:center;margin:0 0 40px}
-.price .cmp{max-width:640px}
+.cmp{display:grid;gap:14px;margin:0 auto;max-width:640px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:15px}
+.cmp i{grid-column:1/-1;height:10px;border-radius:6px;background:#3a2c52;display:block}
+.cmp i b{display:block;height:100%;border-radius:6px;background:#6b5a80}
+.cmp .us i b{background:var(--sun)}
+.price .src{text-align:center}
 @media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec price" id="price"><div class="w">

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nitso Replies — Google review replies for contractors</title>
 <meta name="claude:search" content="Landing page for Nitso Replies, a done-for-you service that answers every Google review for plumbers, electricians, roofers and other trades for one flat monthly price. Dark plum page with a gold-to-pink sunset accent, a live mock of a Google review getting a reply, pricing and FAQ. Similar to a SaaS or agency service landing page.">
-<meta name="description" content="Nitso Replies answers every Google review for your trade business — unlimited, in your voice, within 24 hours. Try it free for 14 days, then $99/month per location.">
+<meta name="description" content="Nitso Replies answers every Google review for your trade business — unlimited, in your voice, within 24 hours. Try it free for 14 days. Plans from $99/month per location.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -70,7 +70,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
     <h1>Every Google review answered. <span>You never log in.</span></h1>
     <p class="lead">Google review replies for plumbers, electricians, roofers and other trades. We reply to every review on your Google Business Profile, five-star or one-star, in your voice, within 24 hours. One flat price, unlimited replies.</p>
     <div class="row"><a class="btn" href="#start">Start 14 days free</a><a class="btn ghost" href="#how">How it works</a></div>
-    <ul class="ticks"><li>Unlimited replies, whether you get 5 reviews a month or 500</li><li>Your unanswered backlog cleared free in week one</li><li>You approve anything 3 stars or under before it posts</li></ul>
+    <ul class="ticks"><li>Unlimited replies, whether you get 5 reviews a month or 500</li><li>Your unanswered backlog cleared in week one</li><li>You approve anything 3 stars or under before it posts</li></ul>
   </div>
   <div class="stage" aria-label="Example of a review getting a reply">
     <span class="badge" id="bdg">Replied in 2 hrs</span>
@@ -138,46 +138,56 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 
 <style>
 .price{background:var(--bg2);border-block:1px solid #2c2140}
-.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.pc{background:var(--card);color:#1a0b24;border-radius:24px;padding:36px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
-.pc .trial{display:inline-block;background:var(--sun);color:#1a0b24;font:800 15px Archivo,sans-serif;padding:6px 12px;border-radius:999px;margin-bottom:14px}
-.pc .amt{font:800 64px/1 Archivo,sans-serif}.pc .amt small{font-size:20px;font-weight:600;color:#6b5a80}
-.pc ul{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:10px}
-.pc li::before{content:"✓";color:#d6336c;font-weight:800;margin-right:10px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:36px 0 18px;align-items:stretch}
+.pc{position:relative;display:flex;flex-direction:column;background:#fff;color:#1a0b24;border-radius:24px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.pc.hot{box-shadow:0 0 0 3px #ff4f8b,0 30px 80px rgba(255,79,139,.3)}
+.pc .tag{position:absolute;top:-14px;right:24px;background:var(--sun);color:#1a0b24;font:800 14px Archivo,sans-serif;padding:6px 12px;border-radius:999px}
+.pc .pn{font:800 22px Archivo,sans-serif;margin-bottom:8px}
+.pc .amt{font:800 56px/1 Archivo,sans-serif}.pc .amt small{font-size:18px;font-weight:600;color:#6b5a80}
+.pc ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;flex:1}
+.pc li{padding-left:26px;text-indent:-26px}.pc li::before{content:"✓";color:#d6336c;font-weight:800;margin-right:12px}
 .pc .btn{width:100%}
-.pc .fine{font-size:13px;color:#6b5a80;margin:14px 0 0;text-align:center}
-.cmp{display:grid;gap:14px;margin-top:28px}
-.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:15px}
-.cmp i{grid-column:1/-1;height:10px;border-radius:6px;background:#3a2c52;display:block}
-.cmp i b{display:block;height:100%;border-radius:6px;background:#6b5a80}
-.cmp .us i b{background:var(--sun)}
-@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.ghost2{background:#f1ecf7;color:#1a0b24}
+.fine2{font-size:14px;color:var(--mute);text-align:center;margin:0 0 40px}
+.price .cmp{max-width:640px}
+@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="sec price" id="price"><div class="w pgrid">
-  <div>
-    <h2>One price. Every review. No counting.</h2>
-    <p class="sub">Other services cap you at 30 or 50 replies a month. We don't. Five reviews or five hundred, they all get answered.</p>
-    <div class="cmp" aria-label="Monthly price comparison">
-      <div class="us"><span>Nitso Replies: unlimited replies</span><strong>$99</strong><i><b style="width:66%"></b></i></div>
-      <div><span>Typical managed service: 50 replies</span><strong>$100</strong><i><b style="width:67%"></b></i></div>
-      <div><span>Typical reputation bundle: 30 replies</span><strong>$149</strong><i><b style="width:100%"></b></i></div>
+<section class="sec price" id="price"><div class="w">
+  <h2>Two plans. Every review answered. No counting.</h2>
+  <p class="sub">Both start with 14 days free. Card required, $0 today, cancel by text before day 15 and you pay nothing.</p>
+  <div class="plans" id="start">
+    <div class="pc">
+      <div class="pn">Replies</div>
+      <div class="amt">$99<small> / month per location</small></div>
+      <ul>
+        <li>Unlimited Google review replies</li>
+        <li>Full backlog of old reviews answered in week one</li>
+        <li>Replies within 24 hours, in your voice</li>
+        <li>You approve every reply to 3 stars or under</li>
+        <li>Monthly text summary</li>
+      </ul>
+      <a class="btn ghost2" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20try%20Nitso%20Replies%20free%20for%20my%20business%3A%20">Start Replies free</a>
     </div>
-    <p class="src">Comparison from published 2026 prices for managed review-response plans.</p>
+    <div class="pc hot">
+      <div class="tag">Best value</div>
+      <div class="pn">Growth</div>
+      <div class="amt">$149<small> / month per location</small></div>
+      <ul>
+        <li><b>Everything in Replies</b></li>
+        <li>A review request texted to your customer after every job. More reviews, ranked higher on Maps</li>
+        <li>Bad-review alert within an hour, with a calm reply already drafted</li>
+        <li>Monthly money report: calls, directions and website visits from your Google profile, turned into dollars</li>
+      </ul>
+      <a class="btn" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20try%20Nitso%20Growth%20free%20for%20my%20business%3A%20">Start Growth free</a>
+    </div>
   </div>
-  <div class="pc" id="start">
-    <div class="trial">14 days free</div>
-    <div class="amt">$99<small> / month per location after</small></div>
-    <ul>
-      <li>Unlimited Google review replies</li>
-      <li>Full backlog of old reviews answered in week one, free</li>
-      <li>Replies within 24 hours, in your voice</li>
-      <li>You approve every reply to 3 stars or under</li>
-      <li>Monthly text summary: new reviews, rating and replies</li>
-      <li>No contract. Cancel by text anytime, and before day 15 you pay nothing.</li>
-    </ul>
-    <a class="btn" id="go" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20try%20Nitso%20Replies%20free%20for%20my%20business%3A%20">Text Peter to start free</a>
-    <p class="fine">Text 425-732-8729 or email <a href="mailto:peter@nitso.ai?subject=Nitso%20Replies">peter@nitso.ai</a>. You'll get a signup link the same day. Card required, $0 today.</p>
+  <p class="fine2">Text 425-732-8729 or email <a href="mailto:peter@nitso.ai?subject=Nitso%20Replies">peter@nitso.ai</a>. You'll get a signup link the same day. No contract.</p>
+  <div class="cmp" aria-label="Monthly price comparison">
+    <div class="us"><span>Nitso Replies: unlimited replies</span><strong>$99</strong><i><b style="width:66%"></b></i></div>
+    <div><span>Typical managed service: 50 replies</span><strong>$100</strong><i><b style="width:67%"></b></i></div>
+    <div><span>Typical reputation bundle: 30 replies</span><strong>$149</strong><i><b style="width:100%"></b></i></div>
   </div>
+  <p class="src">Comparison from published 2026 prices for managed review-response plans.</p>
 </div></section>
 
 <style>
@@ -195,8 +205,9 @@ details p{color:var(--mute);margin:10px 0 0}
     <details><summary>What about bad reviews?</summary><p>We draft a calm, professional reply that never argues, never shares customer details and invites them to call you. It's texted to you first and only posts after you say OK.</p></details>
     <details><summary>Do you write fake reviews or remove real ones?</summary><p>Never. We only reply to real reviews from your customers. Fake reviews break Google's rules and can get your profile suspended.</p></details>
     <details><summary>Does replying help my Google ranking?</summary><p>Google says replying to reviews shows customers you value them, and active, complete profiles tend to perform better in local results. Mostly, replies win the customer who's comparing you to the next contractor.</p></details>
-    <details><summary>What if I have more than one location?</summary><p>Each Google Business Profile is one location at $99/month. Text us for a multi-location price.</p></details>
-    <details><summary>How does the free trial work?</summary><p>Sign up with a card and pay $0 today. We clear your review backlog and answer new reviews for 14 days. If you keep it, your first $99 charge is on day 15. Cancel by text before then and you're never charged.</p></details>
+    <details><summary>What's the difference between Replies and Growth?</summary><p>Replies answers every review you get. Growth also gets you more reviews: after each job, just text us your customer's number and we send them a friendly request with a one-tap review link. We ask every customer the same way, never only the happy ones, and never offer anything in return, because Google forbids it. You also get a 1-hour alert on bad reviews and a monthly report showing the calls and visits your Google profile brought in.</p></details>
+    <details><summary>What if I have more than one location?</summary><p>Each Google Business Profile is one location on either plan. Text us for a multi-location price.</p></details>
+    <details><summary>How does the free trial work?</summary><p>Sign up with a card and pay $0 today. We clear your review backlog and answer new reviews for 14 days. If you keep it, your first charge ($99 or $149, depending on your plan) is on day 15. Cancel by text before then and you're never charged.</p></details>
     <details><summary>Can I cancel?</summary><p>Yes, any time, by text. Remove us as a manager and you're done. No contract and no cancellation fee.</p></details>
   </div>
 </div></section>

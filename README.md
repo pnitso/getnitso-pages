@@ -63,7 +63,7 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 
 
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
-- getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso Designs.
+- getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.
 - The homepage must keep a clear button to /free-preview/, and the form must keep linking to /privacy/ and /terms/ on getnitso.com.
 - Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.

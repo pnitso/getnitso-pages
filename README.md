@@ -52,3 +52,11 @@ The robots build the business's website here instead of sending the webdesign.so
 Open tracking: when someone opens the site (real browser, not a link preview), `functions/api/open.js` moves the
 Close lead from Potential/Contacted to "Opened Site (Warm)" and adds a note. Peter can add `?me=1` to the link once
 on his own phone so his own visits are never counted.
+
+
+## GOING LIVE (a customer paid) — never skip
+Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots.txt blocks everything). A live site must NOT be hidden.
+1. `python3 tools/go_live.py <slug> <their-domain.com>`. It makes live/<slug>/ and live/<slug>.zip with: the noindex tag removed, a canonical link and business tag pointing at their domain, a robots.txt that allows Google, a sitemap, no prospect tracking ping, no "preview" note on the form. It stops with an error if any noindex is left.
+2. Host that folder on THEIR domain (not under getnitso.com, whose robots.txt blocks Google).
+3. After it's up, check the live page source: no "noindex", robots.txt says Allow. Then submit the sitemap in Google Search Console.
+(live/ is not committed.)

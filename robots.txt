@@ -1,2 +1,6 @@
 User-agent: *
+Allow: /$
+Allow: /free-preview/
+Allow: /privacy/
+Allow: /terms/
 Disallow: /

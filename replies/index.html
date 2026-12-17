@@ -61,6 +61,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .own b{display:block;font-size:13px;margin-bottom:4px}
 .badge{position:absolute;right:-8px;top:-14px;background:var(--sun);color:#1a0b24;font:700 13px Archivo,sans-serif;padding:8px 12px;border-radius:999px;box-shadow:0 0 0 0 rgba(255,79,139,.7)}
 .badge.pulse{animation:p 1s ease-out}
+@media (prefers-reduced-motion:reduce){.own{clip-path:none}}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,79,139,.7)}100%{box-shadow:0 0 0 18px rgba(255,79,139,0)}}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 </style>
@@ -217,8 +218,8 @@ footer a{color:#c4b6d6}
 <script>
 {
   const o1=document.getElementById('own1'),o2=document.getElementById('own2'),b=document.getElementById('bdg');
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){setTimeout(()=>o1.classList.add('on'),600);setTimeout(()=>{o2.classList.add('on');b.classList.add('pulse')},1600);io.disconnect()}},{threshold:.3});
-  io.observe(o1);
+  setTimeout(()=>o1.classList.add('on'),500);
+  setTimeout(()=>{o2.classList.add('on');b.classList.add('pulse')},1400);
   document.querySelectorAll('.step').forEach(s=>{
     const t=()=>{const on=s.classList.toggle('open');s.setAttribute('aria-expanded',on)};
     s.addEventListener('click',t);

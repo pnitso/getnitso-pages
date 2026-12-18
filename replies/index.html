@@ -63,6 +63,8 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .stage{position:relative}
 .rv{background:var(--card);color:#202124;border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px rgba(0,0,0,.45);font:15px/1.5 Inter,Arial,sans-serif}
 .rv+.rv{margin-top:16px}
+.stp{font:700 12px Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1450BF;margin-bottom:8px}
+.rqb{display:inline-block;margin-top:12px;background:#1450BF;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:8px}
 .who{display:flex;gap:12px;align-items:center}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600}
 .nm{font-weight:600}.sm{font-size:13px;color:#5f6368}
@@ -84,22 +86,24 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
     <div class="row"><a class="btn" href="#start">Start 14 days free</a><a class="btn ghost" href="#how">How it works</a></div>
     <ul class="ticks"><li>A review request after every job, plus one reminder</li><li>Every review answered, old ones too</li><li>A monthly scoreboard against your three biggest competitors</li></ul>
   </div>
-  <div class="stage" id="pzs" aria-label="Example of a review getting a reply">
-    <span class="badge" id="bdg">Replied in 2 hrs</span>
+  <div class="stage" id="pzs" aria-label="Example of a review request, the review and our reply">
+    <span class="badge" id="bdg">We ask. We answer.</span>
+    <div class="rv rq">
+      <div class="stp">1 · We ask</div>
+      <div class="sm">Email to your customer, the morning after the job</div>
+      <div class="nm" style="margin-top:8px">How did we do?</div>
+      <div>Thanks for choosing us, Dana. If you have a minute, would you leave us a review on Google?</div>
+      <span class="rqb">Leave a Google review</span>
+    </div>
     <div class="rv">
+      <div class="stp">2 · The review comes in, and we answer</div>
       <div class="who"><div class="av" style="background:#3D5A8A">D</div><div><div class="nm">Dana K.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
       <div class="st">★★★★★ <span class="sm">2 days ago</span></div>
       <div>Water heater died on a Sunday and they had a new one in by Monday afternoon. Clean, quick and fairly priced.</div>
       <div class="own" id="own1"><b>Response from the owner</b>Thanks Dana! No hot water on a weekend is the worst, and we're glad we could get you back up and running fast. We're here whenever you need us again.</div>
     </div>
-    <div class="rv">
-      <div class="who"><div class="av" style="background:#c5221f">T</div><div><div class="nm">Tom R.</div><div class="sm">3 reviews</div></div></div>
-      <div class="st">★☆☆☆☆ <span class="sm">a week ago</span></div>
-      <div>The final bill was higher than the quote. Nobody explained why.</div>
-      <div class="own" id="own2"><b>Response from the owner</b>Tom, I'm sorry the final bill caught you off guard. That's not how we want anyone to feel. Please call me directly so I can walk you through it and make it right.</div>
-    </div>
     <p class="by"><img src="/nitsos-256.webp" alt="" width="52" height="52" style="border-radius:50%"><span><b>Drafted by Nitsos</b>, the Nitso AI agent. Posted under your name.</span></p>
-    <p class="note" id="pzn">Sample reviews and replies to show the format.</p>
+    <p class="note" id="pzn">A sample request, review and reply to show how it works.</p>
   </div>
 </div></header>
 
@@ -319,7 +323,7 @@ footer a{color:#DCE7F8}
   const o1=document.getElementById('own1'),o2=document.getElementById('own2'),b=document.getElementById('bdg');
   const g=i=>document.getElementById(i);
   setTimeout(()=>g('own1').classList.add('on'),700);
-  setTimeout(()=>{g('own2').classList.add('on');b.classList.add('pulse')},1600);
+  setTimeout(()=>{g('own2')?.classList.add('on');b.classList.add('pulse')},1600);
   document.querySelectorAll('.step').forEach(s=>{
     const t=()=>{const on=s.classList.toggle('open');s.setAttribute('aria-expanded',on)};
     s.addEventListener('click',t);

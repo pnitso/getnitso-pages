@@ -50,7 +50,7 @@ form{margin-top:26px;display:flex;flex-direction:column;gap:14px}
   <div style="margin-top:32px">
     <h1>Get a free preview of your new website</h1>
     <p class="lede">Tell us about your business. We'll build a real preview from your Google listing and text you the link, usually within the hour.</p>
-    <div class="tags"><span style="background:rgba(255,213,74,.14);color:#FFD54A">Free</span><span style="background:rgba(255,199,44,.14);color:#FFE07A">No card needed</span><span style="background:rgba(62,140,232,.18);color:#9CCBF5">No obligation</span></div>
+    <div class="tags"><span style="background:#FFF1C2;color:#7A5200">Free</span><span style="background:#FFF1C2;color:#7A5200">No card needed</span><span style="background:#E3EEFC;color:#0B3E9C">No obligation</span></div>
   </div>
   <form id="pf" novalidate>
     <div class="f"><label for="biz">Business name</label><input id="biz" name="business" required maxlength="120" autocomplete="organization" placeholder="Rivera Landscaping"></div>
@@ -62,7 +62,7 @@ form{margin-top:26px;display:flex;flex-direction:column;gap:14px}
     <div class="f"><label for="email">Email <span class="opt">(optional)</span></label><input id="email" name="email" type="email" maxlength="120" autocomplete="email" placeholder="maria@email.com"></div>
     <div class="f"><label for="site">Current website <span class="opt">(if you have one)</span></label><input id="site" name="website" maxlength="200" placeholder="riveralandscaping.com"></div>
     <div class="hp" aria-hidden="true"><label for="co">Company site</label><input id="co" name="company_site" tabindex="-1" autocomplete="off"></div>
-    <label class="consent"><input type="checkbox" id="ok" name="consent" required><span>I agree to get texts from Nitso AI about my free preview, including the link and follow-up. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. See our <a href="/privacy/" style="color:#FFD54A">Privacy Policy</a> and <a href="/terms/" style="color:#FFD54A">Terms</a>.</span></label>
+    <label class="consent"><input type="checkbox" id="ok" name="consent" required><span>I agree to get texts from Nitso AI about my free preview, including the link and follow-up. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. See our <a href="/privacy/" style="color:#1450BF">Privacy Policy</a> and <a href="/terms/" style="color:#1450BF">Terms</a>.</span></label>
     <p class="err" id="err" role="alert"></p>
     <button class="go" id="go" type="submit">Build my free preview →</button>
   </form>
@@ -94,6 +94,20 @@ f.addEventListener('submit',async e=>{
 });
 }
 </script>
-<p style="text-align:center;font:13px Inter,system-ui,sans-serif;margin:8px 0 28px;color:#B4C8EA"><a href="/" style="color:#FFD54A">Nitso AI home</a> · <a href="/free-preview/" style="color:#FFD54A">Free preview</a> · <a href="/privacy/" style="color:#FFD54A">Privacy</a> · <a href="/terms/" style="color:#FFD54A">Terms</a></p>
+<p style="text-align:center;font:13px Inter,system-ui,sans-serif;margin:8px 0 28px;color:#5A719A"><a href="/" style="color:#1450BF">Nitso AI home</a> · <a href="/free-preview/" style="color:#1450BF">Free preview</a> · <a href="/privacy/" style="color:#1450BF">Privacy</a> · <a href="/terms/" style="color:#1450BF">Terms</a></p>
+<style id="santorini">
+:root{color-scheme:light}
+body{background:#FBFAF6 radial-gradient(120% 45% at 50% 0%,rgba(255,199,44,.20),transparent 62%) no-repeat;color:#0B2E66}
+.brand{color:#0B2E66}.brand span{color:#1450BF}
+h1{color:#0B2E66}.lede{color:#3D5A8A}
+.f label{color:#3D5A8A}.opt{color:#6F86AD}
+.f input,.f select{background:#fff;border-color:#C9D8EE;color:#0B2E66}
+.f input::placeholder{color:#8FA3C4}
+.f input:focus,.f select:focus{outline-color:#1450BF}
+.consent{color:#5A719A}.consent a,.f a{color:#1450BF!important}
+.err{color:#C62828}
+.go:focus-visible{outline-color:#0B2E66}
+.me{background:#1450BF;color:#E4EEFF;border:0;border-radius:16px;padding:16px;margin-top:26px}.me b{color:#fff}.me a{color:#FFD54A}.me img{border-color:rgba(255,255,255,.5)}
+</style>
 </body>
 </html>

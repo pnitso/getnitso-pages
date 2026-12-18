@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0A2A66;--bg2:#1f1530;--card:#ffffff;--ink:#F3F8FF;--mute:#DCE7F8;--gold:#FFD54A;--pink:#FFC72C;--plum:#3E8CE8;--sun:linear-gradient(120deg,#FFD54A,#FFC72C 55%,#3E8CE8)}
+:root{color-scheme:dark;--bg:#0A2A66;--bg2:#0C2F6E;--card:#ffffff;--ink:#F3F8FF;--mute:#DCE7F8;--gold:#FFD54A;--pink:#FFC72C;--plum:#3E8CE8;--sun:linear-gradient(120deg,#FFE07A,#FFC72C)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -18,7 +18,7 @@ a{color:inherit}
 .w{max-width:1200px;margin:0 auto;padding:0 20px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:14px;background:var(--sun);color:#0A2A66;font:700 18px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
 .btn:active{transform:scale(.97)}.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #4a3a63}
+.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #2A5AA8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -39,7 +39,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 </div></nav>
 
 <style>
-.hero{padding:56px 0 72px;background:radial-gradient(900px 500px at 85% 10%,rgba(255,199,44,.22),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(138,63,252,.25),transparent 60%)}
+.hero{padding:56px 0 72px;background:radial-gradient(900px 500px at 85% 10%,rgba(255,199,44,.22),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(62,140,232,.25),transparent 60%)}
 .hero .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
 .hero h1{font-size:clamp(36px,5.4vw,58px);font-weight:800;letter-spacing:-.02em}
 .hero h1 span{background:var(--sun);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -75,7 +75,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
   <div class="stage" aria-label="Example of a review getting a reply">
     <span class="badge" id="bdg">Replied in 2 hrs</span>
     <div class="rv">
-      <div class="who"><div class="av" style="background:#7b5ea7">D</div><div><div class="nm">Dana K.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
+      <div class="who"><div class="av" style="background:#3D5A8A">D</div><div><div class="nm">Dana K.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
       <div class="st">★★★★★ <span class="sm">2 days ago</span></div>
       <div>Water heater died on a Sunday and they had a new one in by Monday afternoon. Clean, quick and fairly priced.</div>
       <div class="own" id="own1"><b>Response from the owner</b>Thanks Dana! No hot water on a weekend is the worst, and we're glad we could get you back up and running fast. We're here whenever you need us again.</div>
@@ -116,7 +116,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .sub{color:var(--mute);margin:14px 0 0;max-width:40em}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
 .step{background:var(--bg2);border:1px solid #123C82;border-radius:18px;padding:28px;cursor:pointer;transition:transform .25s,border-color .25s}
-.step:hover{transform:translateY(-4px);border-color:#4a3a63}
+.step:hover{transform:translateY(-4px);border-color:#2A5AA8}
 .step .n{width:44px;height:44px;border-radius:12px;background:var(--sun);color:#0A2A66;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
 .step h3{font-size:22px;margin:18px 0 8px}
 .step p{margin:0;color:var(--mute);font-size:16px}
@@ -143,9 +143,9 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .pc.hot{box-shadow:0 0 0 3px #FFC72C,0 30px 80px rgba(255,199,44,.3)}
 .pc .tag{position:absolute;top:-14px;right:24px;background:var(--sun);color:#0A2A66;font:800 14px Archivo,sans-serif;padding:6px 12px;border-radius:999px}
 .pc .pn{font:800 22px Archivo,sans-serif;margin-bottom:8px}
-.pc .amt{font:800 56px/1 Archivo,sans-serif}.pc .amt small{font-size:18px;font-weight:600;color:#6b5a80}
+.pc .amt{font:800 56px/1 Archivo,sans-serif}.pc .amt small{font-size:18px;font-weight:600;color:#3D5A8A}
 .pc ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:10px;flex:1}
-.pc li{padding-left:26px;text-indent:-26px}.pc li::before{content:"✓";color:#d6336c;font-weight:800;margin-right:12px}
+.pc li{padding-left:26px;text-indent:-26px}.pc li::before{content:"✓";color:#1450BF;font-weight:800;margin-right:12px}
 .pc .btn{width:100%}
 .ghost2{background:#f1ecf7;color:#0A2A66}
 .fine2{font-size:14px;color:var(--mute);text-align:center;margin:0 0 40px}
@@ -154,8 +154,8 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .cmps{text-align:center;margin:0 auto 18px;max-width:640px;font-size:15px;opacity:.85}
 .cmp+.cmps{margin-top:18px}
 .cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:15px}
-.cmp i{grid-column:1/-1;height:10px;border-radius:6px;background:#3a2c52;display:block}
-.cmp i b{display:block;height:100%;border-radius:6px;background:#6b5a80}
+.cmp i{grid-column:1/-1;height:10px;border-radius:6px;background:#1C4A94;display:block}
+.cmp i b{display:block;height:100%;border-radius:6px;background:#3D5A8A}
 .cmp .us i b{background:var(--sun)}
 .price .src{text-align:center}
 @media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}

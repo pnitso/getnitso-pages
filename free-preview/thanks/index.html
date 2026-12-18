@@ -9,16 +9,16 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#07040F radial-gradient(130% 60% at 50% 0%,#2a1757 0%,#1C0F3D 45%,#07040F 100%) no-repeat;color:#fff;font:16px/1.55 Inter,system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:#0A2A66 radial-gradient(130% 60% at 50% 0%,#123C82 0%,#0D3378 45%,#0A2A66 100%) no-repeat;color:#fff;font:16px/1.55 Inter,system-ui,sans-serif}
 .wrap{max-width:460px;margin:0 auto;padding:24px 24px 28px}
 .brand{display:flex;align-items:center;gap:10px;font-family:"Archivo Black",sans-serif;font-size:17px;letter-spacing:.08em}
-.brand span{color:#FF4FD8}
+.brand span{color:#FFC72C}
 h1{margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(28px,8vw,34px);line-height:1.06;text-transform:uppercase;letter-spacing:.01em}
-.lede{margin:12px 0 0;color:#D6CFE3}
-.me{display:flex;gap:12px;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.45;color:#D6CFE3}
+.lede{margin:12px 0 0;color:#DCE7F8}
+.me{display:flex;gap:12px;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;line-height:1.45;color:#DCE7F8}
 .me img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.25)}
 .me b{color:#fff;font-weight:600}
-.me a{color:#FFD36B}
+.me a{color:#FFD54A}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <meta name="robots" content="noindex">
@@ -26,42 +26,43 @@ h1{margin:0;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:cla
 .wrap{text-align:center}
 .brand{justify-content:flex-start}
 .sunbox{position:relative;width:220px;height:160px;margin:24px auto 0}
-.halo{position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle,rgba(255,79,216,.55),rgba(139,92,246,0) 70%);animation:glow 3s ease-in-out infinite}
+.halo{position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle,rgba(255,199,44,.55),rgba(62,140,232,0) 70%);animation:glow 3s ease-in-out infinite}
 .sun{position:absolute;left:45px;top:15px;animation:rise 4s ease-in-out infinite}
 @keyframes rise{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
 @keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
 h1{margin-top:18px}
 .lede{margin:14px 4px 0}
 .card{margin-top:24px;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
-.top{display:flex;justify-content:space-between;font-size:13px;color:#D6CFE3}
-.top b{color:#FFD36B;font-weight:600}
+.top{display:flex;justify-content:space-between;font-size:13px;color:#DCE7F8}
+.top b{color:#FFD54A;font-weight:600}
 .track{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
-.fill{height:100%;width:12%;border-radius:8px;background:linear-gradient(90deg,#FFD36B,#FF4FD8,#8B5CF6);transition:width .9s ease}
+.fill{height:100%;width:12%;border-radius:8px;background:linear-gradient(90deg,#FFD54A,#FFC72C,#3E8CE8);transition:width .9s ease}
 .steps{display:flex;flex-direction:column;gap:11px;margin:2px 0 0;padding:0;list-style:none}
-.steps li{display:flex;gap:12px;align-items:center;font-size:14.5px;color:#8A8396}
+.steps li{display:flex;gap:12px;align-items:center;font-size:14.5px;color:#93ACD8}
 .ic{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.18);display:grid;place-items:center}
-.steps li.done{color:#fff}.steps li.done .ic{background:#FFD36B;border-color:#FFD36B}
-.steps li.now{color:#fff;font-weight:600}.steps li.now .ic{border:2.5px solid rgba(255,255,255,.18);border-top-color:#FF4FD8;animation:spin 1s linear infinite}
+.steps li.done{color:#fff}.steps li.done .ic{background:#FFD54A;border-color:#FFD54A}
+.steps li.now{color:#fff;font-weight:600}.steps li.now .ic{border:2.5px solid rgba(255,255,255,.18);border-top-color:#FFC72C;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ic svg{display:none}.done .ic svg{display:block}
-.note{margin:16px 4px 0;font-size:13.5px;line-height:1.5;color:#B9AFC4}
+.note{margin:16px 4px 0;font-size:13.5px;line-height:1.5;color:#B4C8EA}
 .me{text-align:left}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 64 64"><defs><linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset=".55" stop-color="#FF4FD8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><mask id="lm"><rect width="64" height="64" fill="#fff"/><rect y="38" width="64" height="2.2" fill="#000"/><rect y="45" width="64" height="2.8" fill="#000"/><rect y="52" width="64" height="3.4" fill="#000"/><path d="M19 47V17h7l12 18V17h7v30h-7L26 29v18z" fill="#000"/></mask></defs><circle cx="32" cy="32" r="30" fill="url(#ls)" mask="url(#lm)"/></svg>NITSO <span>AI</span></div>
-  <div class="sunbox"><div class="halo"></div><svg class="sun" aria-hidden="true" width="130" height="130" viewBox="0 0 64 64"><defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset=".55" stop-color="#FF4FD8"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><mask id="m2"><rect width="64" height="64" fill="#fff"/><rect y="38" width="64" height="2.2" fill="#000"/><rect y="45" width="64" height="2.8" fill="#000"/><rect y="52" width="64" height="3.4" fill="#000"/></mask></defs><circle cx="32" cy="32" r="30" fill="url(#s2)" mask="url(#m2)"/></svg></div>
+  <div class="brand"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#1450BF"/><path d="M34 94V30L84 94V30" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="95" cy="24" r="9" fill="#FFC72C"/></svg>NITSO <span>AI</span></div>
+  <div class="sunbox"><div class="halo"></div><svg class="sun" aria-hidden="true" width="130" height="130" viewBox="0 0 64 64"><defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset=".55" stop-color="#FFC72C"/><stop offset="1" stop-color="#3E8CE8"/></linearGradient><mask id="m2"><rect width="64" height="64" fill="#fff"/><rect y="38" width="64" height="2.2" fill="#000"/><rect y="45" width="64" height="2.8" fill="#000"/><rect y="52" width="64" height="3.4" fill="#000"/></mask></defs><circle cx="32" cy="32" r="30" fill="url(#s2)" mask="url(#m2)"/></svg></div>
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px"><svg width="84" height="84" viewBox="0 0 200 200" role="img" aria-label="Nitsos, the Nitso AI agent" style="display:block;flex:none"><defs><clipPath id="nsc"><circle cx="100" cy="100" r="77"/></clipPath></defs><circle cx="100" cy="100" r="97" fill="#1450BF"/><circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="100" cy="100" r="85" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5 3.2"/><circle cx="100" cy="100" r="77" fill="#8FC9EE"/><g clip-path="url(#nsc)"><path d="M24 200Q34 152 100 148Q166 152 176 200Z" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="64" cy="86" r="19" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="136" cy="86" r="19" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="72" cy="60" r="17" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="128" cy="60" r="17" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="48" r="21" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="58" cy="112" r="15" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="142" cy="112" r="15" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="86" cy="50" r="14" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="114" cy="50" r="14" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><ellipse cx="100" cy="100" rx="32" ry="38" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><path d="M68 104Q64 150 100 168Q136 150 132 104Q118 122 100 120Q82 122 68 104Z" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="74" cy="132" r="11" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="126" cy="132" r="11" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="150" r="12" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="116" cy="150" r="12" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="160" r="13" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><path d="M100 117q-11-7-22 2q9 3 22-1q13 4 22 1q-11-9-22-2z" fill="#fff" stroke="#0B2E66" stroke-width="3" stroke-linejoin="round"/><path d="M94 125q6 4 12 0" fill="none" stroke="#0B2E66" stroke-width="2.5" stroke-linecap="round"/><path d="M100 99q-4 9 0 13" fill="none" stroke="#0B2E66" stroke-width="2.5" stroke-linecap="round"/><rect x="69" y="86" width="27" height="14" rx="5" fill="#0B2E66"/><rect x="104" y="86" width="27" height="14" rx="5" fill="#0B2E66"/><path d="M96 90h8" stroke="#0B2E66" stroke-width="3"/><ellipse cx="62.4" cy="67.7" rx="7.5" ry="3.6" transform="rotate(290 62.4 67.7)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="66.5" cy="61.7" rx="7.5" ry="3.6" transform="rotate(303 66.5 61.7)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="72.2" cy="56.4" rx="7.5" ry="3.6" transform="rotate(316 72.2 56.4)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="79.4" cy="52.3" rx="7.5" ry="3.6" transform="rotate(329 79.4 52.3)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="87.6" cy="49.5" rx="7.5" ry="3.6" transform="rotate(342 87.6 49.5)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="96.5" cy="48.1" rx="7.5" ry="3.6" transform="rotate(355 96.5 48.1)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="137.6" cy="67.7" rx="7.5" ry="3.6" transform="rotate(250 137.6 67.7)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="133.5" cy="61.7" rx="7.5" ry="3.6" transform="rotate(237 133.5 61.7)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="127.8" cy="56.4" rx="7.5" ry="3.6" transform="rotate(224 127.8 56.4)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="120.6" cy="52.3" rx="7.5" ry="3.6" transform="rotate(211 120.6 52.3)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="112.4" cy="49.5" rx="7.5" ry="3.6" transform="rotate(198 112.4 49.5)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/><ellipse cx="103.5" cy="48.1" rx="7.5" ry="3.6" transform="rotate(185 103.5 48.1)" fill="#FFC72C" stroke="#0B2E66" stroke-width="1.6"/></g></svg><p style="margin:0;color:#DCE7F8;font-size:15px;line-height:1.45"><b style="color:#fff">Nitsos</b>, the Nitso AI agent, is on it.</p></div>
   <h1>Your new website is on its way</h1>
   <p class="lede" id="lede">We're building your free preview right now. I'll text it to you shortly.</p>
   <div class="card" aria-live="polite">
     <div class="top"><span>Building your preview</span><b id="lbl">Step 1 of 4</b></div>
     <div class="track"><div class="fill" id="fill"></div></div>
     <ul class="steps" id="steps">
-      <li class="now"><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#07040F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Found your business details</li>
-      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#07040F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Picking a design for your trade</li>
-      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#07040F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Writing your pages</li>
-      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#07040F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Final polish and your link</li>
+      <li class="now"><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#0A2A66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Found your business details</li>
+      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#0A2A66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Picking a design for your trade</li>
+      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#0A2A66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Writing your pages</li>
+      <li><span class="ic"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="#0A2A66" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Final polish and your link</li>
     </ul>
   </div>
   <p class="note">Your link comes by text, usually within the hour. Like it? We'll go over it together. No pressure.</p>

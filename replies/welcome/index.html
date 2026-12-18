@@ -8,13 +8,13 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#160f22;--bg2:#1f1530;--ink:#f6f0fb;--mute:#c4b6d6;--gold:#ffc24b;--line:#2c2140;--sun:linear-gradient(120deg,#ffc24b,#ff4f8b 55%,#8a3ffc)}
+:root{color-scheme:dark;--bg:#0A2A66;--bg2:#0C2F6E;--ink:#F3F8FF;--mute:#DCE7F8;--gold:#FFD54A;--line:#123C82;--sun:linear-gradient(120deg,#FFD54A,#FFC72C 55%,#3E8CE8)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
 a{color:var(--gold)}
 .w{max-width:760px;margin:0 auto;padding:0 20px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:14px;background:var(--sun);color:#1a0b24;font:700 18px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .12s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:14px;background:var(--sun);color:#0A2A66;font:700 18px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .12s}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -23,7 +23,7 @@ a{color:var(--gold)}
 <body>
 
 <style>
-header{padding:48px 0 32px;background:radial-gradient(700px 360px at 90% 0,rgba(255,79,139,.22),transparent 60%)}
+header{padding:48px 0 32px;background:radial-gradient(700px 360px at 90% 0,rgba(255,199,44,.22),transparent 60%)}
 .logo{display:flex;align-items:center;gap:10px;font:800 18px Archivo,sans-serif;margin-bottom:36px}
 .logo svg{width:30px;height:30px}
 header h1{font-size:clamp(34px,6vw,50px)}
@@ -31,32 +31,32 @@ header h1 span{background:var(--sun);-webkit-background-clip:text;background-cli
 header p{color:var(--mute);margin:16px 0 0;font-size:18px}
 </style>
 <header><div class="w">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc24b"/><stop offset=".55" stop-color="#ff4f8b"/><stop offset="1" stop-color="#8a3ffc"/></linearGradient></defs><circle cx="16" cy="16" r="15" fill="url(#s)"/><path d="M9 23V9h3.2l7 9.3V9H23v14h-3.2l-7-9.3V23z" fill="#160f22"/><path d="M2 19h28M3 22.5h26M5 26h22" stroke="#160f22" stroke-width="1.4"/></svg>Nitso AI</div>
+  <div class="logo"><svg aria-hidden="true" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#1450BF"/><path d="M34 94V30L84 94V30" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="95" cy="24" r="9" fill="#FFC72C"/></svg>Nitso AI</div>
   <h1>You're in. <span>Two quick steps</span> and your reviews are handled.</h1>
   <p>Your 14-day free trial has started. Your first charge isn't until day 15. Setup takes about 3 minutes, and you can do it all from your phone.</p>
 </div></header>
 
 <style>
 .step{border-top:1px solid var(--line);padding:40px 0}
-.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--sun);color:#1a0b24;font:800 20px Archivo,sans-serif;margin-bottom:16px}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--sun);color:#0A2A66;font:800 20px Archivo,sans-serif;margin-bottom:16px}
 .step h2{font-size:clamp(26px,4vw,34px)}
 .step>p,.step .w>p{color:var(--mute)}
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:20px 0}
 .mail code{font:600 19px Inter,sans-serif;color:var(--ink);flex:1 1 220px}
-.copy{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#fff;color:#1a0b24;font:700 16px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.copy{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#fff;color:#0A2A66;font:700 16px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .copy .ic{display:inline-grid;width:18px;height:18px;position:relative}
 .copy .ic svg{position:absolute;inset:0;transition:opacity .25s,transform .25s,filter .25s}
 .copy .ok{opacity:0;transform:scale(.5);filter:blur(4px)}
 .copy.done .cp{opacity:0;transform:scale(.5);filter:blur(4px)}
 .copy.done .ok{opacity:1;transform:scale(1);filter:none}
 .copy.done{animation:pl .6s ease-out}
-@keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,194,75,.7)}100%{box-shadow:0 0 0 14px rgba(255,194,75,0)}}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,213,74,.7)}100%{box-shadow:0 0 0 14px rgba(255,213,74,0)}}
 .tabs{display:flex;gap:8px;margin:8px 0 18px}
 .tab{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer}
-.tab[aria-selected=true]{background:var(--ink);color:#1a0b24;border-color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:#0A2A66;border-color:var(--ink)}
 ol.how{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:10px}
 ol.how li{counter-increment:c;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-ol.how li::before{content:counter(c);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#3a2c52;color:var(--gold);font:700 14px Archivo,sans-serif}
+ol.how li::before{content:counter(c);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1C4A94;color:var(--gold);font:700 14px Archivo,sans-serif}
 ol.how b{color:var(--ink)}
 .tip{font-size:15px;color:var(--mute);margin-top:16px}
 </style>
@@ -110,8 +110,8 @@ ol.how b{color:var(--ink)}
 .tl div:last-child{border:0}
 .tl b{font-family:Archivo,sans-serif;color:var(--gold)}
 .tl span{color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:#9d8db3;font-size:14px}
-footer a{color:#c4b6d6}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:#B4C8EA;font-size:14px}
+footer a{color:#DCE7F8}
 </style>
 <section class="step"><div class="w">
   <h2>What happens next</h2>

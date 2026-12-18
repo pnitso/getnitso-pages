@@ -1,0 +1,68 @@
+// Free Google review link finder for getnitso.com/google-review-link/
+// POST {q} where q is a business name + city, or a Google Maps link.
+// Returns {ok, results:[{id,name,address}]} or {ok:false, reason}.
+// Name search needs the GOOGLE_PLACES_KEY secret (Places API New).
+// Maps links are resolved without a key when they carry a place ID.
+
+const J = (o, s = 200) => new Response(JSON.stringify(o), {
+  status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+});
+
+const PLACE_ID = /(ChIJ[A-Za-z0-9_-]{20,})/;
+
+function idFromUrl(u) {
+  let s = u;
+  try { s = decodeURIComponent(u); } catch {}
+  const m = PLACE_ID.exec(s) || /place_?id[=:]([A-Za-z0-9_-]{20,})/i.exec(s);
+  return m ? m[1] : null;
+}
+
+export async function onRequestPost({ request, env }) {
+  let body;
+  try { body = await request.json(); } catch { return J({ ok: false, reason: "bad" }, 400); }
+  const q = String(body.q || "").trim().slice(0, 300);
+  if (q.length < 3) return J({ ok: false, reason: "short" }, 400);
+
+  // A pasted link: Google Maps, maps.app.goo.gl, goo.gl/maps, or g.page
+  if (/^https?:\/\//i.test(q)) {
+    let host = "";
+    try { host = new URL(q).hostname.toLowerCase(); } catch { return J({ ok: false, reason: "link" }); }
+    if (!/(^|\.)(google\.[a-z.]+|goo\.gl|g\.page|g\.co)$/.test(host)) return J({ ok: false, reason: "link" });
+    let id = idFromUrl(q);
+    let url = q;
+    for (let hop = 0; !id && hop < 4; hop++) {
+      let r;
+      try { r = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0" } }); } catch { break; }
+      const loc = r.headers.get("location");
+      if (!loc) {
+        if (r.ok) { const t = (await r.text()).slice(0, 400000); id = idFromUrl(t); }
+        break;
+      }
+      url = new URL(loc, url).toString();
+      id = idFromUrl(url);
+    }
+    if (!id) return J({ ok: false, reason: "noid" });
+    return J({ ok: true, results: [{ id, name: "", address: "" }] });
+  }
+
+  if (!env.GOOGLE_PLACES_KEY) return J({ ok: false, reason: "nokey" });
+  try {
+    const r = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": env.GOOGLE_PLACES_KEY,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress",
+      },
+      body: JSON.stringify({ textQuery: q, pageSize: 5 }),
+    });
+    if (!r.ok) return J({ ok: false, reason: "upstream" });
+    const d = await r.json();
+    const results = (d.places || []).map(p => ({
+      id: p.id, name: p.displayName?.text || "", address: p.formattedAddress || "",
+    }));
+    return J({ ok: true, results });
+  } catch {
+    return J({ ok: false, reason: "upstream" });
+  }
+}

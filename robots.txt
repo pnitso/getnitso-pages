@@ -6,6 +6,7 @@ Allow: /free-preview/
 Allow: /privacy/
 Allow: /terms/
 Allow: /sitemap.xml$
+Allow: /google-review-link/
 Disallow: /
 
 Sitemap: https://getnitso.com/sitemap.xml

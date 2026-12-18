@@ -73,11 +73,6 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
   <form id="f" novalidate>
     <div class="f"><label for="business">Business name</label><input id="business" name="business" autocomplete="organization" placeholder="As it shows on Google" required></div>
     <div class="f"><label for="maps">Your business on Google Maps <span style="font-weight:400;color:var(--soft)">(optional)</span></label><input id="maps" name="maps" placeholder="Paste the link, or your business address"><small>Open Google Maps, find your business, tap Share, then Copy link. Can't find it? No worries, skip it and we'll find you.</small></div>
-    <div class="f"><label for="trade">What do you do?</label>
-      <select id="trade" name="trade" required>
-        <option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Landscaping</option><option>House cleaning</option><option>Pest control</option><option>Auto repair</option><option>Restaurant</option><option>Salon or barber</option><option>Gym</option><option>Other</option>
-      </select></div>
-    <div class="f" id="otherwrap" hidden><label for="trade_other">What kind of business?</label><input id="trade_other" name="trade_other" placeholder="e.g. garage door repair"></div>
     <div class="row">
       <div class="f"><label for="first_name">Your first name</label><input id="first_name" name="first_name" autocomplete="given-name" required></div>
       <div class="f"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555" required></div>
@@ -103,21 +98,17 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
   var q=new URLSearchParams(location.search), p=q.get("plan");
   if(p==="growth"){document.querySelector('input[value="growth"]').checked=true}
   var f=document.getElementById("f"), go=document.getElementById("go"), err=document.getElementById("err");
-  var tr=document.getElementById("trade"), ow=document.getElementById("otherwrap"), to=document.getElementById("trade_other");
-  tr.addEventListener("change",function(){var o=tr.value==="Other";ow.hidden=!o;if(o)to.focus();else{to.value="";to.classList.remove("bad")}});
   function plan(){return document.querySelector('input[name=planpick]:checked').value}
   f.addEventListener("submit",function(e){
     e.preventDefault(); err.textContent="";
-    var need=["business","trade","first_name","phone","email"], bad=null;
+    var need=["business","first_name","phone","email"], bad=null;
     need.forEach(function(id){var el=document.getElementById(id);var v=el.value.trim();var ok=!!v;
       if(id==="phone")ok=v.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"").length===10;
       if(id==="email")ok=/.+@.+\..+/.test(v);
       el.classList.toggle("bad",!ok); if(!ok&&!bad)bad=el;});
-    if(tr.value==="Other"&&!to.value.trim()){to.classList.add("bad");if(!bad)bad=to}
     if(bad){err.textContent="Please fill in the highlighted fields.";bad.focus();return}
     if(!document.getElementById("consent").checked){err.textContent="Please tick the box so we can text you about your reviews.";return}
     var data={plan:plan()}; new FormData(f).forEach(function(v,k){data[k]=v}); data.consent=true;
-    if(data.trade==="Other")data.trade="Other: "+(data.trade_other||"").trim();
     go.disabled=true; go.classList.add("busy"); go.textContent="Opening secure checkout\u2026";
     var done=false;
     function leave(lead){ if(done)return; done=true;

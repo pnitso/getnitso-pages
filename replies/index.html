@@ -131,7 +131,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .sec{padding:80px 0}
 .sec h2{font-size:clamp(30px,4vw,44px)}
 .sub{color:var(--mute);margin:14px 0 0;max-width:40em}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.steps{align-items:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
 .step{background:var(--bg2);border:1px solid #123C82;border-radius:18px;padding:28px;cursor:pointer;transition:transform .25s,border-color .25s}
 .step:hover{transform:translateY(-4px);border-color:#2A5AA8}
 .step .n{width:44px;height:44px;border-radius:12px;background:var(--sun);color:#0A2A66;display:grid;place-items:center;font:800 20px Archivo,sans-serif}
@@ -140,16 +140,20 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .step .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}
 .step .more>div{overflow:hidden}
 .step.open .more{grid-template-rows:1fr}
+.seehow{display:inline-flex;align-items:center;gap:6px;margin-top:14px;min-height:28px;font:600 15px Inter,Arial,sans-serif;color:#1450BF}
+.seehow svg{transition:transform .25s}.step.open .seehow svg{transform:rotate(180deg)}
+.seehow .sh2,.step.open .seehow .sh1{display:none}.step.open .seehow .sh2{display:inline}
+@media (prefers-reduced-motion:reduce){.seehow svg{transition:none}}
 .step .more p{margin-top:12px;color:var(--ink)}
 @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec" id="how"><div class="w">
   <h2>Quick setup. Then it runs itself.</h2>
-  <p class="sub">No app, no dashboard, no new password. Tap a step for the details.</p>
+  <p class="sub">No app, no dashboard, no new password. Tap a step to see how.</p>
   <div class="steps" id="steps">
-    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">1</div><h3>Add us as a manager</h3><p>One invite from your Google Business Profile. You stay the owner and can remove us any time.</p><div class="more"><div><p>We send you a 30-second video showing exactly where to tap. Managers can reply to reviews but can't remove you or delete the profile.</p></div></div></div>
-    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">2</div><h3>Flip one switch</h3><p>One setting in your invoice software copies us in automatically, so we know who to ask. We only keep the customer's name and email.</p><div class="more"><div><p>Your customer gets one email asking for a Google review, and one reminder. Same wording for everyone, and nothing offered in return. On Jobber, Housecall Pro or ServiceTitan, we switch on the review requests already built in. On Square or paper invoices, you copy us on each one or use a quick form.</p></div></div></div>
-    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">3</div><h3>Every review, answered</h3><p>Written in your voice, for that review. Positive reviews get a reply within 24 hours. Reviews of 3 stars or under get a calm draft texted to you first.</p><div class="more"><div><p>Reply "OK" and it posts. Want changes? Text them back. Nothing negative ever goes live without your yes.</p></div></div></div>
+    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">1</div><h3>Add us as a manager</h3><p>One invite from your Google Business Profile. You stay the owner and can remove us any time.</p><span class="seehow" aria-hidden="true"><span class="sh1">See how</span><span class="sh2">Hide</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><div class="more"><div><p>We send you a 30-second video showing exactly where to tap. Managers can reply to reviews but can't remove you or delete the profile.</p></div></div></div>
+    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">2</div><h3>Flip one switch</h3><p>One setting in your invoice software copies us in automatically, so we know who to ask. We only keep the customer's name and email.</p><span class="seehow" aria-hidden="true"><span class="sh1">See how</span><span class="sh2">Hide</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><div class="more"><div><p>Your customer gets one email asking for a Google review, and one reminder. Same wording for everyone, and nothing offered in return. On Jobber, Housecall Pro or ServiceTitan, we switch on the review requests already built in. On Square or paper invoices, you copy us on each one or use a quick form.</p></div></div></div>
+    <div class="step" tabindex="0" role="button" aria-expanded="false"><div class="n">3</div><h3>Every review, answered</h3><p>Written in your voice, for that review. Positive reviews get a reply within 24 hours. Reviews of 3 stars or under get a calm draft sent to you first.</p><span class="seehow" aria-hidden="true"><span class="sh1">See how</span><span class="sh2">Hide</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><div class="more"><div><p>Reply "OK" and it posts. Want changes? Just reply with them. Nothing negative ever goes live without your yes.</p></div></div></div>
   </div>
 </div></section>
 
@@ -256,7 +260,7 @@ details p{color:var(--mute);margin:10px 0 0}
   <h2>Questions owners ask</h2>
   <div style="margin-top:28px">
     <details><summary>Will replies sound like a robot wrote them?</summary><p>No. Each reply is written for that specific review: the job, the person's name, the crew member they mention. No copy-paste "Thanks for your feedback!" lines.</p></details>
-    <details><summary>What about bad reviews?</summary><p>We draft a calm, professional reply that never argues, never shares customer details and invites them to call you. It's texted to you first and only posts after you say OK.</p></details>
+    <details><summary>What about bad reviews?</summary><p>We draft a calm, professional reply that never argues, never shares customer details and invites them to call you. It's sent to you first and only posts after you say OK.</p></details>
     <details><summary>Do you write fake reviews or remove real ones?</summary><p>Never. We only reply to real reviews from your customers. Fake reviews break Google's rules and can get your profile suspended.</p></details>
     <details><summary>Does replying help my Google ranking?</summary><p>Google says replying to reviews shows customers you value them, and active, complete profiles tend to perform better in local results. Mostly, replies win the customer who's comparing you to the next contractor.</p></details>
     <details><summary>What's the Partner plan?</summary><p>Partner is everything in Visibility plus the rest of your local presence. In month 1 we answer your old reviews, fill out your Google profile, fix your business info on Yelp, Apple Maps, Bing and other sites, and show you where you rank across your town. In month 2 you get a new website with a page for every town you serve. After that we add pages, work on links from other local sites, refresh what's working, and send a year-in-review report in month 12. It's a $497 one-time setup, which covers the website and the setup work, plus $199 a month. No free trial and no contract: cancel anytime, and the website is yours to keep. Founding clients keep the $199 rate for as long as they stay.</p></details>

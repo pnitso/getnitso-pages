@@ -31,7 +31,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if(/[?&]b=[a-z0-9-]+/.test(location.search)){document.documentElement.classList.add("pz");setTimeout(function(){document.documentElement.classList.remove("pz")},1500)}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if(!/[?&]b=[a-z0-9-]+/.test(location.search))document.documentElement.classList.add("demo");if(/[?&]b=[a-z0-9-]+/.test(location.search)){document.documentElement.classList.add("pz");setTimeout(function(){document.documentElement.classList.remove("pz")},1500)}</script>
 <style>.pz .hero .w{visibility:hidden}</style>
 </head>
 <body>
@@ -64,7 +64,22 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 .rv{background:var(--card);color:#202124;border-radius:18px;padding:20px 22px;box-shadow:0 30px 80px rgba(0,0,0,.45);font:15px/1.5 Inter,Arial,sans-serif}
 .rv+.rv{margin-top:16px}
 .stp{font:700 12px Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1450BF;margin-bottom:8px}
-.rqb{display:inline-block;margin-top:12px;background:#1450BF;color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:8px}
+.rqb{display:inline-block;margin-top:12px;background:#1450BF;color:#fff;font:600 14px Inter,Arial,sans-serif;padding:10px 16px;min-height:40px;border:0;border-radius:8px;cursor:pointer;transition:transform .15s,background .15s}
+.rqb:hover{background:#0B3E9E}.rqb:active{transform:scale(.97)}.rqb:focus-visible{outline:3px solid #FFC72C;outline-offset:2px}
+.hint{display:inline-block;margin:12px 0 0 12px;font:500 13px Inter,Arial,sans-serif;color:#5f6368;vertical-align:middle}
+.d2{position:relative}
+.wt{display:none}
+.hint[hidden]{display:none}
+.demo .d2 .tgh{color:transparent}
+.demo .d2.wait .wt{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;border:2px dashed #C9D6EA;border-radius:18px;background:#FAFBFD;color:#5A719A;font:600 15px Inter,Arial,sans-serif}
+.demo .d2>:not(.wt){transition:opacity .45s ease,transform .45s ease}
+.demo .d2.wait>:not(.wt){opacity:0;transform:translateY(8px)}
+.demo .d2 .s{color:#dadce0;display:inline-block}
+.demo .d2 .s.lit{color:#fbbc04;animation:pop .3s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.demo .d2 .cur{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#1450BF;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.demo .d2>:not(.wt){transition:none}.demo .d2 .s.lit{animation:none}.demo .d2 .cur{display:none}}
 .who{display:flex;gap:12px;align-items:center}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600}
 .nm{font-weight:600}.sm{font-size:13px;color:#5f6368}
@@ -93,12 +108,14 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
       <div class="sm">Email to your customer, the morning after the job</div>
       <div class="nm" style="margin-top:8px">How did we do?</div>
       <div>Thanks for choosing us, Sarah. If you have a minute, would you leave us a review on Google?</div>
-      <span class="rqb">Leave a Google review</span>
+      <button type="button" class="rqb" id="rqb">Leave a Google review</button>
+      <span class="hint" id="hint">Tap it, see what happens</span>
     </div>
-    <div class="rv">
+    <div class="rv d2 wait" id="d2">
+      <div class="wt" aria-hidden="true">Waiting for Sarah's review…</div>
       <div class="stp">2 · The review comes in, and we answer</div>
       <div class="who"><div class="av" style="background:#3D5A8A">S</div><div><div class="nm">Sarah M.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
-      <div class="st">★★★★★ <span class="sm">2 days ago</span></div>
+      <div class="st" aria-label="5 stars"><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span><span class="s">★</span> <span class="sm">just now</span></div>
       <div>Water heater died on a Sunday and they had a new one in by Monday afternoon. Clean, quick and fairly priced.</div>
       <div class="own" id="own1"><b>Response from the owner</b>Thanks Sarah! No hot water on a weekend is the worst, and we're glad we could get you back up and running fast. We're here whenever you need us again.</div>
     </div>
@@ -324,10 +341,34 @@ footer a{color:#DCE7F8}
 </script>
 <script>
 {
-  const o1=document.getElementById('own1'),o2=document.getElementById('own2'),b=document.getElementById('bdg');
-  const g=i=>document.getElementById(i);
-  setTimeout(()=>g('own1').classList.add('on'),700);
-  setTimeout(()=>{g('own2')?.classList.add('on');b.classList.add('pulse')},1600);
+  const g=i=>document.getElementById(i), b=g('bdg'), d2=g('d2'), btn=g('rqb'), hint=g('hint');
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  if(!document.documentElement.classList.contains('demo')||!d2){
+    // personal page: its own two replies reveal as before
+    setTimeout(()=>g('own1')?.classList.add('on'),700);
+    setTimeout(()=>{g('own2')?.classList.add('on');b?.classList.add('pulse')},1600);
+  } else {
+    const own=d2.querySelector('.own'), stars=[...d2.querySelectorAll('.s')];
+    const head=own.querySelector('b').outerHTML, full=own.textContent.replace(own.querySelector('b').textContent,'');
+    let timers=[], played=false, auto;
+    const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+    const reset=()=>{timers.forEach(clearTimeout);timers=[];d2.classList.add('wait');stars.forEach(x=>x.classList.remove('lit'));own.classList.remove('on','typing');own.innerHTML=head;b.classList.remove('pulse')};
+    const finish=()=>{d2.classList.remove('wait');stars.forEach(x=>x.classList.add('lit'));own.innerHTML=head+full;own.classList.add('on');own.classList.remove('typing');b.classList.add('pulse');btn.textContent='Watch it again';hint.hidden=true};
+    const play=()=>{
+      clearTimeout(auto); reset(); played=true; hint.hidden=true;
+      if(still.matches){finish();return}
+      later(()=>d2.classList.remove('wait'),150);
+      stars.forEach((x,i)=>later(()=>x.classList.add('lit'),550+i*140));
+      later(()=>{own.classList.add('on','typing');let n=0;const step=()=>{n+=2;own.innerHTML=head+full.slice(0,n)+'<span class="cur"></span><span class="tgh">'+full.slice(n)+'</span>';if(n<full.length)later(step,22);else{finish()}};step()},1400);
+    };
+    btn.addEventListener('click',play);
+    // nobody taps? it plays by itself once the picture has been on screen a few seconds
+    if(still.matches){finish();btn.textContent='Leave a Google review';hint.hidden=false}
+    else if('IntersectionObserver' in window){
+      const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();auto=setTimeout(()=>{if(!played)play()},4000)}},{threshold:.5});
+      io.observe(d2);
+    } else auto=setTimeout(()=>{if(!played)play()},4000);
+  }
   document.querySelectorAll('.step').forEach(s=>{
     const t=()=>{const on=s.classList.toggle('open');s.setAttribute('aria-expanded',on)};
     s.addEventListener('click',t);

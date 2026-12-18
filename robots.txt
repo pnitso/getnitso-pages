@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /$
+Allow: /replies/$
+Allow: /replies/terms/
 Allow: /free-preview/
 Allow: /privacy/
 Allow: /terms/
+Allow: /sitemap.xml$
 Disallow: /
+
+Sitemap: https://getnitso.com/sitemap.xml

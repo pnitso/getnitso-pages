@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0A2A66;--bg2:#0C2F6E;--card:#ffffff;--ink:#F3F8FF;--mute:#DCE7F8;--gold:#FFD54A;--pink:#FFC72C;--plum:#3E8CE8;--sun:linear-gradient(120deg,#FFE07A,#FFC72C)}
+:root{color-scheme:light;--bg:#FBFAF6;--bg2:#EEF4FC;--card:#ffffff;--ink:#0B2E66;--mute:#3D5A8A;--gold:#FFD54A;--pink:#FFC72C;--plum:#3E8CE8;--sun:linear-gradient(120deg,#FFE07A,#FFC72C)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -21,6 +21,7 @@ a{color:inherit}
 .ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #2A5AA8}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 
@@ -271,5 +272,36 @@ footer a{color:#DCE7F8}
   });
 }
 </script>
+<style>
+/* ===== Santorini: white walls, blue doors. Light page, one bold blue band for pricing ===== */
+nav{background:rgba(251,250,246,.9);border-bottom:1px solid #E3EAF4}
+.ghost{color:#0B2E66;box-shadow:inset 0 0 0 2px #C9D8EE}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#1450BF}
+.hero{background:radial-gradient(900px 520px at 88% 8%,rgba(255,199,44,.28),transparent 62%),radial-gradient(700px 500px at 6% 96%,rgba(20,80,191,.10),transparent 60%),var(--bg)}
+.hero h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1450BF}
+.ticks li::before{color:#1450BF}
+.rv{box-shadow:0 24px 60px -18px rgba(11,46,102,.28),0 0 0 1px #E3EAF4}
+.own{background:#F1F5FB}
+.band{background:var(--bg2);border-block:1px solid #E3EAF4}
+.stat b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1450BF}
+.src{color:#5A719A}
+.step{background:#fff;border-color:#E3EAF4;box-shadow:0 10px 30px -18px rgba(11,46,102,.25)}
+@media (hover:hover) and (pointer:fine){.step:hover{border-color:#9DB9E6}}
+/* the blue door: pricing */
+.price{background:#1450BF;border-block:0;color:#fff}
+.price h2,.price .cmph{color:#fff}
+.price .sub,.price .fine2,.price .cmps,.price .src{color:#DCE8FB}
+.pc{box-shadow:0 30px 70px -20px rgba(4,20,60,.55)}
+.ghost2{background:#EEF4FC;color:#0B2E66}
+.cmp div{color:#fff}
+.cmp i{background:rgba(255,255,255,.22)}
+.cmp i b{background:rgba(255,255,255,.6)}
+.sup div{background:#fff;border-color:#E3EAF4;box-shadow:0 10px 30px -18px rgba(11,46,102,.25)}
+details{border-bottom-color:#E3EAF4}
+summary::after{color:#1450BF}
+.cta{background:radial-gradient(700px 320px at 50% 100%,rgba(255,199,44,.32),transparent 70%),var(--bg2)}
+footer{border-top-color:#E3EAF4;color:#5A719A}
+footer a{color:#0B2E66}
+</style>
 </body>
 </html>

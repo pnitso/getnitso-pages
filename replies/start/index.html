@@ -97,6 +97,8 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
   var q=new URLSearchParams(location.search), p=q.get("plan");
   if(p==="growth"){document.querySelector('input[value="growth"]').checked=true}
   var f=document.getElementById("f"), go=document.getElementById("go"), err=document.getElementById("err");
+  var pb=/[?&]b=([a-z0-9-]{3,80})/.exec(location.search);
+  if(pb)fetch("/replies/p/"+pb[1]+".json").then(function(r){return r.ok?r.json():null}).then(function(d){var i=document.getElementById("business");if(d&&d.name&&!i.value)i.value=d.name}).catch(function(){});
   function plan(){return document.querySelector('input[name=planpick]:checked').value}
   f.addEventListener("submit",function(e){
     e.preventDefault(); err.textContent="";

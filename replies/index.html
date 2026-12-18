@@ -31,7 +31,9 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"></head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><script>if(/[?&]b=[a-z0-9-]+/.test(location.search)){document.documentElement.classList.add("pz");setTimeout(function(){document.documentElement.classList.remove("pz")},1500)}</script>
+<style>.pz .hero .w{visibility:hidden}</style>
+</head>
 <body>
 
 <style>
@@ -77,12 +79,12 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
 </style>
 <header class="hero" id="top"><div class="w">
   <div>
-    <h1>Every Google review answered. <span>You never log in.</span></h1>
-    <p class="lead">Google review replies for plumbers, electricians, roofers and other trades. We reply to every review on your Google Business Profile, five-star or one-star, in your voice, within 24 hours. One flat price, unlimited replies.</p>
+    <h1 id="pzh">Every Google review answered. <span>You never log in.</span></h1>
+    <p class="lead" id="pzl">Google review replies for plumbers, electricians, roofers and other trades. We reply to every review on your Google Business Profile, five-star or one-star, in your voice, within 24 hours. One flat price, unlimited replies.</p>
     <div class="row"><a class="btn" href="#start">Start 14 days free</a><a class="btn ghost" href="#how">How it works</a></div>
     <ul class="ticks"><li>Unlimited replies, whether you get 5 reviews a month or 500</li><li>Old unanswered reviews answered too, not just new ones</li><li>You approve anything 3 stars or under before it posts</li></ul>
   </div>
-  <div class="stage" aria-label="Example of a review getting a reply">
+  <div class="stage" id="pzs" aria-label="Example of a review getting a reply">
     <span class="badge" id="bdg">Replied in 2 hrs</span>
     <div class="rv">
       <div class="who"><div class="av" style="background:#3D5A8A">D</div><div><div class="nm">Dana K.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
@@ -97,7 +99,7 @@ nav .btn{min-height:44px;padding:0 18px;font-size:16px}
       <div class="own" id="own2"><b>Response from the owner</b>Tom, I'm sorry the final bill caught you off guard. That's not how we want anyone to feel. Please call me directly so I can walk you through it and make it right.</div>
     </div>
     <p class="by"><img src="/nitsos-256.webp" alt="" width="52" height="52" style="border-radius:50%"><span><b>Drafted by Nitsos</b>, the Nitso AI agent. Posted under your name.</span></p>
-    <p class="note">Sample reviews and replies to show the format.</p>
+    <p class="note" id="pzn">Sample reviews and replies to show the format.</p>
   </div>
 </div></header>
 
@@ -289,10 +291,45 @@ footer a{color:#DCE7F8}
 </div></footer>
 
 <script>
+/* Personal landing: /replies/?b=<code> fills the hero with that business's own numbers and the two replies we wrote. */
+(function(){
+  var m=/[?&]b=([a-z0-9-]{3,80})/.exec(location.search), H=document.documentElement;
+  if(!m)return;
+  var done=function(){H.classList.remove("pz")};
+  fetch("/replies/p/"+m[1]+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+    var h=document.getElementById("pzh"); h.textContent=d.name+": ";
+    h.appendChild(el("span",null,d.open+" of your last "+d.of+" Google reviews have no reply."));
+    h.style.fontSize="clamp(30px,4.4vw,46px)";
+    var who=d.r.map(function(x){return x.who}).filter(Boolean);
+    document.getElementById("pzl").textContent="We already wrote replies to two of them"+(who.length==2?", "+who[0]+"'s and "+who[1]+"'s":"")+". They're right here, in your voice. Want them posted, and every review answered from now on? We do it within 24 hours, five-star or one-star. One flat price, unlimited replies.";
+    var s=document.getElementById("pzs"), col=["#3D5A8A","#1450BF"];
+    s.querySelectorAll(".rv").forEach(function(n){n.remove()});
+    s.setAttribute("aria-label","Replies we wrote for "+d.name);
+    document.getElementById("bdg").textContent="Written for you";
+    var by=s.querySelector(".by");
+    d.r.forEach(function(x,i){
+      var rv=el("div","rv"), w=el("div","who"), t=el("div");
+      w.appendChild(Object.assign(el("div","av",(x.who||"?").charAt(0).toUpperCase()),{style:"background:"+col[i%2]}));
+      t.appendChild(el("div","nm",x.who||"A customer")); t.appendChild(el("div","sm","Reviewed "+d.name+" on Google"));
+      w.appendChild(t); rv.appendChild(w);
+      rv.appendChild(el("div","st","No reply yet")).style.cssText="color:#B3261E;letter-spacing:0;font-size:13px;font-weight:600";
+      var o=el("div","own"); o.id="own"+(i+1); o.appendChild(el("b",null,"The reply we wrote for you")); o.appendChild(document.createTextNode(x.text));
+      rv.appendChild(o); s.insertBefore(rv,by);
+    });
+    document.getElementById("pzn").textContent="Real replies to two of your reviews. Nothing is posted until you say go.";
+    document.querySelectorAll('a[href^="/replies/start/"]').forEach(function(a){a.href+="&b="+m[1]});
+    document.title=d.name+": your Google reviews, answered | Nitso AI";
+    done();
+  }).catch(done);
+})();
+</script>
+<script>
 {
   const o1=document.getElementById('own1'),o2=document.getElementById('own2'),b=document.getElementById('bdg');
-  setTimeout(()=>o1.classList.add('on'),500);
-  setTimeout(()=>{o2.classList.add('on');b.classList.add('pulse')},1400);
+  const g=i=>document.getElementById(i);
+  setTimeout(()=>g('own1').classList.add('on'),700);
+  setTimeout(()=>{g('own2').classList.add('on');b.classList.add('pulse')},1600);
   document.querySelectorAll('.step').forEach(s=>{
     const t=()=>{const on=s.classList.toggle('open');s.setAttribute('aria-expanded',on)};
     s.addEventListener('click',t);

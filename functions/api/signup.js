@@ -5,7 +5,7 @@
 
 const STATUS_INTERESTED = "stat_aj0DaUkf3HTHDqRjYCGqI4CLAvKcOmxWYEihUGDCCEG";
 const CF_BUSINESS_LINE = "custom.cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz";
-const PLANS = { visibility: "Visibility ($99/mo)", growth: "Growth ($149/mo)" };
+const PLANS = { visibility: "Visibility ($99/mo)" };
 
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 

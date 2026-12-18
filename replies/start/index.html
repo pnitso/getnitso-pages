@@ -39,6 +39,7 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
 .f input,.f select,.f textarea{height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;width:100%}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,80,191,.18)}
 .f input.bad{border-color:#D23B57}
+.f[hidden]{display:none}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--soft)}
 .consent input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--blue);flex:none}
@@ -76,6 +77,7 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
       <select id="trade" name="trade" required>
         <option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Landscaping</option><option>House cleaning</option><option>Pest control</option><option>Auto repair</option><option>Restaurant</option><option>Salon or barber</option><option>Gym</option><option>Other</option>
       </select></div>
+    <div class="f" id="otherwrap" hidden><label for="trade_other">What kind of business?</label><input id="trade_other" name="trade_other" placeholder="e.g. garage door repair"></div>
     <div class="row">
       <div class="f"><label for="first_name">Your first name</label><input id="first_name" name="first_name" autocomplete="given-name" required></div>
       <div class="f"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555" required></div>
@@ -104,6 +106,8 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
   var q=new URLSearchParams(location.search), p=q.get("plan");
   if(p==="growth"){document.querySelector('input[value="growth"]').checked=true}
   var f=document.getElementById("f"), go=document.getElementById("go"), err=document.getElementById("err");
+  var tr=document.getElementById("trade"), ow=document.getElementById("otherwrap"), to=document.getElementById("trade_other");
+  tr.addEventListener("change",function(){var o=tr.value==="Other";ow.hidden=!o;if(o)to.focus();else{to.value="";to.classList.remove("bad")}});
   function plan(){return document.querySelector('input[name=planpick]:checked').value}
   f.addEventListener("submit",function(e){
     e.preventDefault(); err.textContent="";
@@ -112,9 +116,11 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
       if(id==="phone")ok=v.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"").length===10;
       if(id==="email")ok=/.+@.+\..+/.test(v);
       el.classList.toggle("bad",!ok); if(!ok&&!bad)bad=el;});
+    if(tr.value==="Other"&&!to.value.trim()){to.classList.add("bad");if(!bad)bad=to}
     if(bad){err.textContent="Please fill in the highlighted fields.";bad.focus();return}
     if(!document.getElementById("consent").checked){err.textContent="Please tick the box so we can text you about your reviews.";return}
     var data={plan:plan()}; new FormData(f).forEach(function(v,k){data[k]=v}); data.consent=true;
+    if(data.trade==="Other")data.trade="Other: "+(data.trade_other||"").trim();
     go.disabled=true; go.classList.add("busy"); go.textContent="Opening secure checkout\u2026";
     var done=false;
     function leave(lead){ if(done)return; done=true;

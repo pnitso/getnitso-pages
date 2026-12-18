@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   const plan = PLANS[clean(d.plan, 20)] ? clean(d.plan, 20) : "visibility";
   const business = clean(d.business, 120);
   const maps = clean(d.maps, 400);
-  const trade = clean(d.trade, 60);
+  const trade = clean(d.trade, 120);
   const first = clean(d.first_name, 60);
   const email = clean(d.email, 120);
   const signoff = clean(d.signoff, 80);

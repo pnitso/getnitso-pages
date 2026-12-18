@@ -72,7 +72,7 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
 
   <form id="f" novalidate>
     <div class="f"><label for="business">Business name</label><input id="business" name="business" autocomplete="organization" placeholder="As it shows on Google" required></div>
-    <div class="f"><label for="maps">Your business on Google Maps</label><input id="maps" name="maps" placeholder="Paste the link, or your business address" required><small>On your phone: open Google Maps, find your business, tap Share, then Copy link.</small></div>
+    <div class="f"><label for="maps">Your business on Google Maps <span style="font-weight:400;color:var(--soft)">(optional)</span></label><input id="maps" name="maps" placeholder="Paste the link, or your business address"><small>Open Google Maps, find your business, tap Share, then Copy link. Can't find it? No worries, skip it and we'll find you.</small></div>
     <div class="f"><label for="trade">What do you do?</label>
       <select id="trade" name="trade" required>
         <option value="">Choose one</option><option>Plumbing</option><option>Electrical</option><option>HVAC</option><option>Roofing</option><option>Landscaping</option><option>House cleaning</option><option>Pest control</option><option>Auto repair</option><option>Restaurant</option><option>Salon or barber</option><option>Gym</option><option>Other</option>
@@ -108,7 +108,7 @@ form{display:flex;flex-direction:column;gap:16px;margin-top:18px;background:#fff
   function plan(){return document.querySelector('input[name=planpick]:checked').value}
   f.addEventListener("submit",function(e){
     e.preventDefault(); err.textContent="";
-    var need=["business","maps","trade","first_name","phone","email"], bad=null;
+    var need=["business","trade","first_name","phone","email"], bad=null;
     need.forEach(function(id){var el=document.getElementById(id);var v=el.value.trim();var ok=!!v;
       if(id==="phone")ok=v.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"").length===10;
       if(id==="email")ok=/.+@.+\..+/.test(v);

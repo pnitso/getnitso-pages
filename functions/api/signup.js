@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
   let digits = String(d.phone ?? "").replace(/\D/g, "");
   if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1);
 
-  if (!business || !maps || !trade || !first || !email.includes("@") || digits.length !== 10 || d.consent !== true) {
+  if (!business || !trade || !first || !email.includes("@") || digits.length !== 10 || d.consent !== true) {
     return json({ ok: false, error: "missing_fields" }, 400);
   }
   if (!env.CLOSE_API_KEY) return json({ ok: false, error: "not_configured" }, 500);
@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
   const lines = [
     `SIGNUP STARTED: ${PLANS[plan]} (getnitso.com/replies/start). Check Stripe that checkout finished.`,
     `Trade: ${trade}`,
-    `Google Maps: ${maps}`,
+    `Google Maps: ${maps || "not given, look them up by name and phone"}`,
     "",
     "REPLY BRIEF",
     `Tone: ${tone || "friendly and professional (default)"}`,

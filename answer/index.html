@@ -348,6 +348,13 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 .rw-c{background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.08))}
 }
 </style>
+<style id="checks">
+.dodont ul{list-style:none;padding-left:0}
+.dodont li{position:relative;padding-left:34px;margin:10px 0}
+.dodont li::before{content:"";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background-repeat:no-repeat;background-position:center;background-size:12px}
+.dodont .yes li::before{background-color:#DDF5EA;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5' fill='none' stroke='%2316A34A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.dodont .no li::before{background-color:#FDE4E2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 3l6 6M9 3L3 9' fill='none' stroke='%23DC2626' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+</style>
 </head>
 <body>
 <nav><div class="w">
@@ -411,14 +418,14 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 <section class="sec alt"><div class="w">
   <h2>What it does, and what it won't</h2>
   <div class="dodont">
-    <div class="card"><h3>It will</h3><ul>
+    <div class="card"><h3>It will</h3><ul class="yes">
       <li>Answer only when you don't, day or night, your choice</li>
       <li>Greet callers with your business name</li>
       <li>Get the name, address, problem and how urgent</li>
       <li>Screen out spam, robocalls and sales calls, so you only hear about real jobs</li>
       <li>Text you everything within seconds</li>
       <li>Tell the caller when you'll call back</li></ul></div>
-    <div class="card"><h3>It won't</h3><ul>
+    <div class="card"><h3>It won't</h3><ul class="no">
       <li>Pretend to be you. It's an AI assistant and says so if asked</li>
       <li>Quote prices you haven't given us</li>
       <li>Book a firm time on your calendar. You do that when you call back</li>

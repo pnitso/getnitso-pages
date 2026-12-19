@@ -393,15 +393,29 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 .demo-who{margin:0 0 18px}.demo-who b{display:block;font-size:20px}.demo-who span{color:#BFD0EC;font-size:14px}
 .demo-btn{width:100%;max-width:320px}
 .demo-next{margin:16px 0 0;font-size:15px;color:#BFD0EC}.demo-next a{color:#FFC72C;font-weight:700;text-decoration:none;display:inline-block;padding:6px 2px}.demo-next a:hover{text-decoration:underline}
-.orb-modal{position:fixed;inset:0;z-index:1000;background:rgba(5,20,50,.65);display:grid;place-items:center;padding:16px}
-.orb-modal[hidden]{display:none}
-.orb-box{position:relative;background:#fff;border-radius:20px;width:min(420px,100%);padding:18px 18px 8px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
-.orb-box iframe{width:100%;height:460px;border:0;border-radius:12px;display:block}
-.orb-t{margin:0 40px 8px 4px;color:#0B2E66;font-size:15px}
-.orb-x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:#F3F7FD;border-radius:50%;font-size:24px;line-height:1;color:#0B2E66;cursor:pointer}
-.orb-x:focus-visible,.demo-btn:focus-visible{outline:3px solid #FFC72C;outline-offset:3px}
+.demo-btn:focus-visible,.demo-end:focus-visible{outline:3px solid #FFC72C;outline-offset:3px}
 @media (max-width:860px){.demo-w{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.demo-ring span{animation:none;opacity:.4}}
+</style>
+<style id="demo-live">
+.demo-line,.demo-time,.demo-end{display:none}
+.demo-card[data-state=connecting] .demo-btn,.demo-card[data-state=live] .demo-btn{display:none}
+.demo-card[data-state=live] .demo-end,.demo-card[data-state=connecting] .demo-end{display:inline-flex}
+.demo-card[data-state=live] .demo-line,.demo-card[data-state=live] .demo-time{display:block}
+.demo-card[data-state=live] .demo-next,.demo-card[data-state=connecting] .demo-next{display:none}
+.demo-end{align-items:center;justify-content:center;min-height:52px;width:100%;max-width:320px;border-radius:14px;border:2px solid rgba(255,139,125,.9);background:rgba(255,139,125,.14);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;transition:background .15s,transform .1s}
+.demo-end:hover{background:rgba(255,139,125,.28)}.demo-end:active,.demo-btn:active{transform:scale(.97)}
+.demo-line{min-height:48px;margin:0 auto 10px;max-width:340px;font-size:16px;line-height:1.45;color:#fff}
+.demo-line i{font-style:normal;color:#FFC72C;font-weight:700;margin-right:6px}
+.demo-time{margin:0 0 14px;font-size:13px;color:#BFD0EC;font-variant-numeric:tabular-nums}
+.demo-card[data-state=idle] .demo-ring span,.demo-card[data-state=ended] .demo-ring span{animation-duration:2.4s}
+.demo-card[data-state=live] .demo-ring span{animation:none;opacity:0}
+.demo-card[data-state=live].talking .demo-ring span{animation:dpulse 1s ease-out infinite}
+.demo-card[data-state=live].talking .demo-ring span:nth-child(2){animation-delay:.33s}.demo-card[data-state=live].talking .demo-ring span:nth-child(3){animation-delay:.66s}
+.demo-card[data-state=connecting] .demo-ring svg{animation:dspin 1.2s ease-in-out infinite}
+.demo-card[data-state=live] .demo-ring svg{background:#4BE39A}
+@keyframes dspin{50%{transform:scale(.9);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.demo-card .demo-ring span,.demo-card .demo-ring svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -439,22 +453,18 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
     <ol class="demo-steps"><li>Tap the button</li><li>Allow your microphone</li><li>Talk like a real customer</li></ol>
     <p class="fine" style="color:#5A719A">Demo calls end after 2 minutes. Nothing you say is sent to a real shop.</p>
   </div>
-  <div class="demo-card">
+  <div class="demo-card" id="demoCard" data-state="idle" data-key="public_key_cf4087659046512c81ebb" data-agent="agent_58da92dbb5d40f57a42c930ed1">
     <div class="demo-ring" aria-hidden="true"><span></span><span></span><span></span>
       <svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="#0B2E66"/></svg>
     </div>
-    <p class="demo-who"><b>Pipe Pros Plumbing</b><span>Missed call answering line</span></p>
-    <button class="btn demo-btn" type="button" data-orb="https://agent.retellai.com/orb/agent_58da92dbb5d40f57a42c930ed1?token=3e6694adbbfabab933973a5e7108a613">Talk to the demo</button>
+    <p class="demo-who"><b>Pipe Pros Plumbing</b><span class="demo-sub" aria-live="polite">Missed call answering line</span></p>
+    <p class="demo-line" aria-live="polite"></p>
+    <p class="demo-time" aria-hidden="true"><span class="demo-clock">0:00</span> / 2:00</p>
+    <button class="btn demo-btn" type="button">Talk to the demo</button>
+    <button class="demo-end" type="button">End call</button>
     <p class="demo-next">Want this for your shop? <a href="#early">Get early access &rarr;</a></p>
   </div>
 </div></section>
-<div class="orb-modal" id="orbModal" hidden>
-  <div class="orb-box" role="dialog" aria-modal="true" aria-label="Demo call">
-    <button class="orb-x" type="button" aria-label="Close demo">&times;</button>
-    <p class="orb-t">Tap <b>Talk</b> below and allow your microphone</p>
-    <iframe title="Nitso Answer demo call" allow="microphone; autoplay" src="about:blank"></iframe>
-  </div>
-</div>
 <section class="sec"><div class="w">
   <h2>Right now you've got three bad options</h2>
   <div class="pain">
@@ -573,13 +583,21 @@ if(!('IntersectionObserver' in window)){c.classList.remove('pre');nums.forEach(f
 var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.disconnect();run()}})},{threshold:.5});o.observe(c)})();
 </script>
 <script>
-(function(){var m=document.getElementById('orbModal');if(!m)return;var f=m.querySelector('iframe'),last=null;
-function open(e){last=e.currentTarget;f.src=last.getAttribute('data-orb');m.hidden=false;document.body.style.overflow='hidden';m.querySelector('.orb-x').focus();}
-function close(){m.hidden=true;f.src='about:blank';document.body.style.overflow='';if(last)last.focus();}
-[].forEach.call(document.querySelectorAll('[data-orb]'),function(b){b.addEventListener('click',open)});
-m.querySelector('.orb-x').addEventListener('click',close);
-m.addEventListener('click',function(e){if(e.target===m)close()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});})();
+(function(){var c=document.getElementById('demoCard');if(!c)return;
+var sub=c.querySelector('.demo-sub'),line=c.querySelector('.demo-line'),clock=c.querySelector('.demo-clock'),btn=c.querySelector('.demo-btn'),end=c.querySelector('.demo-end');
+var call=null,t0=0,tick=null,mod=null;
+function state(s,msg){c.setAttribute('data-state',s);if(msg)sub.textContent=msg;}
+function stopClock(){clearInterval(tick);tick=null;c.classList.remove('talking');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+var ui={status:function(s){if(s==='live'){state('live','Listening. Go ahead and talk.');t0=Date.now();tick=setInterval(function(){var x=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(x/60)+':'+('0'+x%60).slice(-2)},500)}},
+talking:function(on){c.classList.toggle('talking',on);if(c.getAttribute('data-state')==='live')sub.textContent=on?'Pipe Pros is talking':'Listening. Go ahead and talk.'},
+line:function(role,text){line.innerHTML='<i>'+(role==='agent'?'Pipe Pros':'You')+'</i>'+esc(text.length>140?'\u2026'+text.slice(-140):text)},
+ended:function(){stopClock();call=null;if(c.getAttribute('data-state')!=='error'){state('ended','Call ended. That\'s what your customers would hear.');btn.textContent='Call again';btn.focus()}},
+error:function(e){stopClock();call=null;var m=(e&&e.message||'')+'';state('error',/permission|denied|NotAllowed/i.test(m)?'Your microphone is blocked. Allow it in your browser and try again.':'Couldn\'t connect. Try again in a moment.');btn.textContent='Try again'}};
+btn.addEventListener('click',function(){if(call)return;state('connecting','Connecting\u2026');line.textContent='';clock.textContent='0:00';
+(mod||(mod=import('/answer/retell-demo.js'))).then(function(m){call=m.startDemo({key:c.getAttribute('data-key'),agent:c.getAttribute('data-agent')},ui);end.focus()}).catch(function(e){mod=null;ui.error(e)})});
+end.addEventListener('click',function(){if(call){call.end()}else{stopClock();state('idle','Missed call answering line')}});
+window.addEventListener('pagehide',function(){if(call)call.end()});})();
 </script>
 </body>
 </html>

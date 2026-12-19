@@ -12,6 +12,7 @@ Allow: /review-reply-generator/
 Allow: /vs/
 Allow: /about/
 Allow: /answer/
+Allow: /missed-call-calculator/
 Disallow: /
 
 Sitemap: https://getnitso.com/sitemap.xml

@@ -332,11 +332,18 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 .calls-link:hover{text-decoration:underline}
 @media(max-width:700px){.calls-cta{width:100%}.calls-cta .btn{width:100%}}
 </style>
+<style id="shine">
+.btn.shine{position:relative;overflow:hidden;isolation:isolate}
+.btn.shine::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-160%) skewX(-18deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes shine{0%,62%{transform:translateX(-160%) skewX(-18deg)}82%,100%{transform:translateX(320%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.btn.shine::after{animation:none;display:none}}
+</style>
+<style id="tools4">@media(min-width:701px){.grid3.tools4{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.grid3.tools4{grid-template-columns:repeat(4,1fr)}}</style>
 </head>
 <body>
 <nav><div class="w">
   <a class="logo" href="/" aria-label="Nitso AI"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
-  <a class="btn" href="/replies/start/?plan=visibility">Start free</a>
+  <a class="btn shine" href="/replies/start/?plan=visibility">Start free</a>
 </div></nav>
 <main>
 <section class="hero"><div class="w hgrid">
@@ -404,7 +411,7 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
       <div class="pn">Visibility</div>
       <div class="amt">$99<small> / month per location</small></div>
       <ul><li>Review requests after every job</li><li>Every review answered within 24 hours</li><li>Google profile filled in and kept up to date</li><li>Monthly competitor scoreboard</li></ul>
-      <a class="btn" href="/replies/start/?plan=visibility">Start Visibility free</a>
+      <a class="btn shine" href="/replies/start/?plan=visibility">Start Visibility free</a>
     </div>
     <div class="pc">
       <div class="tag muted">Founding rate</div>
@@ -418,11 +425,12 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 </div></section>
 
 <section class="sec alt"><div class="w">
-  <h2>Free tools for your reviews</h2>
-  <div class="grid3">
+  <h2>Free tools for your business</h2>
+  <div class="grid3 tools4">
     <a class="tool" href="/google-review-link/"><h3>Google review link + QR code</h3><p>Get the link that opens your review box, and a printable card for your truck and invoices.</p><span>Get my link →</span></a>
     <a class="tool" href="/review-reply-generator/"><h3>Review reply generator</h3><p>Paste a review, good or bad, and get a calm reply you can post in seconds.</p><span>Write a reply →</span></a>
     <a class="tool" href="/remove-google-review/"><h3>Fake or unfair review?</h3><p>What Google will remove, how to report and appeal, and what to say if it stays.</p><span>Read the guide →</span></a>
+    <a class="tool" href="/missed-call-calculator/"><h3>Missed call cost calculator</h3><p>Put in your missed calls and average job. See what they cost you in a year.</p><span>Run the numbers →</span></a>
   </div>
   <p class="cmpl">Shopping around? See how we compare: <a href="/vs/nicejob/">Nitso AI vs NiceJob</a> · <a href="/vs/podium/">vs Podium</a> · <a href="/vs/birdeye/">vs Birdeye</a></p>
 </div></section>

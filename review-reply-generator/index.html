@@ -135,6 +135,27 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .prose h3{font-size:21px;margin:26px 0 8px}
 .prose p,.prose li{color:var(--mute)}
 </style>
+<style id="nf-css">
+.nf{background:#0B2E66;color:#C9D8F2;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:56px 0 28px;margin-top:0;border:0}
+.nf .nf-w{max-width:1120px;margin:0 auto;padding:0 24px}
+.nf .nf-top{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:32px}
+.nf .nf-logo{height:22px;width:auto;display:block;margin-bottom:14px}
+.nf .nf-tag{margin:0 0 16px;max-width:30ch;color:#DCE7F8}
+.nf h2{font-size:13px;letter-spacing:.04em;text-transform:none;color:#FFC72C;margin:0 0 10px;font-weight:700}
+.nf ul{list-style:none;margin:0;padding:0}
+.nf li{margin:0}
+.nf a{color:#fff;text-decoration:none;display:inline-block;padding:6px 0;min-height:24px;transition:color .15s ease}
+.nf a:hover{color:#FFC72C}
+.nf a:focus-visible{outline:2px solid #FFC72C;outline-offset:3px;border-radius:4px}
+.nf .nf-contact a{padding:3px 0}
+.nf .nf-cta{display:inline-block;margin-top:14px;background:#FFC72C;color:#0B2E66;font-weight:700;padding:11px 18px;border-radius:999px}
+.nf .nf-cta:hover{color:#0B2E66;background:#FFD54A}
+.nf .nf-bot{border-top:1px solid #1F4787;margin-top:40px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:#9FB4D8}
+.nf .nf-bot a{color:#9FB4D8;padding:0}
+@media (max-width:860px){.nf .nf-top{grid-template-columns:1fr 1fr}.nf .nf-brand{grid-column:1/-1}}
+@media (max-width:420px){.nf .nf-top{gap:24px 16px}}
+@media (prefers-reduced-motion:reduce){.nf a{transition:none}}
+</style>
 </head>
 <body>
 <nav><div class="w">
@@ -228,9 +249,39 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <p>Nitso AI replies to every Google review within 24 hours in your voice and asks every customer for a review after the job. Built for plumbers, electricians, HVAC, roofers and other trades.</p>
   <a class="btn" href="/replies/">Try it free for 14 days</a>
 </div></section>
-<footer><div class="w">
-  <span>© Nitso AI · <a href="mailto:peter@nitso.ai">peter@nitso.ai</a></span>
-  <span><a href="/google-review-link/">Free review link generator</a> · <a href="/remove-google-review/">Remove a fake review</a> · <a href="/replies/">Review service</a> · <a href="/privacy/">Privacy</a></span>
+<footer class="nf"><div class="nf-w">
+  <div class="nf-top">
+    <div class="nf-brand">
+      <a href="/" aria-label="Nitso AI home"><svg class="nf-logo" role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#9CC0FF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
+      <p class="nf-tag">More Google reviews for local trades. Every one answered.</p>
+      <div class="nf-contact"><a href="tel:+14257328729">(425) 732-8729</a><br><a href="mailto:peter@nitso.ai">peter@nitso.ai</a></div>
+      <a class="nf-cta" href="/replies/start/">Start 14 days free</a>
+    </div>
+    <div role="navigation" aria-label="Service"><h2>Service</h2><ul>
+      <li><a href="/replies/#how">How it works</a></li>
+      <li><a href="/replies/#price">Pricing</a></li>
+      <li><a href="/replies/#support">Support</a></li>
+      <li><a href="/free-preview/">Free website preview</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Free tools"><h2>Free tools</h2><ul>
+      <li><a href="/google-review-link/">Google review link + QR</a></li>
+      <li><a href="/review-reply-generator/">Review reply generator</a></li>
+      <li><a href="/remove-google-review/">Remove a fake review</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Compare"><h2>Compare</h2><ul>
+      <li><a href="/vs/nicejob/">Nitso AI vs NiceJob</a></li>
+      <li><a href="/vs/podium/">Nitso AI vs Podium</a></li>
+      <li><a href="/vs/birdeye/">Nitso AI vs Birdeye</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Company"><h2>Company</h2><ul>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://nitso.ai/">Founder: Peter Nitso</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/replies/terms/">Service terms</a></li>
+    </ul></div>
+  </div>
+  <div class="nf-bot"><span>© 2026 Nitso AI LLC · Serving local businesses across the US</span><span>No contracts. Cancel any time.</span></div>
 </div></footer>
 
 <script>

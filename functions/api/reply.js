@@ -31,8 +31,8 @@ export async function onRequestPost({ request, env }) {
   const tone = b.tone === "professional" ? "professional and polished" : "warm, friendly and plain-spoken, like a small-business owner";
   if (!review && !b.stars) return J({ ok: false, reason: "empty" }, 400);
 
-  const fallback = () => J({ ok: true, ai: false, reply: template({ stars, business, name, reviewer }) });
-  if (!env.AI) return fallback();
+  const fallback = (why) => J({ ok: true, ai: false, why: why || "", reply: template({ stars, business, name, reviewer }) });
+  if (!env.AI) return fallback("nobinding");
 
   const system = [
     "You write replies to Google reviews for small local trade businesses (plumbers, electricians, HVAC, roofers).",
@@ -62,9 +62,9 @@ export async function onRequestPost({ request, env }) {
       max_tokens: 220, temperature: 0.7,
     });
     let reply = String(out?.response || "").trim().replace(/^["“]|["”]$/g, "").trim();
-    if (reply.length < 20) return fallback();
+    if (reply.length < 20) return fallback("short");
     return J({ ok: true, ai: true, reply: reply.slice(0, 900) });
-  } catch {
-    return fallback();
+  } catch (e) {
+    return fallback(String(e && e.message || e).slice(0, 160));
   }
 }

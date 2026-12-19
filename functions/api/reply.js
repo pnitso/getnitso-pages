@@ -20,7 +20,26 @@ function template({ stars, business, name, reviewer }) {
   return `${hi}we're sorry your experience didn't meet expectations. That's not the standard we hold ourselves to. We'd like to understand what happened and make it right, so please call us directly when you have a moment.${sig}`;
 }
 
+const LIMIT_PER_HOUR = 20;
+
+// Returns true if this visitor (by IP) has used up their hourly allowance.
+async function overLimit(env, request) {
+  if (!env.RL) return false;
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const hour = Math.floor(Date.now() / 3600000);
+  try {
+    const row = await env.RL.prepare(
+      "INSERT INTO hits (k, n, hour) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n"
+    ).bind(`${ip}:${hour}`, hour).first();
+    if (Math.random() < 0.02) await env.RL.prepare("DELETE FROM hits WHERE hour < ?1").bind(hour - 1).run();
+    return (row?.n || 0) > LIMIT_PER_HOUR;
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestPost({ request, env }) {
+  if (await overLimit(env, request)) return J({ ok: false, reason: "limit" }, 429);
   let b;
   try { b = await request.json(); } catch { return J({ ok: false, reason: "bad" }, 400); }
   const review = clean(b.review, 1500);

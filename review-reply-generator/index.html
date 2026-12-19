@@ -248,7 +248,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({review:rv,stars:stars,tone:tone,reviewer:$("who").value,business:$("biz").value,name:$("me").value})})
     .then(function(r){return r.json()}).then(function(d){
       go.disabled=false;go.classList.remove("busy");$("again").disabled=false;
-      if(!d.ok)return say("Something went wrong. Try again in a moment.");
+      if(!d.ok)return say(d.reason==="limit"?"That's the limit of 20 replies an hour. Come back in a bit, or let Nitso AI answer every review for you.":"Something went wrong. Try again in a moment.");
       $("reply").value=d.reply;var first=out.hidden;out.hidden=false;
       if(first)out.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});
     }).catch(function(){go.disabled=false;go.classList.remove("busy");$("again").disabled=false;say("Couldn't reach the server. Try again in a moment.")});

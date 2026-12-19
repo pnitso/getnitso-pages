@@ -16,6 +16,26 @@ function json(body, status = 200) {
   });
 }
 
+// Gives the shop its own invoice-copy address on nitsoreviews.com (e.g. pinkplumbing@nitsoreviews.com)
+// by creating its row in the review engine's database. review_url stays empty until we add their
+// Google link, so copies that arrive before then are kept for a person and nothing is sent.
+async function reserveSlug(env, { business, email, signoff }) {
+  if (!env.REVIEWS_DB) return null;
+  const base = business.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "")
+    .replace(/(llc|inc|co|company|corp)$/,"").slice(0, 28) || "shop";
+  try {
+    for (let i = 0; i < 20; i++) {
+      const slug = i ? `${base}${i + 1}` : base;
+      if (slug.length < 2) continue;
+      const r = await env.REVIEWS_DB.prepare(
+        "INSERT OR IGNORE INTO clients (slug, name, reply_to, owner_emails, signoff, active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)"
+      ).bind(slug, business, email, JSON.stringify([email.toLowerCase()]), signoff || null, Date.now()).run();
+      if (r.meta?.changes) return slug;
+    }
+  } catch {}
+  return null;
+}
+
 export async function onRequestPost({ request, env }) {
   let d;
   try {
@@ -43,7 +63,9 @@ export async function onRequestPost({ request, env }) {
   if (!business || !first || !email.includes("@") || digits.length !== 10 || d.consent !== true) {
     return json({ ok: false, error: "missing_fields" }, 400);
   }
-  if (!env.CLOSE_API_KEY) return json({ ok: false, error: "not_configured" }, 500);
+  const slug = await reserveSlug(env, { business, email, signoff });
+  const inbox = slug ? `${slug}@nitsoreviews.com` : null;
+  if (!env.CLOSE_API_KEY) return json({ ok: false, error: "not_configured", slug }, 500);
 
   const phone = "+1" + digits;
   const when = new Date().toISOString();
@@ -62,7 +84,8 @@ export async function onRequestPost({ request, env }) {
     "",
     `Contact: ${first}, ${phone}, ${email}`,
     `Text consent: yes, ${when} (checkbox: texts about their reviews, reply approvals and account; reply STOP anytime)`,
-    "Next: send Manager access steps if they haven't added peter@nitso.ai.",
+    `Invoice-copy address: ${inbox || "not created, add them to the review engine by hand"}`,
+    "Next: send Manager access steps if they haven't added peter@nitso.ai. Add their Google review link to the review engine (clients.review_url) so requests start sending.",
   ];
 
   const lead = {
@@ -80,11 +103,11 @@ export async function onRequestPost({ request, env }) {
       headers: { Authorization: "Basic " + btoa(env.CLOSE_API_KEY + ":"), "Content-Type": "application/json" },
       body: JSON.stringify(lead),
     });
-    if (!r.ok) return json({ ok: false, error: "crm_error" }, 502);
+    if (!r.ok) return json({ ok: false, error: "crm_error", slug }, 502);
     const created = await r.json();
-    return json({ ok: true, lead: created.id });
+    return json({ ok: true, lead: created.id, slug });
   } catch {
-    return json({ ok: false, error: "crm_error" }, 502);
+    return json({ ok: false, error: "crm_error", slug }, 502);
   }
 }
 

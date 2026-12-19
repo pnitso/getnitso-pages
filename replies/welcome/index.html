@@ -32,8 +32,8 @@ header p{color:var(--mute);margin:16px 0 0;font-size:18px}
 </style>
 <header><div class="w">
   <div class="logo"><svg role="img" aria-label="Nitso AI" height="26" viewBox="0 0 486.0 100" style="display:block;width:auto"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346.0" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346.0" cy="50" r="17" fill="#FFC72C"/><rect x="416.0" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428.0 90L438.0 54L448.0 90M431.5 78H444.5M462.0 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></div>
-  <h1>You're in. <span>Two quick steps</span> and your reviews are handled.</h1>
-  <p>Your 14-day free trial has started. Your first charge isn't until day 15. Setup takes about 3 minutes, and you can do it all from your phone.</p>
+  <h1>You're in. <span>Three quick steps</span> and your reviews are handled.</h1>
+  <p>Your 14-day free trial has started. Your first charge isn't until day 15. Setup takes about 5 minutes, and you can do it all from your phone.</p>
 </div></header>
 
 <style>
@@ -51,7 +51,7 @@ header p{color:var(--mute);margin:16px 0 0;font-size:18px}
 .copy.done .ok{opacity:1;transform:scale(1);filter:none}
 .copy.done{animation:pl .6s ease-out}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,213,74,.7)}100%{box-shadow:0 0 0 14px rgba(255,213,74,0)}}
-.tabs{display:flex;gap:8px;margin:8px 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
 .tab{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer}
 .tab[aria-selected=true]{background:var(--ink);color:#0A2A66;border-color:var(--ink)}
 ol.how{margin:0;padding:0;list-style:none;counter-reset:c;display:grid;gap:10px}
@@ -85,13 +85,50 @@ ol.how b{color:var(--ink)}
 </div></section>
 
 <style>
+.conn{display:flex;align-items:center;gap:10px;margin-top:18px;font-weight:600;color:var(--mute)}
+.conn .dot{width:12px;height:12px;border-radius:50%;background:#C5D3E8;flex:none}
+.conn.on{color:#14804A}.conn.on .dot{background:#14804A;animation:pl2 .8s ease-out}
+@keyframes pl2{0%{box-shadow:0 0 0 0 rgba(20,128,74,.6)}100%{box-shadow:0 0 0 12px rgba(20,128,74,0)}}
+#noaddr{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--mute)}
+</style>
+<section class="step"><div class="w">
+  <div class="num">2</div>
+  <h2>Copy us on your invoices</h2>
+  <p>This is how we know who to ask for a review. Add this address once in your invoice software, and every invoice you email sends us a copy. We only keep the customer's name and email. Never the invoice.</p>
+  <div class="mail" id="addrbox" hidden><code id="addr"></code><button class="copy" id="cp2" type="button" aria-label="Copy invoice address"><span class="ic"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span><span id="cpt2">Copy</span></button></div>
+  <p id="noaddr" hidden>Your personal invoice address is on its way. We'll text it to you today.</p>
+  <div class="tabs" role="tablist" id="sw">
+    <button class="tab" role="tab" aria-selected="true" data-t="qb">QuickBooks</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="oth">Other software</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="man">No software</button>
+  </div>
+  <ol class="how" id="qb">
+    <li><span>In QuickBooks Online, click the <b>⚙ gear</b> (top right), then <b>Account and settings</b>.</span></li>
+    <li><span>Click <b>Sales</b> on the left, then the <b>✏ pencil</b> next to <b>Messages</b>.</span></li>
+    <li><span>Paste the address above into <b>Blind Copy (Bcc) new invoices to address</b>.</span></li>
+    <li><span>Click <b>Save</b>, then <b>Done</b>. That's it.</span></li>
+  </ol>
+  <ol class="how" id="oth" hidden>
+    <li><span>Jobber, Housecall Pro, ServiceTitan and others: open your <b>settings</b> and find the part about <b>emails</b> or <b>invoices</b>.</span></li>
+    <li><span>Look for a box called <b>BCC</b>, <b>Copy to</b> or <b>Send a copy</b>.</span></li>
+    <li><span>Paste the address above there and save.</span></li>
+    <li><span>Can't find it? Text a screenshot of your settings to 425-732-8729 and we'll point to the exact spot.</span></li>
+  </ol>
+  <ol class="how" id="man" hidden>
+    <li><span>Send invoices from your own email? Add the address above in the <b>BCC</b> line each time.</span></li>
+    <li><span>Paper invoices? Just text us the customer's name and email after each job, and we'll take it from there.</span></li>
+  </ol>
+  <div class="conn" id="conn" hidden><span class="dot"></span><span id="connt">Waiting for your first invoice copy…</span></div>
+</div></section>
+
+<style>
 .qs{display:grid;gap:10px;margin:20px 0 24px}
 .q{display:flex;gap:12px;align-items:baseline;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .q b{color:var(--gold);font-family:Archivo,sans-serif}
 .alt{font-size:15px;color:var(--mute);margin-top:14px}
 </style>
 <section class="step"><div class="w">
-  <div class="num">2</div>
+  <div class="num">3</div>
   <h2>Text us four quick answers</h2>
   <p>So every reply sounds like you, not a company.</p>
   <div class="qs">
@@ -116,7 +153,8 @@ footer a{color:#DCE7F8}
 <section class="step"><div class="w">
   <h2>What happens next</h2>
   <div class="tl">
-    <div><b>Today</b><span>We accept your invite and confirm by text that we're connected.</span></div>
+    <div><b>Today</b><span>We accept your invite and confirm by text that we're connected. We also add your Google review link, so review requests start going out.</span></div>
+    <div><b>After each job</b><span>The morning after you email an invoice, your customer gets a short note asking for a Google review, and one reminder a few days later if they don't leave one.</span></div>
     <div><b>Week one</b><span>Every new review gets a reply, plus your 20 most recent unanswered ones. The rest of your backlog is answered once your first month starts. Anything 3 stars or under is texted to you as a draft and only posts after you reply OK.</span></div>
     <div><b>Every day</b><span>New reviews are answered within 24 hours.</span></div>
     <div><b>Each month</b><span>A short text with your new reviews, your rating and the replies we posted.</span></div>
@@ -133,9 +171,26 @@ footer a{color:#DCE7F8}
     btn.classList.remove('done');void btn.offsetWidth;btn.classList.add('done');t.textContent='Copied';
     setTimeout(()=>{btn.classList.remove('done');t.textContent='Copy'},2200);
   });
-  const tabs=[...document.querySelectorAll('.tab')];
+  const tabs=[...document.querySelectorAll('.tabs:not(#sw) .tab')];
   tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.dataset.t).hidden=!on})}));
   if(!/Android|iPhone|iPad/i.test(navigator.userAgent))tabs[1].click();
+}
+
+{
+  let slug=null;try{slug=(new URLSearchParams(location.search).get('s')||localStorage.getItem('nitso_slug')||'').toLowerCase()}catch(e){}
+  if(!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug||''))slug=null;
+  if(slug){
+    document.getElementById('addr').textContent=slug+'@nitsoreviews.com';document.getElementById('addrbox').hidden=false;
+    const conn=document.getElementById('conn');conn.hidden=false;
+    const check=()=>fetch('/api/connected?slug='+slug).then(r=>r.json()).then(d=>{if(d.connected){conn.classList.add('on');document.getElementById('connt').textContent='Connected. We got your first invoice copy.';clearInterval(t)}}).catch(()=>{});
+    const t=setInterval(()=>{if(!document.hidden)check()},10000);check();
+  } else {document.getElementById('noaddr').hidden=false}
+  const b2=document.getElementById('cp2'),t2=document.getElementById('cpt2');
+  b2.addEventListener('click',async()=>{const v=document.getElementById('addr').textContent;
+    try{await navigator.clipboard.writeText(v)}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('addr'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(_){}}
+    b2.classList.remove('done');void b2.offsetWidth;b2.classList.add('done');t2.textContent='Copied';setTimeout(()=>{b2.classList.remove('done');t2.textContent='Copy'},2200)});
+  const sw=[...document.querySelectorAll('#sw .tab')];
+  sw.forEach(b=>b.addEventListener('click',()=>{sw.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);document.getElementById(x.dataset.t).hidden=!on})}));
 }
 </script>
 <style id="santorini">

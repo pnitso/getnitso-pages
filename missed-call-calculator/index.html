@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed Call Cost Calculator for Plumbers, HVAC and Trades | Nitso AI</title>
+<meta name="description" content="How much do missed calls cost your trade business? Enter your missed calls a week and average job value to see what you lose a year. Free, no signup.">
+<link rel="canonical" href="https://getnitso.com/missed-call-calculator/">
+<meta property="og:title" content="Missed Call Cost Calculator">
+<meta property="og:description" content="See what missed calls cost your shop in a year. Takes 20 seconds. Free, no signup.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getnitso.com/missed-call-calculator/">
+<meta property="og:image" content="https://getnitso.com/og-reviews.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Missed Call Cost Calculator", "url": "https://getnitso.com/missed-call-calculator/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Nitso AI", "url": "https://getnitso.com/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is the missed call cost worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Missed calls a week, times 52 weeks, times the share of those callers who would have booked, times your average job. Change any number and the total updates."}}, {"@type": "Question", "name": "What number should I use for average job value?", "acceptedAnswer": {"@type": "Answer", "text": "Use your own average ticket from last year's invoices if you have it. If not, take a rough guess for your typical job. Leave out big one-off jobs so the number isn't inflated."}}, {"@type": "Question", "name": "How many missed callers would have booked a job?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on your trade and how people find you. Spam and sales calls don't count, so only think about real customers. If you're unsure, start low and see if the number still surprises you."}}, {"@type": "Question", "name": "Is this calculator free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. No signup and no email. Nothing you type is sent anywhere; the math runs in your browser."}}, {"@type": "Question", "name": "How do I stop missing calls when I'm on a job?", "acceptedAnswer": {"@type": "Answer", "text": "Hire someone to answer, pay an answering service by the minute, or use a missed-call answering line like Nitso Answer that picks up when you can't and texts you the job details."}}]}]}</script>
+<style>
+:root{color-scheme:light;--bg:#FBFAF6;--bg2:#EEF4FC;--card:#fff;--ink:#0B2E66;--mute:#3D5A8A;--line:#D6E2F3;--gold:#FFD54A;--blue:#1450BF;--sun:linear-gradient(120deg,#FFE07A,#FFC72C);--ok:#14804A}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0}
+a{color:var(--blue)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border-radius:14px;background:var(--sun);color:#0A2A66;font:700 18px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.line{background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav{position:sticky;top:0;z-index:5;background:rgba(251,250,246,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav .btn{min-height:44px;padding:0 18px;font-size:16px}
+.logo svg{display:block;height:24px;width:auto}
+
+.hero{padding:56px 0 24px;text-align:center}
+.hero h1{font-size:clamp(34px,5vw,54px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--mute);font-size:19px;max-width:36em;margin:16px auto 0}
+
+.tool{text-align:left;max-width:720px;margin:28px auto 0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 50px -30px rgba(11,46,102,.45)}
+.tool label{display:block;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:10px}
+.row input{flex:1;min-width:0;min-height:56px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:17px Inter,sans-serif;color:var(--ink);background:#fff}
+.row input:focus{border-color:var(--blue);outline:none}
+.hintline{color:var(--mute);font-size:14px;margin:8px 2px 0}
+@media(max-width:560px){.tool{padding:16px}.row{flex-direction:column}.row .btn{width:100%}}
+
+.msg{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg2);color:var(--ink);font-size:16px}
+.msg[hidden],.res[hidden],.out[hidden]{display:none}
+.res{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.res button{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer;transition:border-color .12s}
+.res button:hover{border-color:var(--blue)}
+.res b{display:block;font-family:Archivo,sans-serif}
+.res span{color:var(--mute);font-size:14px}
+
+.out{margin-top:20px;border-top:1px solid var(--line);padding-top:20px;animation:grow .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.out h2{font-size:22px}
+.linkbox{display:flex;gap:10px;margin-top:12px}
+.linkbox input{flex:1;min-width:0;min-height:56px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font:15px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg2)}
+.copy{position:relative;width:132px}
+.copy .ic{display:inline-grid;place-items:center;width:22px;height:22px}
+.copy .ic svg{grid-area:1/1;transition:opacity .2s,transform .2s,filter .2s}
+.copy .ic .chk{opacity:0;transform:scale(.5);filter:blur(4px)}
+.copy.done .ic .cpy{opacity:0;transform:scale(.5);filter:blur(4px)}
+.copy.done .ic .chk{opacity:1;transform:none;filter:none}
+.copy.done{animation:pulse .5s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,128,74,.45)}100%{box-shadow:0 0 0 14px rgba(20,128,74,0)}}
+@media(max-width:560px){.linkbox{flex-direction:column}.copy{width:100%}}
+.test{display:inline-block;margin-top:10px;font-size:15px}
+
+.grid2{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-top:22px;align-items:start}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;place-items:center}
+.qr svg{width:100%;height:auto;display:block}
+.dl{display:grid;gap:10px;margin-top:12px}
+.dl .btn{min-height:48px;font-size:16px;width:100%}
+.grid2>div{min-width:0}
+.tpl{overflow-wrap:anywhere;background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:16px;white-space:pre-wrap}
+.tplh{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-weight:600}
+.tplh button{background:none;border:0;color:var(--blue);font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px;padding:0 6px}
+
+.upsell{margin-top:22px;border-radius:16px;padding:18px 20px;background:#0B2E66;color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.upsell p{margin:0;max-width:30em}
+.upsell .btn{min-height:48px;font-size:16px}
+
+.how{padding:72px 0 24px}
+.how h2,.faq h2{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.01em}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.col{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.col h3{font-size:19px;margin-bottom:6px}
+.col p,.col li{color:var(--mute);font-size:16px;margin:0}
+.col ol{margin:8px 0 0;padding-left:20px}
+.prose{max-width:760px;margin-top:40px}
+.prose h3{font-size:22px;margin:28px 0 8px}
+.prose p,.prose li{color:var(--mute)}
+.faq{padding:40px 0 72px}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 18px;margin-top:10px;max-width:760px}
+summary{cursor:pointer;font:700 18px Archivo,sans-serif;min-height:56px;display:flex;align-items:center}
+details p{color:var(--mute);margin:0 0 16px}
+.cta{background:#0B2E66;color:#fff;padding:56px 0;text-align:center}
+.cta h2{font-size:clamp(26px,3.4vw,36px)}
+.cta p{color:#B4C8EA;max-width:34em;margin:12px auto 22px}
+footer{padding:24px 0;color:var(--mute);font-size:14px}
+footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.spin{width:18px;height:18px;border:3px solid rgba(10,42,102,.25);border-top-color:#0A2A66;border-radius:50%;animation:sp .7s linear infinite;display:none}
+.busy .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.tool textarea,.tool .g3 input{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:#fff;resize:vertical}
+.tool textarea:focus,.tool .g3 input:focus{border-color:var(--blue);outline:none}
+.tool .g3 input{min-height:52px}
+.lab{font-weight:600;margin:16px 0 8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.g3 label{font-size:15px}
+@media(max-width:640px){.g3{grid-template-columns:1fr}}
+.stars{display:flex;gap:4px}
+.stars button{background:none;border:0;font-size:38px;line-height:1;color:#D6E2F3;cursor:pointer;padding:4px;min-width:48px;min-height:48px;transition:transform .12s,color .12s}
+.stars button.on{color:#FFC72C}.stars button:active{transform:scale(.9)}
+.seg{display:inline-flex;background:var(--bg2);border-radius:14px;padding:4px}
+.seg button{border:0;background:none;font:600 16px Inter,sans-serif;color:var(--mute);min-height:44px;padding:0 18px;border-radius:10px;cursor:pointer}
+.seg button[aria-checked=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(11,46,102,.12)}
+.go{width:100%;margin-top:22px}
+.out textarea{width:100%;margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:14px;font:16px/1.55 Inter,sans-serif;color:var(--ink);background:var(--bg2);resize:vertical}
+.row2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.row2 .btn{min-height:52px;font-size:17px}
+.row2 .copy{width:140px}
+@media(max-width:560px){.row2 .btn{width:100%}}
+.prose,.faq .w{max-width:860px}
+.prose h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+.prose h3{font-size:21px;margin:26px 0 8px}
+.prose p,.prose li{color:var(--mute)}
+</style>
+<style id="nf-css">
+.nf{background:#0B2E66;color:#C9D8F2;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:56px 0 28px;margin-top:0;border:0}
+.nf .nf-w{max-width:1120px;margin:0 auto;padding:0 24px}
+.nf .nf-top{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:32px}
+.nf .nf-logo{height:22px;width:auto;display:block;margin-bottom:14px}
+.nf .nf-tag{margin:0 0 16px;max-width:30ch;color:#DCE7F8}
+.nf h2{font-size:13px;letter-spacing:.04em;text-transform:none;color:#FFC72C;margin:0 0 10px;font-weight:700}
+.nf ul{list-style:none;margin:0;padding:0}
+.nf li{margin:0}
+.nf a{color:#fff;text-decoration:none;display:inline-block;padding:6px 0;min-height:24px;transition:color .15s ease}
+.nf a:hover{color:#FFC72C}
+.nf a:focus-visible{outline:2px solid #FFC72C;outline-offset:3px;border-radius:4px}
+.nf .nf-contact a{padding:3px 0}
+.nf .nf-cta{display:inline-block;margin-top:14px;background:#FFC72C;color:#0B2E66;font-weight:700;padding:11px 18px;border-radius:999px}
+.nf .nf-cta:hover{color:#0B2E66;background:#FFD54A}
+.nf .nf-bot{border-top:1px solid #1F4787;margin-top:40px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:#9FB4D8}
+.nf .nf-bot a{color:#9FB4D8;padding:0}
+@media (max-width:860px){.nf .nf-top{grid-template-columns:1fr 1fr}.nf .nf-brand{grid-column:1/-1}}
+@media (max-width:420px){.nf .nf-top{gap:24px 16px}}
+@media (prefers-reduced-motion:reduce){.nf a{transition:none}}
+</style>
+<style id="calc-css">
+.calc{max-width:820px}
+.fld{margin-top:22px}
+.fld:first-child{margin-top:0}
+.fh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fh label{margin:0}
+.fv{display:flex;align-items:center;gap:4px;font:800 22px Archivo,sans-serif;color:var(--ink)}
+.fv input{width:110px;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 10px;font:800 20px Archivo,sans-serif;color:var(--ink);text-align:right;background:#fff}
+.fv input:focus{border-color:var(--blue);outline:none}
+.fv small{font:600 15px Inter,sans-serif;color:var(--mute)}
+input[type=range]{width:100%;margin:14px 0 2px;height:32px;accent-color:#1450BF;cursor:pointer}
+.fhint{color:var(--mute);font-size:14px;margin:2px 0 0}
+.result{margin-top:26px;border-radius:20px;padding:26px 24px;color:#fff;text-align:center;background:radial-gradient(360px 220px at 100% 0,rgba(255,199,44,.35),transparent 65%),linear-gradient(160deg,#08224F,#0B2E66 55%,#103F8C)}
+.result .k{margin:0;color:#BFD0EC;font-size:16px}
+.big{font:800 clamp(44px,8vw,68px)/1.05 Archivo,sans-serif;color:#FFC72C;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.sub3{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sub3 span{background:rgba(255,255,255,.1);border-radius:999px;padding:8px 14px;font-size:15px}
+.sub3 b{color:#fff}
+.be{margin:18px auto 0;max-width:34em;color:#DCE6F5;font-size:16px}
+.be b{color:#fff}
+.result .btn{margin-top:18px}
+.calc .fhint{color:var(--mute);font-size:14px;margin:4px 0 0;max-width:none;text-align:left}
+.result p.k{color:#BFD0EC;font-size:16px;margin:0 auto;max-width:none}
+.result p.be{color:#DCE6F5;font-size:16px;margin:18px auto 0;max-width:34em}
+.result p.be b{color:#fff}
+.math{font:15px ui-monospace,Menlo,monospace;background:var(--bg2);border-radius:14px;padding:14px 16px;color:var(--ink);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<nav><div class="w">
+  <a class="logo" href="/" aria-label="Nitso AI"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
+  <a class="btn" href="/answer/#demo">Hear a demo call</a>
+</div></nav>
+<main>
+<section class="hero"><div class="w">
+  <h1>Missed Call Cost Calculator</h1>
+  <p>Every call you miss on a job is a customer who calls the next shop on Google. Put in your numbers and see what that adds up to in a year. Free, no signup.</p>
+
+  <div class="tool calc">
+    <div class="fld">
+      <div class="fh"><label for="calls">Missed calls a week</label><span class="fv"><input id="callsN" type="number" inputmode="numeric" min="0" max="200" value="5" aria-label="Missed calls a week, number"></span></div>
+      <input id="calls" type="range" min="0" max="60" step="1" value="5" aria-describedby="h1">
+      <p class="fhint" id="h1">Real customers only. Leave out spam and sales calls.</p>
+    </div>
+    <div class="fld">
+      <div class="fh"><label for="rate">How many of those would have booked</label><span class="fv"><input id="rateN" type="number" inputmode="numeric" min="0" max="100" value="30" aria-label="Percent who would have booked"><small>%</small></span></div>
+      <input id="rate" type="range" min="0" max="100" step="5" value="30" aria-describedby="h2">
+      <p class="fhint" id="h2">Not sure? Start low. 3 out of 10 is 30%.</p>
+    </div>
+    <div class="fld">
+      <div class="fh"><label for="job">Average job value</label><span class="fv"><small>$</small><input id="jobN" type="number" inputmode="numeric" min="0" max="100000" value="350" aria-label="Average job value in dollars"></span></div>
+      <input id="job" type="range" min="50" max="5000" step="25" value="350" aria-describedby="h3">
+      <p class="fhint" id="h3">Use your own average ticket. Leave out the big one-off jobs.</p>
+    </div>
+
+    <div class="result" aria-live="polite">
+      <p class="k">Work you're likely losing to missed calls</p>
+      <div class="big" id="yr">$27,300</div>
+      <p class="k">a year</p>
+      <div class="sub3"><span><b id="mo">$2,275</b> a month</span><span><b id="jobs">78</b> jobs a year</span></div>
+      <p class="be" id="be">Nitso Answer is $149 a month. At your numbers, catching <b>1 job</b> a month more than pays for it.</p>
+      <a class="btn" href="/answer/#demo">Hear a demo call</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="how"><div class="w prose">
+  <h2>How the missed call cost is worked out</h2>
+  <p class="math">missed calls a week &times; 52 &times; % who would have booked &times; average job value</p>
+  <p>That's it. No made-up industry stats, just your own numbers. If the result looks too high, lower the booking rate until it feels honest. For most shops it still hurts.</p>
+
+  <h3>Why missed calls cost more than the job</h3>
+  <ul>
+    <li><b>The caller doesn't wait.</b> Someone with a problem calls the next shop on the list. Whoever answers first usually gets the job.</li>
+    <li><b>You lose the repeat work too.</b> A customer who books you once often calls again for the next job, and tells neighbors who they used.</li>
+    <li><b>Most of these calls aren't emergencies.</b> They're quotes and ordinary jobs, which is exactly the steady work a small shop runs on.</li>
+  </ul>
+
+  <h3>Ways to stop missing calls</h3>
+  <ul>
+    <li><b>Answer it yourself.</b> Free, but you're under a sink or up a ladder. You either drop the job you're on or let it ring.</li>
+    <li><b>Hire someone for the phones.</b> Works well, but it's a salary, and it's a lot for a 1 to 5 person shop.</li>
+    <li><b>Voicemail.</b> Free, and plenty of callers hang up without leaving a message.</li>
+    <li><b>An answering service.</b> Usually billed by the minute, reading a script, with no idea what counts as urgent in your trade.</li>
+    <li><b>A missed-call answering line.</b> <a href="/answer/">Nitso Answer</a> picks up only when you can't, takes the job details and texts them to you in seconds. $149 a month, flat.</li>
+  </ul>
+
+  <h3>Get more of the calls you do answer</h3>
+  <p>People pick who to call from your Google reviews. Our <a href="/google-review-link/">free Google review link generator</a> makes it easy for happy customers to leave one.</p>
+</div></section>
+
+<section class="faq"><div class="w">
+  <h2>Questions</h2>
+  <details><summary>How is the missed call cost worked out?</summary><p>Missed calls a week, times 52 weeks, times the share of those callers who would have booked, times your average job. Change any number and the total updates.</p></details>
+  <details><summary>What number should I use for average job value?</summary><p>Use your own average ticket from last year's invoices if you have it. If not, take a rough guess for your typical job. Leave out big one-off jobs so the number isn't inflated.</p></details>
+  <details><summary>How many missed callers would have booked a job?</summary><p>It depends on your trade and how people find you. Spam and sales calls don't count, so only think about real customers. If you're unsure, start low and see if the number still surprises you.</p></details>
+  <details><summary>Is this calculator free?</summary><p>Yes. No signup and no email. Nothing you type is sent anywhere; the math runs in your browser.</p></details>
+  <details><summary>How do I stop missing calls when I'm on a job?</summary><p>Hire someone to answer, pay an answering service by the minute, or use a missed-call answering line like <a href="/answer/">Nitso Answer</a> that picks up when you can't and texts you the job details.</p></details>
+</div></section>
+</main>
+
+<section class="cta"><div class="w">
+  <h2>Never lose a job to a missed call.</h2>
+  <p>Nitso Answer picks up when you can't, takes the job details and texts them to you. No app, no logins. $149 a month, flat. No contract.</p>
+  <a class="btn" href="/answer/#demo">Hear a demo call</a>
+</div></section>
+<footer class="nf"><div class="nf-w">
+  <div class="nf-top">
+    <div class="nf-brand">
+      <a href="/" aria-label="Nitso AI home"><svg class="nf-logo" role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#9CC0FF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
+      <p class="nf-tag">More Google reviews for local trades. Every one answered.</p>
+      <div class="nf-contact"><a href="tel:+14257328729">(425) 732-8729</a><br><a href="mailto:peter@nitso.ai">peter@nitso.ai</a></div>
+      <a class="nf-cta" href="/replies/start/">Start 14 days free</a>
+    </div>
+    <div role="navigation" aria-label="Service"><h2>Service</h2><ul>
+      <li><a href="/replies/#how">How it works</a></li>
+      <li><a href="/replies/#price">Pricing</a></li>
+      <li><a href="/replies/#support">Support</a></li>
+      <li><a href="/free-preview/">Free website preview</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Free tools"><h2>Free tools</h2><ul>
+      <li><a href="/google-review-link/">Google review link + QR</a></li>
+      <li><a href="/review-reply-generator/">Review reply generator</a></li>
+      <li><a href="/remove-google-review/">Remove a fake review</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Compare"><h2>Compare</h2><ul>
+      <li><a href="/vs/nicejob/">Nitso AI vs NiceJob</a></li>
+      <li><a href="/vs/podium/">Nitso AI vs Podium</a></li>
+      <li><a href="/vs/birdeye/">Nitso AI vs Birdeye</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Company"><h2>Company</h2><ul>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://nitso.ai/">Founder: Peter Nitso</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/replies/terms/">Service terms</a></li>
+    </ul></div>
+  </div>
+  <div class="nf-bot"><span>© 2026 Nitso AI LLC · Serving local businesses across the US</span><span>No contracts. Cancel any time.</span></div>
+</div></footer>
+
+<script>
+(function(){
+var P=[['calls','callsN'],['rate','rateN'],['job','jobN']],$=function(i){return document.getElementById(i)};
+var fmt=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
+var shown=0,anim=null;
+function count(to){cancelAnimationFrame(anim);var from=shown,t0=performance.now(),d=350;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){shown=to;$('yr').textContent=fmt(to);return}
+ (function step(t){var p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);shown=from+(to-from)*e;$('yr').textContent=fmt(shown);if(p<1)anim=requestAnimationFrame(step)})(t0)}
+function val(n){var v=parseFloat($(n).value);return isFinite(v)&&v>0?v:0}
+function calc(){
+ var c=val('callsN'),r=Math.min(100,val('rateN'))/100,j=val('jobN');
+ var jobsYr=c*52*r,yr=jobsYr*j;count(yr);
+ $('mo').textContent=fmt(yr/12);$('jobs').textContent=Math.round(jobsYr).toLocaleString('en-US');
+ var be=$('be');
+ if(j<=0||yr<=0){be.innerHTML='Nitso Answer is $149 a month. Put in your numbers to see how many jobs it takes to pay for it.';return}
+ var need=Math.max(1,Math.ceil(149/j));
+ be.innerHTML='Nitso Answer is $149 a month. At your numbers, catching <b>'+need+' job'+(need>1?'s':'')+'</b> a month '+(need*j>=149*1.5?'more than ':'')+'pays for it.';
+}
+P.forEach(function(p){var s=$(p[0]),n=$(p[1]);
+ s.addEventListener('input',function(){n.value=s.value;calc()});
+ n.addEventListener('input',function(){var v=parseFloat(n.value);if(isFinite(v))s.value=Math.min(+s.max,Math.max(+s.min,v));calc()});
+});
+calc();
+})();
+</script>
+</body>
+</html>

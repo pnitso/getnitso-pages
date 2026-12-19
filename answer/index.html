@@ -377,6 +377,31 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 .score2 .s2t:nth-child(2) i::after{transition-delay:.15s}.score2 .s2t:nth-child(3) i::after{transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){.score2 .s2t i::after{transition:none}}
 </style>
+<style id="demo-css">
+.demo{background:#fff;border-bottom:1px solid var(--line)}
+.demo-w{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.demo-k{margin:0 0 8px;font-weight:700;color:#1450BF;font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+.demo-steps{margin:18px 0 10px;padding:0;list-style:none;display:flex;gap:10px;flex-wrap:wrap;counter-reset:d}
+.demo-steps li{counter-increment:d;background:#F3F7FD;border:1px solid #DCE6F5;border-radius:999px;padding:8px 14px 8px 8px;font-size:15px;color:#0B2E66;display:flex;align-items:center;gap:8px}
+.demo-steps li::before{content:counter(d);width:24px;height:24px;border-radius:50%;background:#FFC72C;color:#0B2E66;font-weight:800;font-size:13px;display:grid;place-items:center}
+.demo-card{border-radius:24px;padding:32px 24px;text-align:center;color:#fff;background:radial-gradient(320px 220px at 100% 0,rgba(255,199,44,.4),transparent 65%),radial-gradient(300px 240px at 0 100%,rgba(56,140,255,.5),transparent 65%),linear-gradient(160deg,#08224F,#0B2E66 55%,#103F8C);box-shadow:0 24px 50px -24px rgba(11,46,102,.75)}
+.demo-ring{position:relative;width:120px;height:120px;margin:0 auto 18px;display:grid;place-items:center}
+.demo-ring svg{position:relative;z-index:2;background:#FFC72C;border-radius:50%;padding:20px;width:84px;height:84px;box-sizing:border-box}
+.demo-ring span{position:absolute;inset:18px;border-radius:50%;border:2px solid rgba(255,199,44,.6);animation:dpulse 2.4s ease-out infinite}
+.demo-ring span:nth-child(2){animation-delay:.8s}.demo-ring span:nth-child(3){animation-delay:1.6s}
+@keyframes dpulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.demo-who{margin:0 0 18px}.demo-who b{display:block;font-size:20px}.demo-who span{color:#BFD0EC;font-size:14px}
+.demo-btn{width:100%;max-width:320px}
+.orb-modal{position:fixed;inset:0;z-index:1000;background:rgba(5,20,50,.65);display:grid;place-items:center;padding:16px}
+.orb-modal[hidden]{display:none}
+.orb-box{position:relative;background:#fff;border-radius:20px;width:min(420px,100%);padding:18px 18px 8px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.orb-box iframe{width:100%;height:460px;border:0;border-radius:12px;display:block}
+.orb-t{margin:0 40px 8px 4px;color:#0B2E66;font-size:15px}
+.orb-x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:#F3F7FD;border-radius:50%;font-size:24px;line-height:1;color:#0B2E66;cursor:pointer}
+.orb-x:focus-visible,.demo-btn:focus-visible{outline:3px solid #FFC72C;outline-offset:3px}
+@media (max-width:860px){.demo-w{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.demo-ring span{animation:none;opacity:.4}}
+</style>
 </head>
 <body>
 <nav><div class="w">
@@ -390,7 +415,7 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
     <h1>Never lose a job<br><span>to a missed call.</span></h1>
     <p class="kick" style="color:#C9D8F2!important;margin-top:14px!important;font-weight:500">For 1 to 5 person plumbing, HVAC, electrical, roofing and other trade shops</p>
     <p class="lead">You're under a sink or up on a roof, and the phone rings out. Most of those calls aren't emergencies. They're just jobs, and that caller tries the next shop on Google. When you miss a call, we pick up, take the job details and text them to you in seconds. No app, no logins, nothing to learn.</p>
-    <div class="ctas"><a class="btn" href="#early">Get early access</a><a class="btn line" href="#how">See how it works</a></div>
+    <div class="ctas"><a class="btn" href="#early">Get early access</a><a class="btn line" href="#demo">Hear a demo call</a></div>
     <p class="fine">$149 a month, flat. Up to 150 missed calls a month included. No contract.</p>
   </div>
   <div class="ans-art" aria-label="Example: a missed call answered and texted to the owner">
@@ -405,6 +430,29 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
   </div>
 </div></section>
 
+<section class="sec demo" id="demo"><div class="w demo-w">
+  <div class="demo-copy">
+    <p class="demo-k">Live demo</p>
+    <h2>Hear it answer a call</h2>
+    <p class="lead" style="margin-top:12px">Talk to the answering line for Pipe Pros Plumbing, a made-up shop. Pretend your water heater just burst, or ask for a quote. It works right here in your browser.</p>
+    <ol class="demo-steps"><li>Tap the button</li><li>Allow your microphone</li><li>Talk like a real customer</li></ol>
+    <p class="fine" style="color:#5A719A">Demo calls end after 2 minutes. Nothing you say is sent to a real shop.</p>
+  </div>
+  <div class="demo-card">
+    <div class="demo-ring" aria-hidden="true"><span></span><span></span><span></span>
+      <svg viewBox="0 0 24 24" width="40" height="40"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="#0B2E66"/></svg>
+    </div>
+    <p class="demo-who"><b>Pipe Pros Plumbing</b><span>Missed call answering line</span></p>
+    <button class="btn demo-btn" type="button" data-orb="https://agent.retellai.com/orb/agent_58da92dbb5d40f57a42c930ed1?token=3e6694adbbfabab933973a5e7108a613">Talk to the demo</button>
+  </div>
+</div></section>
+<div class="orb-modal" id="orbModal" hidden>
+  <div class="orb-box" role="dialog" aria-modal="true" aria-label="Demo call">
+    <button class="orb-x" type="button" aria-label="Close demo">&times;</button>
+    <p class="orb-t">Tap <b>Talk</b> below and allow your microphone</p>
+    <iframe title="Nitso Answer demo call" allow="microphone; autoplay" src="about:blank"></iframe>
+  </div>
+</div>
 <section class="sec"><div class="w">
   <h2>Right now you've got three bad options</h2>
   <div class="pain">
@@ -521,6 +569,15 @@ nums.forEach(function(n,i){n.textContent=Math.round(ends[i]*e)});if(p<1)requestA
 requestAnimationFrame(f)}
 if(!('IntersectionObserver' in window)){c.classList.remove('pre');nums.forEach(function(n,i){n.textContent=ends[i]});return}
 var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.disconnect();run()}})},{threshold:.5});o.observe(c)})();
+</script>
+<script>
+(function(){var m=document.getElementById('orbModal');if(!m)return;var f=m.querySelector('iframe'),last=null;
+function open(e){last=e.currentTarget;f.src=last.getAttribute('data-orb');m.hidden=false;document.body.style.overflow='hidden';m.querySelector('.orb-x').focus();}
+function close(){m.hidden=true;f.src='about:blank';document.body.style.overflow='';if(last)last.focus();}
+[].forEach.call(document.querySelectorAll('[data-orb]'),function(b){b.addEventListener('click',open)});
+m.querySelector('.orb-x').addEventListener('click',close);
+m.addEventListener('click',function(e){if(e.target===m)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)close()});})();
 </script>
 </body>
 </html>

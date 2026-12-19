@@ -114,7 +114,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .hero{text-align:left;padding:64px 0 48px;background:radial-gradient(700px 380px at 92% 0,rgba(255,199,44,.25),transparent 60%)}
 .hero .w{max-width:1080px}
 .kick{font-weight:600;color:var(--blue);margin:0 0 14px!important;font-size:16px!important}
-.hero h1{font-size:clamp(40px,6.4vw,68px);max-width:14ch}
+.hero h1{font-size:clamp(40px,5.6vw,64px)}
 .hero h1 span{color:var(--blue)}
 .hero .lead{font-size:20px;max-width:36em;margin:20px 0 0;color:var(--mute)}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
@@ -152,6 +152,31 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .web{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
 .web h2{font-size:clamp(24px,3vw,32px)}.web p{color:var(--mute);margin:8px 0 0;max-width:36em}
 .faq{padding:24px 0 64px}.faq .w{max-width:880px}
+
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr;gap:36px}}
+.art{position:relative;max-width:460px;justify-self:end;width:100%}
+@media(max-width:900px){.art{justify-self:start}}
+.art .rv{background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 24px 60px -18px rgba(11,46,102,.28),0 0 0 1px #E3EAF4;font:15px/1.5 Inter,Arial,sans-serif;color:#202124}
+.art .rv+.rv{margin-top:14px}
+.art .stp{font:700 12px Inter,sans-serif;letter-spacing:.02em;color:var(--blue);text-transform:none;margin-bottom:6px}
+.art .sm{font-size:13px;color:#5f6368}
+.art .nm{font-weight:600}
+.art .rqb{display:inline-block;margin-top:10px;background:#1450BF;color:#fff;font:600 14px Inter,sans-serif;padding:9px 14px;border-radius:8px}
+.art .who{display:flex;gap:12px;align-items:center}
+.art .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;background:#3D5A8A}
+.art .st{color:#fbbc04;letter-spacing:2px;margin:8px 0 4px;font-size:16px}
+.art .own{margin-top:12px;padding:12px 14px;background:#F1F5FB;border-radius:10px;clip-path:inset(0 100% 0 0);animation:wipe 1s cubic-bezier(.2,.8,.2,1) .9s forwards}
+.art .own b{display:block;font-size:13px;margin-bottom:4px}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.art .rv{opacity:0;transform:translateY(10px);animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+.art .rv+.rv{animation-delay:.35s}
+@keyframes rise{to{opacity:1;transform:none}}
+.chip{position:absolute;z-index:3;right:-14px;top:-30px;background:#0B2E66;color:#fff;border-radius:14px;padding:10px 14px;font:600 13px Inter,sans-serif;box-shadow:0 14px 30px -12px rgba(11,46,102,.6);opacity:0;animation:rise .6s cubic-bezier(.2,.8,.2,1) 1.6s forwards}
+.chip b{color:#FFC72C;font-family:Archivo,sans-serif;font-size:15px}
+@media(max-width:520px){.chip{right:8px;top:-18px}}
+.art .cap{font-size:13px;color:var(--mute);margin:12px 2px 0}
+@media (prefers-reduced-motion:reduce){.art .rv,.chip{opacity:1;transform:none;animation:none}.art .own{clip-path:none;animation:none}}
 </style>
 </head>
 <body>
@@ -160,7 +185,8 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <a class="btn" href="/replies/start/?plan=visibility">Start free</a>
 </div></nav>
 <main>
-<section class="hero"><div class="w">
+<section class="hero"><div class="w hgrid">
+<div>
   <p class="kick">For plumbers, electricians, HVAC, roofers and other trades</p>
   <h1>More Google reviews.<br><span>Every one answered.</span></h1>
   <p class="lead">After each job, we ask your customer for a Google review. Then we answer every review you get, five-star or one-star, in your voice, within 24 hours. One flat price, and you never log in.</p>
@@ -169,6 +195,24 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <a class="btn line" href="/replies/">See how it works</a>
   </div>
   <p class="fine">$99 a month after the trial. No contract. Cancel by text.</p>
+</div>
+  <div class="art" aria-label="Example: the review request your customer gets, their review, and our reply">
+    <div class="chip">Your reviews this month <b>+11</b></div>
+    <div class="rv">
+      <div class="stp">1 · We ask, the morning after the job</div>
+      <div class="nm">How did we do?</div>
+      <div>Thanks for choosing us, Sarah. If you have a minute, would you leave us a review on Google?</div>
+      <span class="rqb">Leave a Google review</span>
+    </div>
+    <div class="rv">
+      <div class="stp">2 · She reviews, and we answer for you</div>
+      <div class="who"><div class="av">S</div><div><div class="nm">Sarah M.</div><div class="sm">Local Guide · 14 reviews</div></div></div>
+      <div class="st" aria-label="5 stars">★★★★★ <span class="sm">just now</span></div>
+      <div>Water heater died on a Sunday and they had a new one in by Monday afternoon. Clean, quick and fairly priced.</div>
+      <div class="own"><b>Response from the owner</b>Thanks Sarah! No hot water on a weekend is the worst. Glad we got you back up and running fast.</div>
+    </div>
+    <p class="cap">A sample request, review and reply.</p>
+  </div>
 </div></section>
 
 <section class="sec"><div class="w">

@@ -339,6 +339,18 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 @media (prefers-reduced-motion:reduce){.btn.shine::after{animation:none;display:none}}
 </style>
 <style id="tools4">@media(min-width:701px){.grid3.tools4{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.grid3.tools4{grid-template-columns:repeat(4,1fr)}}</style>
+<style id="hero-demo">
+.art .chip{position:static!important;display:flex;align-items:center;justify-content:flex-end;gap:6px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 4px 10px!important;color:#BFD0EC!important;font:600 14px Inter,sans-serif;opacity:1!important;animation:none!important}
+.art .chip svg{color:#4BE39A}.art .chip b{color:#4BE39A!important;font:800 16px Archivo,sans-serif}
+.art .rqb{border:0;cursor:pointer;font:600 14px Inter,sans-serif;min-height:40px;transition:transform .12s,box-shadow .2s}
+.art .rqb:hover{box-shadow:0 0 0 3px rgba(255,199,44,.35)}.art .rqb:active{transform:scale(.96)}
+.art .rqb:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.art .rv.play{box-shadow:0 0 0 2px rgba(255,199,44,.9),0 30px 60px -24px rgba(0,8,30,.7)!important;transition:box-shadow .3s}
+.art .rv.play .st{animation:starpop .6s cubic-bezier(.2,.8,.2,1)}
+.art .rv.play .own{clip-path:inset(0 100% 0 0);animation:wipe 1s cubic-bezier(.2,.8,.2,1) .5s forwards}
+@keyframes starpop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.art .rv.play .st,.art .rv.play .own{animation:none;clip-path:none}}
+</style>
 </head>
 <body>
 <nav><div class="w">
@@ -358,12 +370,12 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
   <p class="fine">$99 a month after the trial. No contract. Cancel by text.</p>
 </div>
   <div class="art" aria-label="Example: the review request your customer gets, their review, and our reply">
-    <div class="chip">Your reviews this month <b>+11</b></div>
+    <div class="chip"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>+11</b> reviews this month</div>
     <div class="rv">
       <div class="stp">1 · We ask, the morning after the job</div>
       <div class="nm">How did we do?</div>
       <div>Thanks for choosing us, Sarah. If you have a minute, would you leave us a review on Google?</div>
-      <span class="rqb">Leave a Google review</span>
+      <button type="button" class="rqb" id="rqb">Leave a Google review</button>
     </div>
     <div class="rv">
       <div class="stp">2 · She reviews, and we answer for you</div>
@@ -506,5 +518,11 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
   </div>
   <div class="nf-bot"><span>© 2026 Nitso AI LLC · Serving local businesses across the US</span><span>No contracts. Cancel any time.</span></div>
 </div></footer>
+<script>
+(function(){var b=document.getElementById('rqb');if(!b)return;var c=b.closest('.rv').nextElementSibling,t=null;
+b.addEventListener('click',function(){c.classList.remove('play');void c.offsetWidth;c.classList.add('play');
+b.textContent='Review left \u2713';var r=c.getBoundingClientRect();if(r.bottom>innerHeight||r.top<70)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+clearTimeout(t);t=setTimeout(function(){b.textContent='Leave a Google review';c.classList.remove('play')},3500)});})();
+</script>
 </body>
 </html>

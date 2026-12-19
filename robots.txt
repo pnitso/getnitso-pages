@@ -11,6 +11,7 @@ Allow: /remove-google-review/
 Allow: /review-reply-generator/
 Allow: /vs/
 Allow: /about/
+Allow: /answer/
 Disallow: /
 
 Sitemap: https://getnitso.com/sitemap.xml

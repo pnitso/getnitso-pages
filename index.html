@@ -351,7 +351,59 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 @keyframes starpop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.art .rv.play .st,.art .rv.play .own{animation:none;clip-path:none}}
 </style>
-</head>
+<style id="m-hero">
+@media (max-width:700px){
+.hero{padding-bottom:40px!important;padding-top:118px!important}
+.hero .hgrid{display:flex!important;flex-direction:column;gap:0!important;align-items:stretch!important}
+.hero .kick,.hero .ctas{align-self:flex-start}
+.hero h1{margin:4px 0 0!important}.hero .kick{margin:0!important}
+.hero .hgrid>div:first-child{display:contents}
+.hero .kick{order:1;font-size:15px!important;margin-bottom:6px}
+.hero h1{order:2;font-size:38px!important;line-height:1.05}
+.hero .lead{order:3;font-size:17px!important;margin-top:12px!important}
+.hero .art{order:4;margin:20px 0 0!important}
+.hero .art .rv:nth-of-type(2),.hero .art .cap,.hero .art .chip{display:none!important}
+.hero .ctas{order:5;margin-top:20px!important}
+.hero .ctas .btn.line{display:none}
+.hero .fine{order:6}
+}
+.ld-m{display:none}@media (max-width:700px){.ld-full{display:none}.ld-m{display:inline}}</style><style id="mviz">
+.mviz{display:none}
+@media (max-width:700px){
+.hero .art{display:none!important}
+.mviz{display:block;order:4;position:relative;margin:24px 0 0;padding:20px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 60px -28px rgba(0,8,30,.8)}
+.mv-bot{position:absolute;top:-26px;right:14px;width:64px;height:64px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.mv-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.mv-num{font:800 56px/1 Archivo,sans-serif;color:#fff;letter-spacing:-.02em}
+.mv-st{color:#FFC72C;font-size:22px;letter-spacing:2px;margin-top:4px}
+.mv-bars{display:flex;align-items:flex-end;gap:5px;height:74px;flex:1;max-width:150px}
+.mv-bars i{flex:1;height:var(--h);border-radius:5px 5px 2px 2px;background:linear-gradient(#FFC72C,#F2A900);transform-origin:bottom;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.mv-bars i:nth-child(2){animation-delay:.06s}.mv-bars i:nth-child(3){animation-delay:.12s}.mv-bars i:nth-child(4){animation-delay:.18s}.mv-bars i:nth-child(5){animation-delay:.24s}.mv-bars i:nth-child(6){animation-delay:.3s}.mv-bars i:nth-child(7){animation-delay:.36s}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.mv-up{margin:8px 0 14px;color:#BFD0EC;font:600 15px Inter,sans-serif}.mv-up b{color:#4BE39A;font:800 18px Archivo,sans-serif}
+.mv-rows{display:grid;gap:10px}
+.mv-r{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.1)}
+.mv-r .av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#5B7FD6;color:#fff;font-weight:700}
+.mv-r .av.b{background:#2BA57A}.mv-r .av.c{background:#C9774A}
+.mv-r .sk{flex:1;display:grid;gap:5px}.mv-r .sk em{font-style:normal;color:#FFC72C;font-size:13px;letter-spacing:1px}.mv-r .sk em s{text-decoration:none;color:rgba(255,255,255,.3)}
+.mv-r .sk u{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.28)}
+.mv-r .ok{flex:none;padding:6px 10px;border-radius:999px;background:rgba(75,227,154,.16);color:#4BE39A;font:700 13px Inter,sans-serif}
+
+.mv-r .sk .q{color:#EAF1FF;font-size:14px;line-height:1.3}
+.mviz .mv-bars i{animation:none;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.mviz.on .mv-bars i{transform:none}
+.mviz.on .mv-bars i:nth-child(2){transition-delay:.08s}.mviz.on .mv-bars i:nth-child(3){transition-delay:.16s}.mviz.on .mv-bars i:nth-child(4){transition-delay:.24s}.mviz.on .mv-bars i:nth-child(5){transition-delay:.32s}.mviz.on .mv-bars i:nth-child(6){transition-delay:.4s}.mviz.on .mv-bars i:nth-child(7){transition-delay:.48s}
+.mviz .mv-r{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.mviz.on .mv-r{opacity:1;transform:none}
+.mviz.on .mv-r:nth-child(1){transition-delay:.7s}.mviz.on .mv-r:nth-child(2){transition-delay:1.1s}.mviz.on .mv-r:nth-child(3){transition-delay:1.5s}
+.mviz .mv-r .ok{opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mviz.on .mv-r:nth-child(1) .ok{transition-delay:1.1s}.mviz.on .mv-r:nth-child(2) .ok{transition-delay:1.5s}.mviz.on .mv-r:nth-child(3) .ok{transition-delay:1.9s}
+.mviz.on .mv-r .ok{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.mviz .mv-bars i,.mviz .mv-r,.mviz .mv-r .ok{transform:none!important;opacity:1!important;transition:none!important}}
+.mv-cap{margin:12px 0 0!important;color:#9FB4D8!important;font-size:13px!important}
+@media (prefers-reduced-motion:reduce){.mv-bars i{animation:none}}
+}
+</style></head>
 <body>
 <nav><div class="w">
   <a class="logo" href="/" aria-label="Nitso AI"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
@@ -360,14 +412,28 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 <main>
 <section class="hero"><div class="w hgrid">
 <div>
-  <p class="kick">For plumbers, electricians, HVAC, roofers and other trades</p>
+  <p class="kick"><span class="ld-full">For plumbers, electricians, HVAC, roofers and other trades</span><span class="ld-m">For plumbers, electricians, HVAC &amp; roofers</span></p>
   <h1>More Google reviews.<br><span>Every one answered.</span></h1>
-  <p class="lead">After each job, we ask your customer for a Google review. Then we answer every review you get, five-star or one-star, in your voice, within 24 hours. One flat price, and you never log in.</p>
+  <p class="lead"><span class="ld-full">After each job, we ask your customer for a Google review. Then we answer every review you get, five-star or one-star, in your voice, within 24 hours. One flat price, and you never log in.</span><span class="ld-m">We get you more Google reviews, then answer every one in your voice within 24 hours. You never log in.</span></p>
   <div class="ctas">
     <a class="btn" href="/replies/start/?plan=visibility">Start 14 days free</a>
     <a class="btn line" href="/replies/">See how it works</a>
   </div>
   <p class="fine">$99 a month after the trial. No contract. Cancel by text.</p>
+</div>
+  <div class="mviz" aria-label="Example: your Google rating climbing, with every review answered">
+  <img class="mv-bot" src="/nitsos-256.webp" alt="" width="64" height="64">
+  <div class="mv-top">
+    <div><div class="mv-num">4.9</div><div class="mv-st">★★★★★</div></div>
+    <div class="mv-bars" aria-hidden="true"><i style="--h:22%"></i><i style="--h:30%"></i><i style="--h:38%"></i><i style="--h:52%"></i><i style="--h:64%"></i><i style="--h:80%"></i><i style="--h:100%"></i></div>
+  </div>
+  <div class="mv-up"><b data-to="38">+38</b> new reviews</div>
+  <div class="mv-rows">
+    <div class="mv-r"><span class="av">J</span><span class="sk"><em>★★★★★</em><span class="q">Fixed our leak the same day.</span></span><span class="ok">✓ Replied</span></div>
+    <div class="mv-r"><span class="av b">M</span><span class="sk"><em>★★★★★</em><span class="q">Fair price, super clean work.</span></span><span class="ok">✓ Replied</span></div>
+    <div class="mv-r"><span class="av c">D</span><span class="sk"><em>★★★★<s>★</s></em><span class="q">Showed up fast and explained everything.</span></span><span class="ok">✓ Replied</span></div>
+  </div>
+  <p class="mv-cap">Example profile</p>
 </div>
   <div class="art" aria-label="Example: the review request your customer gets, their review, and our reply">
     <div class="chip"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>+11</b> reviews this month</div>
@@ -524,5 +590,11 @@ b.addEventListener('click',function(){c.classList.remove('play');void c.offsetWi
 b.textContent='Review left \u2713';var r=c.getBoundingClientRect();if(r.bottom>innerHeight||r.top<70)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
 clearTimeout(t);t=setTimeout(function(){b.textContent='Leave a Google review';c.classList.remove('play')},3500)});})();
 </script>
-</body>
+<script>
+(function(){var v=document.querySelector('.mviz');if(!v)return;var b=v.querySelector('[data-to]');
+function go(){if(v.classList.contains('on'))return;v.classList.add('on');var n=+b.dataset.to,t0=null;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1200);b.textContent='+'+Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){go();o.disconnect()}},{threshold:.35}).observe(v)}else go()})();
+</script></body>
 </html>

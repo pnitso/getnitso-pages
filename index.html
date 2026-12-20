@@ -400,6 +400,9 @@ nav>.w{background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(240,245,253,
 .mviz.on .mv-r:nth-child(1) .ok{transition-delay:1.1s}.mviz.on .mv-r:nth-child(2) .ok{transition-delay:1.5s}.mviz.on .mv-r:nth-child(3) .ok{transition-delay:1.9s}
 .mviz.on .mv-r .ok{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.mviz .mv-bars i,.mviz .mv-r,.mviz .mv-r .ok{transform:none!important;opacity:1!important;transition:none!important}}
+.mv-bot{animation:mvfloat 3.2s ease-in-out infinite}
+@keyframes mvfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mv-bot{animation:none}}
 .mv-cap{margin:12px 0 0!important;color:#9FB4D8!important;font-size:13px!important}
 @media (prefers-reduced-motion:reduce){.mv-bars i{animation:none}}
 }

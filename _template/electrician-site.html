@@ -293,9 +293,9 @@ var hasHours=hours.length>0;
 var openText=all24?'Open now · 24 hours, 7 days':open?'Open now · until '+fmt(closesAt):(nextOpen?'Closed now · opens '+nextOpen:'Call to book');
 var r=D.rating,n=D.reviews||0,stars=r?'★★★★★'.slice(0,Math.round(r))+'☆☆☆☆☆'.slice(0,5-Math.round(r)):'';
 var city=D.city,phone=D.phone;
-var head=(D.headline||('Electrician in '+city)).trim(),hw=head.split(' '),cut=Math.max(1,hw.length-2);
+var head0=(D.h1||D.headline||('Electrician in '+city)).trim(),hp=head0.split('|'),head=hp.join('').replace(/\s+/g,' '),hw=head.split(' '),cut=Math.max(1,hw.length-2);
 var V={svcHead:D.svc_head||'Power, handled',name:D.name,initials:D.initials,phone:phone,city:city,street:D.street||'',address:D.address||'',
-headA:hw.slice(0,cut).join(' '),headB:hw.slice(cut).join(' '),
+headA:hp.length>1?hp[0].trim():hw.slice(0,cut).join(' '),headB:hp.length>1?hp[1].trim():hw.slice(cut).join(' '),
 intro:D.intro||'Power out, breaker tripping or lights flickering? Call '+D.name+(all24?' any hour, day or night,':'')+' and tell us what’s going on.',
 openText:openText,openShort:all24||open?'Open now':'Closed now',stars:stars,ratingShort:r?r.toFixed(1)+' on Google':'',ratingNum:r?r.toFixed(1):'',ratingCount:r?n+' review'+(n===1?'':'s')+' on Google':'',
 ratingLong:r?'Rated '+r.toFixed(1)+' on Google ('+n+' review'+(n===1?'':'s')+') · See reviews':'',

@@ -1,0 +1,327 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Missed call page redesign (preview) | Nitso AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B2E66;--blue:#1450BF;--sun:#FFD54A;--gold:#FFC72C;--body:#40547A;--mute:#5F7093;--line:#DDE6F5;--wash:#F1F6FF;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}ul,ol{list-style:none;padding:0}
+.w{max-width:1208px;margin:0 auto;padding:0 24px}
+h1,h2,.fig{font-family:Archivo,Inter,sans-serif;font-stretch:112%;text-wrap:balance}
+h1{font-weight:900;font-size:clamp(39px,4.1vw,58px);line-height:1.03;letter-spacing:-.02em}
+h2{font-weight:800;font-size:clamp(32px,3.9vw,52px);line-height:1.04;letter-spacing:-.018em}
+h3{font:700 20px/1.25 Archivo,Inter,sans-serif}
+.k{font-weight:600;font-size:15px;color:var(--blue);margin-bottom:12px}
+.lead{font-size:19px;color:var(--body);max-width:60ch;margin-top:16px;text-wrap:balance}
+section{padding:112px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border-radius:12px;font:600 17px Inter,sans-serif;text-decoration:none;white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease)}
+.btn:active{transform:scale(.98)}
+.sunb{background:var(--sun);color:var(--ink)}.sunb:hover{background:#FFE07A}
+.line{border:2px solid rgba(255,255,255,.5);color:#fff}.line:hover{border-color:#fff}
+.lined{border:2px solid var(--ink);color:var(--ink)}.lined:hover{background:var(--ink);color:#fff}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+.key{display:block;height:20px;background:repeat-x left center/40px 20px}
+.key.b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 18.500H34V4H12V12H24' fill='none' stroke='%231450BF' stroke-width='3'/%3E%3Cpath d='M34 18.500H40' stroke='%231450BF' stroke-width='3'/%3E%3C/svg%3E")}
+.key.g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cpath d='M0 18.500H34V4H12V12H24' fill='none' stroke='%23FFC72C' stroke-width='3'/%3E%3Cpath d='M34 18.500H40' stroke='%23FFC72C' stroke-width='3'/%3E%3C/svg%3E")}
+.pv{background:var(--ink);color:#fff;text-align:center;font-size:14px;padding:8px 16px}
+
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top .w{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo svg{height:28px;width:auto;display:block}
+.tr{display:flex;align-items:center;gap:24px}.tr .tel{font-weight:600;text-decoration:none;font-size:16px}.tr .tel:hover{color:var(--blue)}
+.top .btn{min-height:44px;padding:0 20px;font-size:16px}
+
+.hero{position:relative;background:var(--blue);color:#fff;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:20px;min-height:min(780px,calc(100svh - 72px))}
+.ht{align-self:center;padding:56px 0 184px;position:relative;z-index:2}
+h1 em{font-style:normal;color:var(--sun);display:block}
+.sub{font-size:19px;color:#DCE8FF;margin:24px 0 32px;max-width:46ch;text-wrap:pretty}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.stage{position:relative;align-self:end;height:668px}
+.sun{position:absolute;width:480px;height:480px;border-radius:50%;background:var(--gold);left:-84px;top:40px}
+.bust{position:absolute;width:372px;height:auto;left:-92px;bottom:88px}
+.village{position:absolute;left:0;right:0;bottom:0;width:100%;height:330px;z-index:1}
+.pw{position:absolute;right:0;bottom:32px;z-index:2}
+.phone{width:308px;background:var(--ink);border-radius:36px;padding:10px;box-shadow:0 24px 48px -16px rgba(6,27,61,.45)}
+.pscr{background:#F4F8FF;border-radius:26px;padding:16px 12px 12px;color:var(--ink)}
+.pt{display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding:0 4px 12px}
+.lv{display:inline-flex;align-items:center;gap:6px;color:#157347;font-weight:600;font-size:13px}.lv i{width:8px;height:8px;border-radius:50%;background:#1E9E5A;animation:live 2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(30,158,90,.5)}70%,100%{box-shadow:0 0 0 8px rgba(30,158,90,0)}}
+.pbig{background:var(--ink);color:#fff;border-radius:16px;padding:16px 14px}
+.pbig small{display:block;font-size:11.5px;white-space:nowrap;color:#C9D8F2}.pbig b{display:block;font:900 44px/1.1 Archivo;font-stretch:112%;font-variant-numeric:tabular-nums}
+.pbig em{font-style:normal;font-size:13px;color:#C9D8F2;display:block}.pbig strong{color:var(--sun)}
+.px{display:inline-block;background:var(--sun);color:var(--ink);font-weight:600;font-size:12px;border-radius:8px;padding:4px 8px;margin-top:12px}
+.pst{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0;background:#fff;border-radius:16px}
+.pst div{padding:12px 8px 12px 12px}.pst div+div{border-left:1px solid var(--line)}
+.pst b{font:800 20px/1.2 Archivo;display:block}.pst b i{font-style:normal;color:#E5A500;font-size:15px;margin-left:2px}.pst span{font-size:11px;line-height:1.3;color:var(--mute);display:block}
+.pfeed{background:#fff;border-radius:16px;padding:12px}.pfeed p{font-size:12px;color:var(--mute);margin-bottom:4px}
+.pfeed div{display:flex;gap:8px;padding:6px 0;font-size:12px;line-height:1.35;color:var(--body)}.pfeed div>i{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none}.pfeed b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.c1{background:var(--blue)}.c2{background:#E5A500}.c3{background:#1E9E5A}
+
+.jobs4{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;margin-top:56px}
+.jc{border-radius:24px;overflow:hidden;background:var(--wash);display:flex;flex-direction:column}
+.jc:nth-child(1),.jc:nth-child(4){grid-column:span 7}.jc:nth-child(2),.jc:nth-child(3){grid-column:span 5}
+.vis{height:288px;display:flex;align-items:center;justify-content:center;padding:32px 32px 0}
+.tx{padding:28px 32px 32px;flex:1;display:flex;flex-direction:column}
+.tx h3{font-size:26px;flex-wrap:wrap;column-gap:16px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}.tx h3 small{font:600 15px Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.tx p{color:var(--body);margin-top:8px;max-width:56ch;text-wrap:pretty}
+.jc:nth-child(2){background:#FFF6DB}.jc:nth-child(3){background:var(--ink);color:#fff}.jc:nth-child(3) p{color:#D3E0F7}.jc:nth-child(3) small{color:#A9BFE6!important}
+.site{width:100%;max-width:480px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);height:232px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}.bar i{width:8px;height:8px;border-radius:50%;background:#CBD8EE}.bar span{margin-left:8px}
+.sb{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;background:var(--blue);color:#fff;padding:20px;height:194px}
+.sb strong{font:800 21px/1.1 Archivo;display:block}.sb p{font-size:12px;line-height:1.4;color:#DCE8FF;margin:8px 0 12px}.sb em{font-style:normal;font-weight:600;font-size:12px;background:var(--sun);color:var(--ink);border-radius:8px;padding:8px 12px;display:inline-block}
+.qf{background:#fff;color:var(--ink);border-radius:10px;padding:12px;font-size:12px;align-self:start}.qf b{display:block;margin-bottom:8px;font-size:13px}.qf i{display:block;font-style:normal;border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-bottom:6px;color:var(--mute);font-size:11px}
+.rev{width:100%;max-width:360px;background:#fff;border-radius:16px;padding:20px;font-size:14px;line-height:1.45}
+.rev .who{display:flex;align-items:center;gap:12px;font-weight:600}.rev .av{width:36px;height:36px;border-radius:50%;background:#1E8E55;color:#fff;display:grid;place-items:center;font-weight:600}.rev .st{display:flex;margin:10px 0 4px}
+.rep{border-left:0;background:var(--wash);border-radius:10px;padding:12px;margin-top:12px;color:var(--body)}.rep b{color:var(--ink);display:block;font-size:13px}
+.chat{width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.4;padding-bottom:4px;align-self:center}
+.chat span{color:#A9BFE6;font-size:13px;text-align:center}
+.chat p{max-width:84%;padding:10px 14px;border-radius:18px;margin:0!important}
+.chat .out{background:#2F6FE4;color:#fff!important;align-self:flex-start;border-bottom-left-radius:6px}.chat .in{background:#E9EFFA;color:var(--ink)!important;align-self:flex-end;border-bottom-right-radius:6px}
+.dir{width:100%;max-width:480px;background:#fff;border-radius:16px;padding:8px 20px;box-shadow:0 0 0 1px var(--line)}
+.dir div{display:flex;justify-content:space-between;align-items:center;height:52px;font-weight:600;font-size:16px}.dir div+div{border-top:1px solid var(--line)}.dir span{display:flex;align-items:center;gap:6px;color:#157347;font-size:14px}
+.ex{font-size:14px;color:var(--mute);margin-top:20px}
+
+.split{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:start}.split>div:first-child{position:sticky;top:120px}
+.bl li{display:grid;grid-template-columns:64px 1fr;padding:24px 0;border-top:1px solid var(--line)}.bl li:last-child{border-bottom:1px solid var(--line)}
+.bl .n{font:900 40px/1 Archivo;font-stretch:112%;color:var(--blue)}.bl p{color:var(--body);margin-top:4px}
+.bonus{padding-top:0}
+
+.math{background:var(--wash)}
+
+.job{background:var(--t);border-radius:16px;padding:16px 20px 20px;margin-bottom:12px}
+.jt{display:flex;justify-content:space-between;align-items:end;gap:12px;font-weight:600;font-size:18px;line-height:1.3}.jt small{display:block;font-weight:500;font-size:14px;color:var(--body)}.jt b{font:800 20px Archivo;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:12px;margin-top:14px;border-radius:6px;background:rgba(11,46,102,.09)}.track i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--c)}
+.track u{position:absolute;left:7.94%;top:-6px;bottom:-6px;width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--t)}
+.plan{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;margin-bottom:16px}.plan i{width:4px;height:24px;border-radius:2px;background:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+
+.gu{background:var(--blue);color:#fff}.gu .k{color:var(--sun)}.gu .lead{color:#DCE8FF}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:64px}
+.g3>div{padding:0 32px}.g3>div:first-child{padding-left:0}.g3>div+div{border-left:1px solid rgba(255,255,255,.28)}
+.g3 .fig{font-weight:900;font-size:clamp(72px,8.4vw,116px);line-height:.86;color:var(--sun);letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}.g3 .fig small{font:700 22px Archivo;letter-spacing:0;color:#fff}
+.g3 h3{margin-top:24px;font-size:22px}.g3 p{color:#DCE8FF;margin-top:6px}
+.honest{margin-top:56px;font-size:17px;color:#fff;max-width:60ch}
+
+.cost .split{align-items:center}.cost .split>div:first-child{position:static}
+.panel{border-radius:24px;border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 48px -32px rgba(11,46,102,.35)}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:0 28px;height:64px;font-size:18px;font-weight:500}.mr+.mr{border-top:1px solid var(--line)}.mr b{font:700 20px Archivo;font-variant-numeric:tabular-nums}
+.mr.seo{background:#FFF6DB}.mr.seo b{font:600 16px Inter;color:#7A5900}.mr.sep{color:var(--mute)}.mr.sep s{font:700 20px Archivo}
+.mr.all{position:relative;overflow:hidden;height:auto;background:var(--ink);color:#fff;padding:28px;border:0}.mr.all>*{position:relative;z-index:1}
+.mr.all span{font:800 26px Archivo;font-stretch:112%}.mr.all span small{display:block;font:400 16px Inter;color:#C9D8F2;margin-top:4px}.mr.all b{font:900 60px/1 Archivo;font-stretch:112%;color:var(--sun)}.mr.all b small{font:600 18px Inter;color:#C9D8F2}
+.mr.all::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.22) 50%,transparent);transform:translateX(-160%) skewX(-20deg);animation:shine 4s ease-in-out infinite}
+@keyframes shine{55%,100%{transform:translateX(330%) skewX(-20deg)}}
+.sealw{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:28px}.seal{width:144px;height:144px;flex:none}.sealw p{font:700 22px/1.25 Archivo;max-width:14ch}
+.seal .ring{transform-origin:100px 100px;transform-box:view-box;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+.how{padding-top:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;position:relative}
+.steps li{position:relative;padding-top:72px}.steps li::before{content:attr(data-n);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 20px Archivo;z-index:1}
+.steps li:not(:last-child)::after{content:'';position:absolute;top:23px;left:64px;right:-16px;height:2px;background:var(--line)}
+.steps p{color:var(--body);margin-top:6px;max-width:34ch}
+.faq{margin-top:112px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:72px;font-weight:600;font-size:19px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary svg{flex:none;color:var(--blue);transition:transform .2s var(--ease)}details[open] summary svg{transform:rotate(45deg)}summary:hover{color:var(--blue)}
+details p{color:var(--body);padding:0 40px 24px 0;max-width:60ch}
+@supports (interpolate-size:allow-keywords){:root{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .24s var(--ease),content-visibility .24s allow-discrete}details[open]::details-content{height:auto}}
+.down{display:flex;justify-content:space-between;align-items:center;gap:24px;background:#FFF6DB;border-radius:20px;padding:28px 32px;margin-top:40px}.down b{font:700 20px Archivo}.down p{color:var(--body)}
+
+.fin{background:var(--blue);color:#fff;padding:0;overflow:hidden}.fin .w{display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:end}
+.fin .t{padding:104px 0;align-self:center}.fin h2{font-size:clamp(38px,5vw,68px);font-weight:900}.fin p{font-size:20px;color:#DCE8FF;margin:16px 0 32px}
+.fin .r{position:relative;height:420px}.fin .r i{position:absolute;width:380px;height:380px;border-radius:50%;background:var(--gold);left:20px;bottom:-40px}.fin .r img{position:absolute;height:auto;width:400px;bottom:-8px;left:10px}
+.nf{background:#0B2E66;color:#C9D8F2;font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:56px 0 28px;margin-top:0;border:0}.nf .nf-w{max-width:1120px;margin:0 auto;padding:0 24px}.nf .nf-top{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:32px}.nf .nf-logo{height:22px;width:auto;display:block;margin-bottom:14px}.nf .nf-tag{margin:0 0 16px;max-width:30ch;color:#DCE7F8}.nf h2{font-size:13px;letter-spacing:.04em;text-transform:none;color:#FFC72C;margin:0 0 10px;font-weight:700}.nf ul{list-style:none;margin:0;padding:0}.nf li{margin:0}.nf a{color:#fff;text-decoration:none;display:inline-block;padding:6px 0;min-height:24px;transition:color .15s ease}.nf a:hover{color:#FFC72C}.nf a:focus-visible{outline:2px solid #FFC72C;outline-offset:3px;border-radius:4px}.nf .nf-contact a{padding:3px 0}.nf .nf-cta{display:inline-block;margin-top:14px;background:#FFC72C;color:#0B2E66;font-weight:700;padding:11px 18px;border-radius:999px}.nf .nf-cta:hover{color:#0B2E66;background:#FFD54A}.nf .nf-bot{border-top:1px solid #1F4787;margin-top:40px;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px;color:#9FB4D8}.nf .nf-bot a{color:#9FB4D8;padding:0}.nf{background:#061B3D;border-top:4px solid #FFC72C}
+.nf{background:#061B3D!important;border:0!important}.nf .nf-w{max-width:1208px}.nf .nf-cta{border-radius:12px}
+@media (max-width:860px){.nf .nf-top{grid-template-columns:1fr 1fr}.nf .nf-brand{grid-column:1/-1}}@media (max-width:420px){.nf .nf-top{gap:24px 16px}}
+
+.js .rv{clip-path:inset(0 0 100% 0);transform:translateY(16px);transition:clip-path .7s var(--ease),transform .7s var(--ease)}.js .in .rv{clip-path:inset(-60px);transform:none}
+
+@media (max-width:1180px){.hero .w{grid-template-columns:minmax(0,1fr) 480px}.ht{max-width:460px}.hero h1{font-size:clamp(36px,3.7vw,44px)}.bust{width:264px;left:-32px;bottom:96px}.sun{width:300px;height:300px;top:232px;left:-44px}}
+@media (max-width:960px){
+section{padding:80px 0}.bonus,.how{padding-top:0}
+.hero .w{display:block;min-height:0}.ht{padding:48px 0 0}
+.stage{height:auto;margin-top:40px;padding-top:24px;padding-bottom:24px;display:flex;flex-direction:column;align-items:center}
+.bust{position:relative;left:0;bottom:0;width:256px;margin-bottom:-56px}.sun{width:304px;height:304px;top:0;left:50%;margin-left:-158px}.pw{position:relative;right:auto;bottom:auto;z-index:2}
+.village{height:250px;width:1212px;right:auto;left:calc(50% - 643px);max-width:none}
+.jobs4{gap:16px;margin-top:40px}.jobs4 .jc{grid-column:1/-1!important}
+.split{grid-template-columns:1fr;gap:40px}.split>div:first-child{position:static}
+.g3{grid-template-columns:1fr;margin-top:40px}.g3>div,.g3>div:first-child{padding:32px 0}.g3>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.28)}.g3 .fig{font-size:88px}.honest{margin-top:16px}
+.steps{grid-template-columns:1fr;gap:0;margin-top:40px}.steps li{padding:0 0 32px 72px;min-height:96px}.steps li:not(:last-child)::after{top:56px;bottom:8px;left:23px;right:auto;width:2px;height:auto}
+.faq{margin-top:64px}
+.fin .w{grid-template-columns:1fr;gap:0}.fin .t{padding:72px 0 40px}.fin .r{height:300px;width:300px;margin:0 auto}.fin .r i{width:290px;height:290px;left:5px;bottom:-30px}.fin .r img{width:300px;left:0}
+}
+@media (max-width:560px){
+.w{padding:0 20px}.tr .tel{display:none}.lead,.sub{font-size:18px}
+.ctas .btn{width:100%}.vis{height:auto;padding:24px 20px 0}.tx{padding:24px 24px 28px}
+.sb{grid-template-columns:1fr;height:auto;padding:20px}.sb .qf{display:none}.site{height:auto}
+.bl li{grid-template-columns:48px 1fr}.bl .n{font-size:32px}
+.jt{font-size:17px}.jt b{font-size:17px}.mr{padding:0 20px}.mr.all{padding:24px 20px}.mr.all b{font-size:42px}.mr.all b small{font-size:15px}.mr.all span{font-size:20px;white-space:nowrap}
+.sealw p{font-size:20px}.down{flex-direction:column;align-items:flex-start;padding:24px}.down .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{clip-path:none;transform:none}.mr.all::after{display:none}}
+.hero .sub{max-width:490px}
+.hero .under{margin-top:16px;font-size:16px;font-weight:500;color:#DCE8FF}
+.village{overflow:visible}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--ink);z-index:3}
+@media (max-width:960px){.hero .stage{padding-bottom:0}}
+@media (max-width:560px){.village{left:calc(50% - 875px)}.wx{display:none}}
+.go{display:flex;justify-content:center;margin-top:20px}
+
+/* reviews page */
+.kf{background:#061B3D}
+.hero .w.rh{grid-template-columns:minmax(0,1fr) 520px;gap:56px;min-height:0}
+.rh .ht{padding:72px 0 200px}
+h1 span{color:var(--sun);display:block}
+.tk{margin-top:28px;display:grid;gap:10px;font-size:16px;color:#DCE8FF}.tk li{display:flex;gap:10px;align-items:flex-start}.tk svg{flex:none;color:var(--sun);margin-top:2px}
+.hero .rs{height:auto;align-self:start;padding:40px 0 56px;z-index:2;display:flex;flex-direction:column;gap:12px}
+.rs .sun{width:420px;height:420px;left:50px;top:24px}
+.rs .bust{position:relative;left:auto;bottom:auto;width:248px;margin:0 auto -92px;z-index:0}
+.rs .card,.rs .rv{position:relative;z-index:1;background:#fff;color:var(--ink);border-radius:20px;padding:20px 24px;font-size:15px;line-height:1.5;box-shadow:0 0 0 1px rgba(11,46,102,.08),0 20px 40px -24px rgba(6,27,61,.5)}
+.badge{position:absolute;z-index:3;right:-12px;top:192px;background:var(--sun);color:var(--ink);font:700 15px Archivo;border-radius:10px;padding:8px 14px;border:2px solid var(--ink)}
+.stp{font-weight:600;font-size:14px;color:var(--blue);margin-bottom:6px}.nm{font-weight:600}.sm{font-size:13px;color:var(--mute)}
+.rqb{margin-top:12px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--blue);color:#fff;font:600 15px Inter;cursor:pointer;transition:background-color .16s var(--ease)}.rqb:hover{background:#0F43A3}.rqb:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bub{background:#E9EFFA;border-radius:18px 18px 18px 6px;padding:12px 16px;margin-top:8px}.fu{font-size:14px;color:var(--mute);margin-top:12px}
+.hint{font-size:13px;color:var(--mute);margin-left:12px}.hint[hidden]{display:none}
+.rv .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.rv .av{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.rv .st{font-size:18px;letter-spacing:1px;margin-bottom:4px}.rv .s{color:#E5A500}.st .sm{letter-spacing:0;margin-left:6px}
+.own{background:var(--wash);border-radius:12px;padding:12px 16px;margin-top:12px;color:var(--body);font-size:15px;opacity:0;transform:translateY(8px);transition:opacity .4s var(--ease),transform .4s var(--ease)}.own b{display:block;color:var(--ink);font-size:14px}.own.on{opacity:1;transform:none}
+.wt{display:none}.demo .d2>*{transition:opacity .3s var(--ease)}.demo .d2.wait>*{opacity:0}.demo .d2.wait>.wt{opacity:1;display:grid;place-items:center;position:absolute;inset:0;color:var(--mute);font-weight:500}
+.demo .rv .s{color:#D5DEED;transition:color .2s var(--ease)}.demo .rv .s.lit{color:#E5A500}
+.tgh{visibility:hidden}.cur{display:inline-block;width:2px;height:1em;background:var(--blue);vertical-align:-2px;margin-right:-2px}
+.rs .by{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;font-size:14px;padding:14px 20px}.by img{border-radius:50%;display:block}.by .note{font-size:13px;margin-top:2px}
+.pz #pzh,.pz #pzl,.pz #pzs{opacity:0}
+.s4{display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px}.s4>div{padding:0 24px}.s4>div:first-child{padding-left:0}.s4>div+div{border-left:1px solid var(--line)}
+.s4 .fig{font-weight:900;font-size:clamp(56px,6vw,84px);line-height:.9;letter-spacing:-.03em;color:var(--blue)}.s4 .fig small{font-size:.55em}.s4 p+p{color:var(--body);margin-top:16px;max-width:26ch;text-wrap:pretty}
+.src{font-size:14px;color:var(--mute);margin-top:48px;max-width:80ch}
+.how .steps li{padding-bottom:0}.see{border:0!important;margin-top:12px}.see summary{min-height:44px;justify-content:flex-start;gap:8px;font-size:16px;color:var(--blue)}.see summary svg{width:18px;height:18px}.see p{padding:0 0 8px;max-width:38ch;margin-top:0}
+.rp{background:var(--blue);color:#fff}.rp .k{color:var(--sun)}.rp .lead{color:#DCE8FF}
+.offer{display:grid;grid-template-columns:7fr 5fr;gap:24px;margin-top:56px;align-items:stretch}
+.of{border-radius:24px;padding:36px;display:flex;flex-direction:column}.of h3{font-size:24px}
+.of .amt{font:900 84px/1 Archivo;font-stretch:112%;letter-spacing:-.03em;margin-top:16px}.of .amt small{font:600 17px Inter;letter-spacing:0;color:var(--mute);margin-left:8px}
+.of ul{display:grid;gap:14px;margin:28px 0 32px}.of li{display:flex;gap:12px;line-height:1.45}.of li svg{flex:none;margin-top:2px;color:var(--blue)}.of .btn{margin-top:auto;width:100%}
+.o1{background:#fff;color:var(--ink)}.free{align-self:flex-start;background:#FFF6DB;color:#7A5900;font-weight:600;font-size:15px;border-radius:8px;padding:6px 12px;margin-top:16px}
+.o2{background:var(--ink)}.o2 .amt{font-size:60px;color:var(--sun)}.o2 .amt small{color:#C9D8F2}.o2 li svg{color:var(--sun)}.o2 p{color:#D3E0F7;margin-top:12px}
+.fine{margin-top:24px;font-size:16px;color:#DCE8FF}.fine a{color:#fff}
+.bars{display:grid;gap:12px}.bar1{border-radius:16px;padding:16px 20px 20px;background:var(--wash)}.bar1.us{background:#FFF1C2}.bar1 .track{margin-top:12px}.bar1 .track i{background:#8FA3C7;left:0}.bar1.us .track i{background:var(--gold)}
+.sup{background:var(--wash)}.sup .g3 h3{color:var(--ink);margin-top:0}.sup .g3 p{color:var(--body)}.sup .g3>div+div{border-color:#CBD8EE}.sup .ctas{align-items:center;gap:20px;margin-top:48px}
+.navy{background:var(--ink);color:#fff}.navy:hover{background:#143E80}
+.fq{padding-top:112px}.faq2 .split{align-items:start}
+.fin h2{font-size:clamp(34px,4.2vw,56px)}
+details a{color:var(--blue)}
+@media (max-width:1180px){.hero .w.rh{grid-template-columns:minmax(0,1fr) 460px;gap:32px}.rh .ht{max-width:none}.rs .sun{left:20px}}
+@media (max-width:960px){.rh .ht{padding:48px 0 0}.hero .rs{margin:24px auto 0;padding:16px 0 6px;align-items:stretch;max-width:520px}.rs .sun{width:304px;height:304px;left:50%;top:0;margin-left:-152px}.rs .bust{width:232px;margin-bottom:-84px}.badge{top:160px;right:8px}
+.s4{grid-template-columns:1fr 1fr;gap:40px 0}.s4>div:nth-child(odd){padding-left:0;border-left:0}.offer{grid-template-columns:1fr}.steps li{padding-bottom:28px!important}}
+@media (max-width:560px){.rs .card,.rs .rv{padding:18px 20px}.badge{right:0;font-size:14px;padding:6px 12px}.of .amt small{display:block;margin:8px 0 0}.village rect{display:none}.hint{display:block;margin:8px 0 0}.of{padding:28px 24px}.of .amt{font-size:72px}.s4>div{padding:0 0 0 20px}.sup .ctas{gap:12px}.see p{max-width:none}}
+
+/* missed call page */
+.th{background:#fff;border-radius:16px;padding:14px;margin-top:8px;font-size:13px;line-height:1.45;color:var(--body)}.th b{color:var(--ink)}
+.th .t{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);margin-bottom:4px}.th .t time{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}.th .t i{width:8px;height:8px;border-radius:50%;background:#D9512C;flex:none}
+.th.got{background:var(--ink);color:#C9D8F2}.th.got .t,.th.got b{color:#fff}.th.got .t time{color:#A9BFE6}.th.got .t i{background:#3CCB7F}
+.tag{display:inline-block;background:var(--sun);color:var(--ink);font-weight:600;font-size:12px;border-radius:6px;padding:3px 8px;margin:4px 0 8px}
+.th dl{display:grid;grid-template-columns:58px 1fr;gap:6px 8px}.th dt{color:#A9BFE6}.th dd{margin:0;color:#fff}
+.cbk{display:flex;align-items:center;justify-content:center;gap:8px;background:#1E9E5A;color:#fff;font-weight:600;font-size:15px;border-radius:14px;min-height:46px;margin-top:8px}
+.cap{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+.demo{background:var(--wash)}.demo .split{align-items:center;grid-template-columns:1fr 1fr}.demo .split>div:first-child{position:static}
+.dst{display:grid;gap:14px;margin-top:28px;counter-reset:d}.dst li{counter-increment:d;display:flex;align-items:center;gap:14px;font-weight:600;font-size:18px}.dst li::before{content:counter(d);width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 17px Archivo;flex:none}
+.demo-card{background:var(--ink);color:#fff;border-radius:28px;padding:44px 32px;text-align:center}
+.demo-ring{position:relative;width:176px;height:176px;margin:0 auto 24px;display:grid;place-items:center}.demo-ring svg{position:relative;z-index:2;background:var(--gold);border-radius:50%;padding:28px;width:120px;height:120px;transition:background-color .2s var(--ease)}
+.demo-ring span{position:absolute;inset:28px;border-radius:50%;border:3px solid var(--gold);opacity:0}
+.demo-card[data-state=live] .demo-ring svg{background:#4BE39A}.demo-card[data-state=live] .demo-ring span{border-color:#4BE39A}
+.demo-card.talking .demo-ring span{animation:dp 1.2s ease-out infinite}.demo-card.talking .demo-ring span:nth-child(2){animation-delay:.4s}.demo-card.talking .demo-ring span:nth-child(3){animation-delay:.8s}
+.demo-card[data-state=connecting] .demo-ring svg{animation:db 1s ease-in-out infinite alternate}
+@keyframes dp{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.45);opacity:0}}@keyframes db{to{opacity:.55}}
+.demo-who b{display:block;font:800 26px Archivo;font-stretch:112%}.demo-who span{color:#C9D8F2;font-size:16px}
+.demo-btn,.demo-end{width:100%;max-width:340px;margin-top:24px;cursor:pointer;border:0}
+.demo-line,.demo-time,.demo-end{display:none}.demo-card[data-state=connecting] .demo-btn,.demo-card[data-state=live] .demo-btn,.demo-card[data-state=live] .demo-next,.demo-card[data-state=connecting] .demo-next{display:none}
+.demo-card[data-state=live] .demo-end,.demo-card[data-state=connecting] .demo-end{display:inline-flex}.demo-card[data-state=live] .demo-line,.demo-card[data-state=live] .demo-time{display:block}
+.demo-end{background:#D9412C;color:#fff}.demo-end:hover{background:#C23420}.demo-btn:focus-visible,.demo-end:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.demo-line{min-height:52px;margin:16px auto 0;max-width:360px}.demo-line i{font-style:normal;color:var(--sun);font-weight:600;margin-right:6px}.demo-time{margin-top:12px;font-size:14px;color:#C9D8F2;font-variant-numeric:tabular-nums}
+.demo-next{margin-top:12px;color:#C9D8F2}.demo-next a{color:var(--sun);font-weight:600;display:inline-block;padding:10px 4px}
+.ans{margin-top:32px;font-size:19px;color:var(--body)}.ans b{color:var(--ink)}.ans a,.lk{color:var(--blue);font-weight:600}
+.ww{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}.ww>div{border-radius:24px;padding:36px;background:var(--wash)}.ww>div+div{background:#FFF6DB}.ww h3{font-size:26px}.ww ul{display:grid;gap:16px;margin-top:24px}.ww li{display:flex;gap:12px}.ww svg{flex:none;margin-top:3px;color:#157347}.ww>div+div svg{color:#B8391B}
+.gu .ex{color:#DCE8FF;margin-top:48px}
+.h1s br{display:none}
+@media (max-width:960px){.demo .split,.ww{grid-template-columns:1fr}.ww{gap:16px;margin-top:40px}}
+@media (max-width:560px){.demo-card{padding:36px 20px}.ww>div{padding:28px 24px}.ans{font-size:18px}}
+</style></head><body><div class="pv">Redesign preview. The live missed call page hasn't changed.</div>
+<header class="top"><div class="w"><a class="logo" href="/" aria-label="Nitso AI home"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a><div class="tr"><a class="tel" href="tel:+14257328729">(425) 732-8729</a><a class="btn sunb" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start free</a></div></div></header>
+<main>
+<section class="hero" style="padding:0"><div class="w"><div class="ht"><h1>Never lose a job <em>to a missed call.</em></h1>
+<p class="sub">You're under a sink or up on a roof, and the phone rings out. That caller tries the next shop on Google. When you miss a call, we pick up, take the job details and text them to you in seconds.</p>
+<div class="ctas"><a class="btn sunb" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start today for free</a><a class="btn line" href="#demo">Hear a demo call</a></div><p class="under">Free for 14 days, then $149 a month.</p></div>
+<div class="stage"><i class="sun" aria-hidden="true"></i><img class="bust" src="/nitsos-bust.svg" alt="Nitsos, the Nitso AI mascot" width="372" height="388"><div class="pw"><div class="phone" role="img" aria-label="Example: Linda K. called at 2:14 PM and nobody picked up. We answered, took her water heater job and texted it to the owner at 2:16 PM."><div class="pscr"><div class="pt"><span>Your phone</span></div>
+<div class="th"><div class="t"><i></i>Missed call<time>2:14 PM</time></div>(253) 555-0147. You were on a job.</div>
+<div class="th got"><div class="t"><i></i>We answered it<time>2:16 PM</time></div><span class="tag">Wants a quote</span><dl><dt>Name</dt><dd>Linda K.</dd><dt>Where</dt><dd>1423 Oak St, Kent</dd><dt>Job</dt><dd>Water heater is 15 years old, wants it replaced this week</dd><dt>Told her</dt><dd>You'll call back by 2:44 PM</dd></dl></div>
+<div class="cbk">Call Linda back</div><p class="cap">Example, not a real customer</p></div></div></div></div></div><svg class="village" viewBox="0 0 1600 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M-20 610V210H170V610" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M130 213h38v400h-38z" fill="#DCE8FB"/><rect x="40" y="236" width="20" height="25" rx="10.0" fill="#0B2E66"/><rect x="88" y="236" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M300 636V236H430V636" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M325 236a40 40 0 0 1 80 0z" fill="#6FA2F5" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M343 222a28 28 0 0 1 16 -16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M365 196v-14" stroke="#0B2E66" stroke-width="5"/><circle cx="365" cy="178" r="6" fill="#FFC72C" stroke="#0B2E66" stroke-width="4"/><path d="M610 614V214H780V614" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><rect x="650" y="240" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M880 626V226H1030V626" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><rect class="wx" x="950" y="250" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M1290 520V120H1480V520" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M1440 123h38v400h-38z" fill="#DCE8FB"/><rect x="1326" y="150" width="20" height="25" rx="10.0" fill="#0B2E66"/><rect x="1376" y="150" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M1500 570V170H1720V570" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M1528 170a52 52 0 0 1 104 0z" fill="#6FA2F5" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M1551 152a36 36 0 0 1 21 -21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M1580 118v-14" stroke="#0B2E66" stroke-width="5"/><circle cx="1580" cy="100" r="6" fill="#FFC72C" stroke="#0B2E66" stroke-width="4"/><path d="M130 650V250H340V650" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M302 253h36v400h-36z" fill="#DCE8FB"/><path d="M196 340v-46.0a18.0 18.0 0 0 1 36 0v46.0z" fill="#1450BF" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M420 640V240H640V640" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><rect x="470" y="264" width="20" height="25" rx="10.0" fill="#0B2E66"/><rect x="530" y="264" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M760 632V232H910V632" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M872 235h36v400h-36z" fill="#DCE8FB"/><path d="M800 334v-57.0a19.0 19.0 0 0 1 38 0v57.0z" fill="#FFC72C" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M985 606V206H1325V606" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><rect x="1030" y="234" width="20" height="25" rx="10.0" fill="#0B2E66"/><path d="M640 330v-22h34v-22h34v-22h52" fill="none" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M1420 620V220H1640V620" fill="#fff" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/><path d="M1490 330v-64.0a20.0 20.0 0 0 1 40 0v64.0z" fill="#1450BF" stroke="#0B2E66" stroke-width="5" stroke-linejoin="round"/></svg></section>
+
+<section class="demo" id="demo"><div class="w split"><div><p class="k">Live demo</p><h2>Hear it answer a call</h2><p class="lead">You're calling Pipe Pros Plumbing, a made-up shop. Pretend your water heater just burst, or ask for a quote. It works right here in your browser.</p><ol class="dst"><li>Tap the button</li><li>Allow your microphone</li><li>Talk like a real customer</li></ol><p class="ex">Demo calls end after 2 minutes. Nothing you say is sent to a real shop.</p></div>
+<div class="demo-card" id="demoCard" data-state="idle" data-key="public_key_cf4087659046512c81ebb" data-agent="agent_58da92dbb5d40f57a42c930ed1"><div class="demo-ring" aria-hidden="true"><span></span><span></span><span></span><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" fill="#0B2E66"/></svg></div>
+<p class="demo-who"><b>Pipe Pros Plumbing</b><span class="demo-sub" aria-live="polite">Missed call answering line</span></p><p class="demo-line" aria-live="polite"></p><p class="demo-time" aria-hidden="true"><span class="demo-clock">0:00</span> / 2:00</p><button class="btn sunb demo-btn" type="button">Talk to the demo</button><button class="btn demo-end" type="button">End call</button><p class="demo-next">Want this for your shop? <a href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start free</a></p></div></div></section>
+
+<section><div class="w split"><div><p class="k">The problem</p><h2>Right now you've got three bad options</h2></div><div><ol class="bl"><li><span class="n">1</span><div><h3>Answer it yourself</h3><p>You're under a sink or up a ladder. You either drop the job you're on, or you let it ring.</p></div></li><li><span class="n">2</span><div><h3>Let it go to voicemail</h3><p>Someone with water on the floor doesn't leave a message. They hang up and call the next shop on Google.</p></div></li><li><span class="n">3</span><div><h3>Pay an answering service</h3><p>Billed by the minute, reading a script, with no idea what counts as urgent in your trade.</p></div></li></ol><p class="ans"><b>Or let us catch it.</b> See what missed calls cost you with the <a href="/missed-call-calculator/">missed call calculator</a>.</p></div></div></section>
+
+<section class="how" id="how"><div class="w"><span class="key b" aria-hidden="true" style="margin-bottom:104px"></span><p class="k" style="margin-top:88px">How it works</p><h2>Set up in 10 minutes. Then never touch it.</h2>
+<ol class="steps"><li data-n="1"><h3>One short setup call</h3><p>We learn your trades, the towns you cover, your hours and what counts as urgent. That's it.</p></li><li data-n="2"><h3>Turn on call forwarding</h3><p>You dial a short code on your phone. Your number never changes, and it only rings us when you don't pick up.</p></li><li data-n="3"><h3>Every missed call becomes a text</h3><p>Name, address, the problem and how urgent. The customer hears you'll call back within 30 minutes. If you haven't at 20, we nudge you.</p></li></ol></div></section>
+
+<section class="gu"><div class="w"><p class="k">Proof, every month</p><h2>You'll know exactly what we caught</h2><p class="lead">Most answering tools leave you guessing. Once a month, we send you a simple report.</p><div class="g3"><div><p class="fig">23</p><h3>Calls we answered</h3><p>Every one would have gone to voicemail.</p></div><div><p class="fig">9</p><h3>Marked urgent</h3><p>So you know who to call back first.</p></div><div><p class="fig">6</p><h3>Turned into booked jobs</h3><p>From the ones you told us about.</p></div></div><p class="ex">Example month, not a real customer.</p></div></section>
+
+<section><div class="w"><p class="k">No surprises</p><h2>What it does, and what it won't</h2><div class="ww"><div><h3>It will</h3><ul><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Answer only when you don't, day or night, your choice</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Greet callers with your business name</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Get the name, address, problem and how urgent</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Screen out spam, robocalls and sales calls</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Text you everything within seconds</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Text back anyone who hangs up early</span></li></ul></div><div><h3>It won't</h3><ul><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Pretend to be you. It's an AI assistant and says so if asked</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Quote prices you haven't given us</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Book a firm time on your calendar. You do that when you call back</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Sell your callers' details. Ever</span></li></ul></div></div></div></section>
+
+<section class="rp" id="price"><div class="w"><p class="k">What it costs you</p><h2>One flat price. Try it free for 14 days.</h2><p class="lead">One job caught can pay for the whole month.</p><div class="offer"><div class="of o1"><h3>Calls</h3><div class="amt">$149<small>a month</small></div><span class="free">14 days free</span><ul><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><b>Up to 150 missed calls a month.</b> Far more than a small shop misses.</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><b>Job details texted to you.</b> Name, address, the problem and how urgent.</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><b>Text back in seconds</b> for anyone who hangs up early.</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><b>A nudge at 20 minutes</b> if you haven't called back.</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span><b>A simple report</b> every month.</span></li></ul><a class="btn sunb" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start free</a></div>
+<div class="of o2"><h3>Want all four jobs done?</h3><p>The Master Plan is calls plus everything else that gets your phone ringing.</p><div class="amt">$397<small>a month</small></div><ul><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Everything in Calls</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>A website, live in 7 days</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>More Google reviews, every one answered</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Local SEO, only in this plan</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>A live dashboard of what we brought in</span></li><li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>14 days free</span></li></ul><a class="btn line" href="/">See the Master Plan</a></div></div><p class="fine">No contract. No per-call fees.</p></div></section>
+
+<section><div class="w split"><div><h2>Questions</h2></div><div><details name="faq"><summary>How do the 14 free days work?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>We answer your missed calls free for 14 days. After that it's $149 a month. Cancel before day 14 and you pay nothing.</p></details><details name="faq"><summary>Do I have to log in to anything or download an app?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. There's no app and no password. We set it up on one short call, and from then on everything comes to you as a text.</p></details><details name="faq"><summary>Do I have to change my phone number?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. You keep your number. You turn on "forward when I don't answer," which is a short code you dial once, and you can turn it off the same way.</p></details><details name="faq"><summary>What if I pick up?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Then we never hear the call. We only answer calls that would have gone to your voicemail.</p></details><details name="faq"><summary>What if the caller hangs up early?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>They get a text back in seconds: sorry we missed you, what can we help with? If they reply, it goes straight to your phone.</p></details><details name="faq"><summary>Does it work after hours?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Your choice. Some shops want every after-hours call caught, others only during the day.</p></details><details name="faq"><summary>Will my customers know it's AI?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>It answers as your business and never claims to be you. If a caller asks, it tells them it's an assistant taking details for you.</p></details><details name="faq"><summary>Do I need Jobber or Housecall Pro?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. It doesn't touch your calendar. It takes the details and you call back to set the time, so it works for shops that run everything off a notebook.</p></details><details name="faq"><summary>What if I miss more than 150 calls in a month?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>That's far more than a small shop misses. If you ever go over, we talk to you first, so your bill never jumps on its own. No per-call fees, no contract.</p></details></div></div></section>
+<section class="fin"><div class="w"><div class="t"><h2>The first shop to answer gets the job</h2><p>Free for 14 days, then $149 a month. No contract.</p><a class="btn sunb" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start free</a></div><div class="r" aria-hidden="true"><i></i><img src="/nitsos-bust.svg" alt="" loading="lazy" width="400" height="417"></div></div></section>
+</main><div class="kf"><span class="key g" aria-hidden="true"></span></div><footer class="nf"><div class="nf-w">
+  <div class="nf-top">
+    <div class="nf-brand">
+      <a href="/" aria-label="Nitso AI home"><svg class="nf-logo" role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#9CC0FF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
+      <p class="nf-tag">Websites, Google reviews, missed-call answering and local SEO for local trades.</p>
+      <div class="nf-contact"><a href="tel:+14257328729">(425) 732-8729</a><br><a href="mailto:peter@nitso.ai">peter@nitso.ai</a></div>
+      <a class="nf-cta" href="sms:+14257328729?&body=Hi%20Peter%2C%20I%27d%20like%20to%20start%20my%2014%20days%20free%20of%20missed%20call%20answering.%20My%20business%20is%3A%20">Start free</a>
+    </div>
+    <div role="navigation" aria-label="Service"><h2>Service</h2><ul>
+      <li><a href="/">Master Plan</a></li>
+      <li><a href="/dashboard-preview/vets-electric/">Live dashboard</a></li>
+      <li><a href="/replies/">Google reviews</a></li>
+      <li><a href="/answer/">Missed call answering</a></li>
+      <li><a href="/replies/#support">Support</a></li>
+      <li><a href="/free-preview/">Free website preview</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Free tools"><h2>Free tools</h2><ul>
+      <li><a href="/google-review-link/">Google review link + QR</a></li>
+      <li><a href="/review-reply-generator/">Review reply generator</a></li>
+      <li><a href="/remove-google-review/">Remove a fake review</a></li>
+      <li><a href="/missed-call-calculator/">Missed call cost calculator</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Compare"><h2>Compare</h2><ul>
+      <li><a href="/vs/nicejob/">Nitso AI vs NiceJob</a></li>
+      <li><a href="/vs/podium/">Nitso AI vs Podium</a></li>
+      <li><a href="/vs/birdeye/">Nitso AI vs Birdeye</a></li>
+    </ul></div>
+    <div role="navigation" aria-label="Company"><h2>Company</h2><ul>
+      <li><a href="/about/">About</a></li>
+      <li><a href="https://nitso.ai/">Founder: Peter Nitso</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/terms/">Terms</a></li>
+      <li><a href="/replies/terms/">Service terms</a></li>
+    </ul></div>
+  </div>
+  <div class="nf-bot"><span>© 2026 Nitso AI LLC · Serving local businesses across the US</span><span>14 days free. No contracts.</span></div>
+</div></footer>
+<script>
+(function(){var c=document.getElementById('demoCard');if(!c)return;
+var sub=c.querySelector('.demo-sub'),line=c.querySelector('.demo-line'),clock=c.querySelector('.demo-clock'),btn=c.querySelector('.demo-btn'),end=c.querySelector('.demo-end');
+var call=null,t0=0,tick=null,mod=null;
+function state(s,msg){c.setAttribute('data-state',s);if(msg)sub.textContent=msg;}
+function stopClock(){clearInterval(tick);tick=null;c.classList.remove('talking');}
+function esc(s){return String(s).replace(/[&<>"]/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]})}
+var ui={status:function(s){if(s==='live'){state('live','Listening. Go ahead and talk.');t0=Date.now();tick=setInterval(function(){var x=Math.floor((Date.now()-t0)/1000);clock.textContent=Math.floor(x/60)+':'+('0'+x%60).slice(-2)},500)}},
+talking:function(on){c.classList.toggle('talking',on);if(c.getAttribute('data-state')==='live')sub.textContent=on?'Pipe Pros is talking':'Listening. Go ahead and talk.'},
+line:function(role,text){line.innerHTML='<i>'+(role==='agent'?'Pipe Pros':'You')+'</i>'+esc(text.length>140?'\u2026'+text.slice(-140):text)},
+ended:function(){stopClock();call=null;if(c.getAttribute('data-state')!=='error'){state('ended','Call ended. That\'s what your customers would hear.');btn.textContent='Call again';btn.focus()}},
+error:function(e){stopClock();call=null;var m=(e&&e.message||'')+'';state('error',/permission|denied|NotAllowed/i.test(m)?'Your microphone is blocked. Allow it in your browser and try again.':'Couldn\'t connect. Try again in a moment.');btn.textContent='Try again'}};
+btn.addEventListener('click',function(){if(call)return;state('connecting','Connecting\u2026');line.textContent='';clock.textContent='0:00';
+(mod||(mod=import('/answer/retell-demo.js'))).then(function(m){call=m.startDemo({key:c.getAttribute('data-key'),agent:c.getAttribute('data-agent')},ui);end.focus()}).catch(function(e){mod=null;ui.error(e)})});
+end.addEventListener('click',function(){if(call){call.end()}else{stopClock();state('idle','Missed call answering line')}});
+window.addEventListener('pagehide',function(){if(call)call.end()});})();
+</script></body></html>

@@ -18,7 +18,7 @@ export async function onRequest({ request, env }) {
     const log = (await db.prepare("SELECT * FROM textback_log ORDER BY id DESC LIMIT 20").all()).results;
     return json({ hook: hook?.v || null, clients, log });
   }
-  if (request.method !== "POST") return json({ error: "POST only" }, 405);
+  const body = async () => u.searchParams.get("d") ? JSON.parse(u.searchParams.get("d")) : await request.json();
 
   if (action === "setup_hook") {
     const have = await db.prepare("SELECT v FROM textback_settings WHERE k='hook_id'").first();
@@ -35,7 +35,7 @@ export async function onRequest({ request, env }) {
     return json({ ok: true, hook_id: j.id });
   }
   if (action === "client") {
-    const d = await request.json();
+    const d = await body();
     const num = e164(d.close_number), cell = e164(d.owner_cell);
     if (!d.slug || !d.business || !num || !cell) return json({ error: "need slug, business, close_number, owner_cell" }, 400);
     await db.prepare(`INSERT INTO textback_clients (slug,business,close_number,owner_cell,owner_lead_id,missed_text,quote_text,enabled)
@@ -46,7 +46,7 @@ export async function onRequest({ request, env }) {
     return json({ ok: true });
   }
   if (action === "test_sms") {
-    const d = await request.json();
+    const d = await body();
     return json(await sendSms(env, { from: e164(d.from), to: e164(d.to), lead_id: d.lead_id, text: d.text }));
   }
   return json({ error: "unknown action" }, 400);

@@ -1,0 +1,47 @@
+// Close webhook: a call to a client's Close number that nobody answered gets an instant text back,
+// and the shop owner gets a text with the caller's number. One text-back per caller per client per 12 hours.
+
+import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
+
+const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
+const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
+const ok = (b = { ok: true }) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
+
+export async function onRequestPost({ request, env }) {
+  const raw = await request.text();
+
+  await ensureTables(env.REVIEWS_DB);
+  const key = (await env.REVIEWS_DB.prepare("SELECT v FROM textback_settings WHERE k='hook_key'").first())?.v;
+  if (!key) return new Response("not configured", { status: 503 });
+  const ts = request.headers.get("close-sig-timestamp") || "", sig = request.headers.get("close-sig-hash") || "";
+  if (!ts || !sig || (await hmacHex(key, ts + raw)) !== sig) return new Response("bad signature", { status: 401 });
+
+  let ev; try { ev = JSON.parse(raw).event; } catch { return ok({ ok: false }); }
+  const c = ev?.data;
+  if (!c || ev.object_type !== "activity.call" || c.direction !== "inbound" || !MISSED.has(c.disposition)) return ok({ skipped: true });
+
+  const db = env.REVIEWS_DB; await ensureTables(db);
+  const to = e164(c.local_phone), caller = e164(c.remote_phone);
+  if (!to || !caller) return ok({ skipped: "phones" });
+
+  const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
+  if (!client || caller === client.owner_cell) return ok({ skipped: "no client" });
+
+  // one per call, and at most one per caller per 12 hours
+  const recent = await db.prepare("SELECT 1 FROM textback_log WHERE client_id=? AND phone=? AND kind='missed' AND ok=1 AND at > datetime('now','-12 hours')").bind(client.id, caller).first();
+  const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "missed", caller, c.id).run();
+  if (recent || !claim.meta?.changes) return ok({ skipped: "dupe" });
+
+  const vars = { business: client.business, caller: pretty(caller) };
+  const who = c.lead_id ? { lead_id: c.lead_id, contact_id: c.contact_id } : await leadForPhone(env, caller, `Missed caller ${pretty(caller)} (${client.business})`, `Called ${client.business} and got the missed-call text-back.`);
+  const r1 = await sendSms(env, { from: to, to: caller, text: fill(client.missed_text || DEFAULT_MISSED, vars), ...who });
+
+  let r2 = { ok: false, detail: "no owner lead" };
+  if (client.owner_lead_id) {
+    const t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
+    r2 = await sendSms(env, { from: to, to: client.owner_cell, lead_id: client.owner_lead_id,
+      text: `Missed call from ${pretty(caller)} at ${t}. We texted them back for you. Call them: ${caller}` });
+  }
+  await db.prepare("UPDATE textback_log SET ok=?, detail=? WHERE call_id=?").bind(r1.ok ? 1 : 0, JSON.stringify({ caller: r1.detail, owner: r2.ok }).slice(0, 600), c.id).run();
+  return ok({ ok: r1.ok });
+}

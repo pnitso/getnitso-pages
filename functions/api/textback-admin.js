@@ -1,0 +1,53 @@
+// Admin for text-back. Needs ?token=<TEXTBACK_ADMIN_TOKEN>.
+// GET  ?action=status            -> webhook + clients + last 20 log rows
+// POST ?action=setup_hook        -> registers the Close webhook (once) and stores its signing key
+// POST ?action=client  {slug,business,close_number,owner_cell,owner_lead_id,missed_text?,quote_text?,enabled?} -> add/update a client
+// POST ?action=test_sms {from,to,lead_id,text} -> send one text through Close
+import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
+const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+export async function onRequest({ request, env }) {
+  const u = new URL(request.url);
+  if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) return json({ error: "no" }, 403);
+  const db = env.REVIEWS_DB; await ensureTables(db);
+  const action = u.searchParams.get("action") || "status";
+
+  if (action === "status") {
+    const hook = await db.prepare("SELECT v FROM textback_settings WHERE k='hook_id'").first();
+    const clients = (await db.prepare("SELECT id,slug,business,close_number,owner_cell,owner_lead_id,enabled FROM textback_clients").all()).results;
+    const log = (await db.prepare("SELECT * FROM textback_log ORDER BY id DESC LIMIT 20").all()).results;
+    return json({ hook: hook?.v || null, clients, log });
+  }
+  if (request.method !== "POST") return json({ error: "POST only" }, 405);
+
+  if (action === "setup_hook") {
+    const have = await db.prepare("SELECT v FROM textback_settings WHERE k='hook_id'").first();
+    if (have) return json({ ok: true, already: have.v });
+    const r = await fetch(`${API}/webhook/`, { method: "POST", headers: auth(env), body: JSON.stringify({
+      url: `${u.origin}/api/close-hook`,
+      events: [{ object_type: "activity.call", action: "created" }, { object_type: "activity.call", action: "updated" }] }) });
+    const j = await r.json();
+    if (!r.ok || !j.signature_key) return json({ ok: false, status: r.status, body: j }, 502);
+    await db.batch([
+      db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('hook_id',?)").bind(j.id),
+      db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('hook_key',?)").bind(j.signature_key),
+    ]);
+    return json({ ok: true, hook_id: j.id });
+  }
+  if (action === "client") {
+    const d = await request.json();
+    const num = e164(d.close_number), cell = e164(d.owner_cell);
+    if (!d.slug || !d.business || !num || !cell) return json({ error: "need slug, business, close_number, owner_cell" }, 400);
+    await db.prepare(`INSERT INTO textback_clients (slug,business,close_number,owner_cell,owner_lead_id,missed_text,quote_text,enabled)
+      VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET business=excluded.business, close_number=excluded.close_number,
+      owner_cell=excluded.owner_cell, owner_lead_id=excluded.owner_lead_id, missed_text=excluded.missed_text,
+      quote_text=excluded.quote_text, enabled=excluded.enabled`)
+      .bind(d.slug, d.business, num, cell, d.owner_lead_id || null, d.missed_text || null, d.quote_text || null, d.enabled === false ? 0 : 1).run();
+    return json({ ok: true });
+  }
+  if (action === "test_sms") {
+    const d = await request.json();
+    return json(await sendSms(env, { from: e164(d.from), to: e164(d.to), lead_id: d.lead_id, text: d.text }));
+  }
+  return json({ error: "unknown action" }, 400);
+}

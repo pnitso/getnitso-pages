@@ -4,9 +4,15 @@
 // POST ?action=client  {slug,business,close_number,owner_cell,owner_lead_id,missed_text?,quote_text?,enabled?} -> add/update a client
 // POST ?action=review_client {slug,review_url,sender_name,tz?,review_mode} -> review texts for a client (0 off, 1 test: owner only, 2 live); returns the form link
 // GET  ?action=review_status     -> last 30 review sequences
+// POST ?action=answer_client {slug, mode, cfg:{trades,towns,urgent}, number?} -> missed-call answering for a client (0 off, 1 test: texts only the owner, 2 live)
+// POST ?action=answer_setup      -> creates the Retell agent once (needs RETELL_API_KEY)
+// POST ?action=answer_number {slug, area_code} -> buys that client a number ($2 a month) and connects it
+// GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=test_sms {from,to,lead_id,text} -> send one text through Close
 import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
+import { ensureAnswerTables, totals } from "../_lib/answer.js";
+import { createAgent, buyNumber } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -72,6 +78,40 @@ export async function onRequest({ request, env }) {
   if (action === "review_status") {
     await ensureReviewTables(db);
     return json((await db.prepare("SELECT r.*, c.slug FROM review_texts r JOIN textback_clients c ON c.id=r.client_id ORDER BY r.id DESC LIMIT 30").all()).results);
+  }
+  if (action.startsWith("answer_")) {
+    await ensureReviewTables(db); await ensureAnswerTables(db);
+    if (action === "answer_status") {
+      const now = new Date(), from = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1), out = {};
+      for (const c of (await db.prepare("SELECT id, slug, answer_mode, answer_number FROM textback_clients").all()).results) out[c.slug] = { mode: c.answer_mode, number: c.answer_number, month: await totals(db, c.id, from, Date.now()) };
+      return json({ key: Boolean(env.RETELL_API_KEY), agent: (await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first())?.v || null, clients: out, calls: (await db.prepare("SELECT * FROM answer_calls ORDER BY id DESC LIMIT 30").all()).results });
+    }
+    if (request.method !== "POST") return json({ error: "POST only" }, 405);
+    const hook = "https://getnitso.com/api/answer-hook";
+    try {
+      if (action === "answer_setup") {
+        const have = await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first();
+        if (have) return json({ ok: true, already: have.v });
+        const a = await createAgent(env, { hook, copyFrom: "agent_58da92dbb5d40f57a42c930ed1" });
+        await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_agent',?)").bind(a.agent_id).run();
+        return json({ ok: true, ...a });
+      }
+      const d = await body(), c = await db.prepare("SELECT * FROM textback_clients WHERE slug=?").bind(d.slug || "").first();
+      if (!c) return json({ error: "add the client first" }, 404);
+      if (action === "answer_client") {
+        const mode = [0, 1, 2].includes(d.mode) ? d.mode : c.answer_mode || 0;
+        await db.prepare("UPDATE textback_clients SET answer_mode=?, answer_cfg=?, answer_number=? WHERE id=?").bind(mode, d.cfg ? JSON.stringify(d.cfg) : c.answer_cfg, e164(d.number) || c.answer_number, c.id).run();
+        return json({ ok: true, mode });
+      }
+      if (action === "answer_number") {
+        if (c.answer_number) return json({ ok: true, already: c.answer_number });
+        const agent = (await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first())?.v;
+        if (!agent || !/^[2-9]\d\d$/.test(String(d.area_code))) return json({ error: "need answer_setup first, and an area_code" }, 400);
+        const n = await buyNumber(env, { agent_id: agent, hook, area_code: d.area_code, nickname: c.slug });
+        await db.prepare("UPDATE textback_clients SET answer_number=? WHERE id=?").bind(n.phone_number, c.id).run();
+        return json({ ok: true, number: n.phone_number });
+      }
+    } catch (e) { return json({ error: String(e.message || e) }, 502); }
   }
   if (action === "test_sms") {
     const d = await body();

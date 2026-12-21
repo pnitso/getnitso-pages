@@ -3,6 +3,7 @@
 
 import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
 import { stopForReply } from "../_lib/reviewtexts.js";
+import { ownerReply } from "../_lib/answer.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
@@ -59,6 +60,10 @@ async function forwardReply(env, m) {
   if (!to || !from || !text) return ok({ skipped: "empty" });
   const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
   if (client) await stopForReply(db, client.id, from, text);   // any reply ends the review texts
+  if (client && client.answer_mode && from === client.owner_cell) {   // C, Y or N about a call we answered
+    const once = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,'owner',?,?,1,?)").bind(client.id, from, m.id, text.slice(0, 40)).run();
+    return ok({ owner: once.meta?.changes ? await ownerReply(env, client, text) : "dupe" });
+  }
   if (STOPWORDS.test(text)) return ok({ skipped: "stop" });
   if (!client || from === client.owner_cell) return ok({ skipped: "no client" });
   const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "reply", from, m.id).run();

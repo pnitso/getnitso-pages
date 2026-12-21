@@ -37,6 +37,8 @@ export async function onRequestPost({ request, env }) {
   const r1 = await sendSms(env, { from: to, to: caller, text: fill(client.missed_text || DEFAULT_MISSED, vars), ...who });
 
   let r2 = { ok: false, detail: "no owner lead" };
+  if (!client.owner_lead_id) { client.owner_lead_id = (await leadForPhone(env, client.owner_cell, `${client.business} (owner)`, "Text-back client owner")).lead_id;
+    await db.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run(); }
   if (client.owner_lead_id) {
     const t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
     r2 = await sendSms(env, { from: to, to: client.owner_cell, lead_id: client.owner_lead_id,

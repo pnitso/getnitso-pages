@@ -2,8 +2,11 @@
 // GET  ?action=status            -> webhook + clients + last 20 log rows
 // POST ?action=setup_hook        -> registers the Close webhook (once) and stores its signing key
 // POST ?action=client  {slug,business,close_number,owner_cell,owner_lead_id,missed_text?,quote_text?,enabled?} -> add/update a client
+// POST ?action=review_client {slug,review_url,sender_name,tz?,review_mode} -> review texts for a client (0 off, 1 test: owner only, 2 live); returns the form link
+// GET  ?action=review_status     -> last 30 review sequences
 // POST ?action=test_sms {from,to,lead_id,text} -> send one text through Close
 import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
+import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -53,6 +56,22 @@ export async function onRequest({ request, env }) {
       quote_text=excluded.quote_text, enabled=excluded.enabled`)
       .bind(d.slug, d.business, num, cell, d.owner_lead_id || null, d.missed_text || null, d.quote_text || null, d.enabled === false ? 0 : 1).run();
     return json({ ok: true });
+  }
+  if (action === "review_client") {
+    const d = await body(); await ensureReviewTables(db);
+    const c = await db.prepare("SELECT * FROM textback_clients WHERE slug=?").bind(d.slug || "").first();
+    if (!c) return json({ error: "add the client first" }, 404);
+    const mode = [0, 1, 2].includes(d.review_mode) ? d.review_mode : c.review_mode || 0;
+    const url = d.review_url || c.review_url;
+    if (mode && !/^https:\/\//.test(url || "")) return json({ error: "need review_url" }, 400);
+    const key = c.form_key || newToken(24);
+    await db.prepare("UPDATE textback_clients SET review_mode=?, review_url=?, sender_name=?, tz=?, form_key=? WHERE id=?")
+      .bind(mode, url || null, d.sender_name ?? c.sender_name, d.tz || c.tz || "America/Los_Angeles", key, c.id).run();
+    return json({ ok: true, review_mode: mode, form: `${u.origin}/replies/ask/?k=${key}` });
+  }
+  if (action === "review_status") {
+    await ensureReviewTables(db);
+    return json((await db.prepare("SELECT r.*, c.slug FROM review_texts r JOIN textback_clients c ON c.id=r.client_id ORDER BY r.id DESC LIMIT 30").all()).results);
   }
   if (action === "test_sms") {
     const d = await body();

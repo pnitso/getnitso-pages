@@ -2,6 +2,7 @@
 // and the shop owner gets a text with the caller's number. One text-back per caller per client per 12 hours.
 
 import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
+import { stopForReply } from "../_lib/reviewtexts.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
@@ -55,8 +56,10 @@ async function forwardReply(env, m) {
   if (!m || m.direction !== "inbound") return ok({ skipped: true });
   const db = env.REVIEWS_DB;
   const to = e164(m.local_phone), from = e164(m.remote_phone), text = String(m.text || "").trim();
-  if (!to || !from || !text || STOPWORDS.test(text)) return ok({ skipped: "empty/stop" });
+  if (!to || !from || !text) return ok({ skipped: "empty" });
   const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
+  if (client) await stopForReply(db, client.id, from, text);   // any reply ends the review texts
+  if (STOPWORDS.test(text)) return ok({ skipped: "stop" });
   if (!client || from === client.owner_cell) return ok({ skipped: "no client" });
   const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "reply", from, m.id).run();
   if (!claim.meta?.changes) return ok({ skipped: "dupe" });

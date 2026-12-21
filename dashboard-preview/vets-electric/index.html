@@ -6,7 +6,7 @@
 .w{max-width:1000px;margin:0 auto;padding:0 18px}.pv{background:#FFD54A;text-align:center;font-size:13px;font-weight:600;padding:6px}
 .top{background:#fff;border-bottom:1px solid #E3E9F4}.top .w{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}.top svg{height:20px;width:auto;display:block}.top small{color:#5B6B86;font-size:13px}
 .hd{padding:26px 0 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}h1{font:900 30px Archivo}.hd p{color:#5B6B86;margin-top:4px}
-.seg{display:flex;background:#fff;border:1px solid #E3E9F4;border-radius:10px;padding:3px}.seg button{border:0;background:none;font:600 14px Inter;color:#5B6B86;padding:8px 12px;border-radius:8px;cursor:pointer}.seg button.on{background:#0B2E66;color:#fff}
+.rng{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.cus{display:flex;gap:10px;flex-wrap:wrap}.cus label{font-size:13px;color:#5B6B86;display:flex;align-items:center;gap:6px}.cus input{border:1px solid #E3E9F4;border-radius:8px;padding:7px 8px;font:500 14px Inter;color:#0B2E66}.seg{flex-wrap:wrap;display:flex;background:#fff;border:1px solid #E3E9F4;border-radius:10px;padding:3px}.seg button{border:0;background:none;font:600 14px Inter;color:#5B6B86;padding:8px 12px;border-radius:8px;cursor:pointer}.seg button.on{background:#0B2E66;color:#fff}
 button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offset:2px}
 .hero{margin-top:16px;background:#0B2E66;color:#fff;border-radius:20px;padding:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
 .hero .lbl{color:#FFD54A;font-weight:600;font-size:14px}.big{font:900 clamp(44px,8vw,64px)/1 Archivo;margin:8px 0}.hero .sub{color:#C9D8F2;font-size:15px;line-height:1.5}
@@ -27,8 +27,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offse
 <div class="top"><div class="w"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg><small>Updated live</small></div></div>
 <div class="w">
 <div class="hd"><div><h1>Vets Electric Co.</h1><p>Here's what we did for you, and what it brought in.</p></div>
-<div class="seg" role="group" aria-label="Time range"><button class="on" data-m="1">This month</button><button data-m="3">Last 3 months</button></div></div>
-<div class="hero"><div><div class="lbl">Estimated revenue we helped bring in</div><div class="big" id="rev">$4,140</div><div class="tot"><b id="tot">$10,980</b> brought in since you joined in September</div><div class="sub"><span id="jobs">23</span> calls and quote requests that would have been missed or never come in, at your numbers.</div><span class="roi" id="roi">About 10× your $397 plan</span></div>
+<div class="rng"><div class="seg" role="group" aria-label="Time range"><button data-d="7">7 days</button><button class="on" data-d="month">This month</button><button data-d="90">90 days</button><button data-d="all">Since joining</button><button data-d="custom">Custom</button></div>
+<div class="cus" id="cus" hidden><label>From <input type="date" id="from" value="2026-11-01"></label><label>To <input type="date" id="to" value="2026-12-20"></label></div></div></div>
+<div class="hero"><div><div class="lbl">Estimated revenue we helped bring in <span id="per">this month</span></div><div class="big" id="rev">$4,140</div><div class="tot"><b id="tot">$10,980</b> brought in since you joined in September</div><div class="sub"><span id="jobs">23</span> calls and quote requests that would have been missed or never come in, at your numbers.</div><span class="roi" id="roi">About 10× your $397 plan</span></div>
 <div class="est"><h3>Your numbers (change these)</h3><label for="job">Average job</label><input id="job" type="number" value="450" min="0" inputmode="numeric"><label for="rate">How many you win (%)</label><input id="rate" type="number" value="40" min="0" max="100" inputmode="numeric"><p class="f">Estimate = (missed calls we caught + quote requests from your site) × how many you win × your average job. It's an estimate, not money in the bank.</p></div></div>
 <div class="kpis">
 <div class="kpi"><b id="k1">14</b><span>Missed calls answered</span><em>Texted to you in seconds</em></div>
@@ -49,11 +50,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offse
 <div class="box" style="margin-top:14px"><h2>Your website</h2><p class="s">vetselectriccompany.com · live since Dec 9</p><p style="font-size:15px;line-height:1.5;color:#4A5B7A">312 visitors this month · 9 quote requests · 2 new pages added</p></div>
 </div></div></div>
 <script>
-var base={1:{c:14,q:9,r:11},3:{c:38,q:24,r:29}},m=1;
+var JOIN=new Date('2026-09-15'),NOW=new Date('2026-12-20'),RATE={c:.47,q:.3,r:.37},mode='month';
+function days(a,b){return Math.max(1,Math.round((b-a)/864e5)+1)}
+function span(){if(mode==='month')return[new Date('2026-12-01'),NOW,'this month'];if(mode==='all')return[JOIN,NOW,'since you joined'];
+if(mode==='custom'){var f=new Date(document.getElementById('from').value),t=new Date(document.getElementById('to').value);if(isNaN(f)||isNaN(t)||f>t)return[NOW,NOW,'(pick valid dates)'];if(f<JOIN)f=JOIN;return[f,t,f.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+t.toLocaleDateString('en-US',{month:'short',day:'numeric'})]}
+var n=+mode;return[new Date(NOW-(n-1)*864e5),NOW,'in the last '+n+' days']}
 function fmt(n){return '$'+Math.round(n).toLocaleString()}
-function upd(){var d=base[m],j=+document.getElementById('job').value||0,r=Math.min(100,Math.max(0,+document.getElementById('rate').value||0))/100,n=d.c+d.q,rev=n*r*j;
-document.getElementById('k1').textContent=d.c;document.getElementById('k2').textContent=d.q;document.getElementById('k3').textContent=d.r;document.getElementById('jobs').textContent=n;
-document.getElementById('rev').textContent=fmt(rev);document.getElementById('tot').textContent=fmt(61*r*j);var x=rev/(397*m);document.getElementById('roi').textContent=x>=1?'About '+Math.round(x)+'× your $397 plan':'Less than your plan so far';}
-document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});m=+b.dataset.m;upd()}});
-['job','rate'].forEach(function(i){document.getElementById(i).addEventListener('input',upd)});upd();
+function upd(){var s=span(),d=s[0]>s[1]?0:days(s[0],s[1]),c=Math.round(d*RATE.c),q=Math.round(d*RATE.q),rv=Math.round(d*RATE.r),j=+document.getElementById('job').value||0,r=Math.min(100,Math.max(0,+document.getElementById('rate').value||0))/100,n=c+q,rev=n*r*j,all=days(JOIN,NOW),tn=Math.round(all*RATE.c)+Math.round(all*RATE.q);
+document.getElementById('k1').textContent=c;document.getElementById('k2').textContent=q;document.getElementById('k3').textContent=rv;document.getElementById('jobs').textContent=n;document.getElementById('per').textContent=s[2];
+document.getElementById('rev').textContent=fmt(rev);document.getElementById('tot').textContent=fmt(tn*r*j);var months=Math.max(d/30,.25),x=rev/(397*months);document.getElementById('roi').textContent=x>=1?'About '+Math.round(x)+'\u00d7 what you paid for that time':'Less than your plan so far';}
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});mode=b.dataset.d;document.getElementById('cus').hidden=mode!=='custom';upd()}});
+['job','rate','from','to'].forEach(function(i){document.getElementById(i).addEventListener('input',upd)});upd();
 </script></body></html>

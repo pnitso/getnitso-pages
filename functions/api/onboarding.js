@@ -62,6 +62,8 @@ export async function onRequestPost({ request, env }) {
       `Domain: ${d.own_domain ? "already owns one" : `${v("domain_1", 100) || "-"} / ${v("domain_2", 100) || "-"}`}`,
       `Links: FB ${v("facebook", 200) || "-"} | IG ${v("instagram", 200) || "-"} | Yelp ${v("yelp", 200) || "-"} | BBB ${v("bbb", 200) || "-"} | TikTok ${v("tiktok", 200) || "-"}`,
       `Logo: ${d.make_logo ? "make one for them" : "uploading (see file note)"}`,
+      "", `PAST CUSTOMER REVIEW DRIVE: ${d.past_ok ? "approved to email past customers" : "NOT approved, do not email"}`,
+      v("past_customers", 6000) || "(no pasted list; check files note for an uploaded list)",
     ].join("\n");
     const auth = { Authorization: "Basic " + btoa(env.CLOSE_API_KEY + ":"), "Content-Type": "application/json" };
     const api = "https://api.close.com/api/v1";

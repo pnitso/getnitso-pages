@@ -3,7 +3,7 @@
 // GET ?k=<key> serves the file back (links go in the Close note).
 
 const MAX = 15 * 1024 * 1024;
-const OK_TYPES = /^(image\/(jpeg|png|webp|gif|svg\+xml|heic|heif)|application\/pdf)$/;
+const OK_TYPES = /^(image\/(jpeg|png|webp|gif|svg\+xml|heic|heif)|application\/pdf|text\/csv|application\/vnd\.ms-excel|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet)$/;
 
 export async function onRequestPost({ request, env }) {
   const u = new URL(request.url);

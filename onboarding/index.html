@@ -40,14 +40,14 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--blue);box-s
 <div class="wrap">
 <div class="hi"><span class="pill">About 5 minutes</span><h1>Let's set up your website</h1><p>We filled in what we could from your Google listing. Fix anything that's wrong, add the rest, and we build your full site from your answers.</p>
 <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="stepname" id="sn">Step 1 of 5 · You and your business</div></div>
-<form class="card" id="f" novalidate>
+<form class="card" id="f" novalidate><input name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <div class="step on" data-name="You and your business">
 <h2>You and your business</h2><p class="sub">This is who we put on the site and who gets your leads.</p>
 <div class="two"><div><label for="fn">Your first name <b>*</b></label><input id="fn" name="first_name" autocomplete="given-name" required></div><div><label for="ln">Last name <b>*</b></label><input id="ln" name="last_name" autocomplete="family-name" required></div></div>
-<label for="bn">Official business name <b>*</b></label><input id="bn" name="business_name" class="pre" value="Jung's Plumbing" required><div class="note">✓ From your Google listing</div>
+<label for="bn">Official business name <b>*</b></label><input id="bn" name="business_name" required><div class="note" hidden>✓ From your Google listing</div>
 <label for="ph">Phone to text your new leads to <b>*</b> <em>(can be your cell)</em></label><input id="ph" name="lead_phone" type="tel" autocomplete="tel" placeholder="(206) 555-0123" required>
 <label for="em">Email <em>(backup copy of every lead)</em></label><input id="em" name="email" type="email" autocomplete="email">
-<label for="pub">Phone shown on your website</label><input id="pub" name="public_phone" class="pre" value="(206) 545-9005"><div class="note">✓ From your Google listing</div>
+<label for="pub">Phone shown on your website</label><input id="pub" name="public_phone" type="tel"><div class="note" hidden>✓ From your Google listing</div>
 </div>
 <div class="step" data-name="Services and areas">
 <h2>What you do and where</h2><p class="sub">Each service and each town gets its own page on your site, so be specific.</p>
@@ -79,7 +79,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--blue);box-s
 <label>Photos of your work <em>(10 to 25 is ideal)</em></label><div class="drop"><b>Tap to upload photos</b><small>Before and afters, finished jobs, your truck</small><input type="file" name="work_photos" accept="image/*" multiple hidden><div class="thumbs"></div></div>
 <label class="consent"><input type="checkbox" id="ok" name="text_consent" required><span>Text me new leads from my website at the number I gave. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. I agree to the <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.</span></label>
 </div>
-<div class="step" data-name="Done"><div class="done"><div class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>You're all set</h2><p class="sub" style="margin-top:8px">We'll build your full site from your answers and text you the link to look over. (Preview: nothing was sent.)</p></div></div>
+<div class="step" data-name="Done"><div class="done"><div class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>You're all set</h2><p class="sub" style="margin-top:8px">We'll build your full site from your answers and text you the link to look over, usually within a few days.</p><p class="sub" id="upmsg" style="margin-top:6px"></p></div></div>
 <div class="nav" id="nav"><button type="button" class="btn back" id="bk" hidden>Back</button><button type="button" class="btn go" id="nx">Next</button></div>
 <p class="saved" id="sv_msg">Your answers save as you go, so you can finish later.</p>
 </form></div>
@@ -92,7 +92,26 @@ hb.addEventListener('change',function(e){if(e.target.type==='checkbox'){var r=e.
 function show(n){steps[i].classList.remove('on');i=n;steps[i].classList.add('on');bars.forEach(function(b,k){b.classList.toggle('on',k<=Math.min(i,4))});
 sn.textContent=i<5?'Step '+(i+1)+' of 5 · '+steps[i].dataset.name:'Done';bk.hidden=i===0||i===5;nx.hidden=i===5;nx.textContent=i===4?'Send my answers':'Next';document.getElementById('sv_msg').hidden=i===5;window.scrollTo({top:0,behavior:'smooth'})}
 function valid(){var bad=null;steps[i].querySelectorAll('[required]').forEach(function(x){var ok=x.type==='checkbox'?x.checked:x.value.trim();x.style.borderColor=ok?'':'#C2410C';if(!ok&&!bad)bad=x});if(bad){bad.focus();return false}return true}
-nx.onclick=function(){if(valid())show(i+1)};bk.onclick=function(){show(i-1)};
+nx.onclick=function(){if(!valid())return;if(i===4)send();else show(i+1)};
+var slug=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+function pre(el,v){if(!v||el.value)return;el.value=v;el.classList.add('pre');var n=el.nextElementSibling;if(n&&n.classList.contains('note'))n.hidden=false}
+if(slug)fetch('/onboarding/c/'+slug+'.json').then(function(r){return r.ok?r.json():null}).then(function(c){if(!c)return;pre(f.elements.business_name,c.name);pre(f.elements.public_phone,c.phone);
+if(c.city&&!f.elements.areas.value){f.elements.areas.value=c.city;f.elements.areas.dispatchEvent(new Event('input'))}
+if(c.hours&&Object.keys(c.hours).length)H.forEach(function(h){var t=c.hours[h[0]],cb=f.elements[h[0]+'_closed'];cb.checked=!t;f.elements[h[0]+'_open'].value=t?t[0]:'';f.elements[h[0]+'_close'].value=t?t[1]:'';f.elements[h[0]+'_open'].disabled=f.elements[h[0]+'_close'].disabled=!t})}).catch(function(){});
+function shrink(fl){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp|heic|heif)$/.test(fl.type)||fl.size<600000)return ok(fl);var im=new Image();im.onload=function(){var m=2000,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){ok(b||fl)},'image/jpeg',.85)};im.onerror=function(){ok(fl)};im.src=URL.createObjectURL(fl)})}
+function send(){var E=f.elements,o={slug:slug,company_site:E.company_site.value,badges:[],hours:{}};
+['first_name','last_name','business_name','lead_phone','email','public_phone','services','areas','years','license','about','never_say','domain_1','domain_2','facebook','instagram','yelp','bbb','tiktok'].forEach(function(k){o[k]=E[k].value});
+o.own_domain=E.own_domain.checked;o.make_logo=E.make_logo.checked;o.text_consent=E.text_consent.checked;o.consent_text=document.querySelector('.consent span').textContent;
+document.querySelectorAll('.chip[aria-pressed=true]').forEach(function(c){o.badges.push(c.textContent)});
+H.forEach(function(h){var d=h[0];o.hours[d]=E[d+'_closed'].checked?{closed:true}:{open:E[d+'_open'].value,close:E[d+'_close'].value}});
+nx.disabled=true;nx.textContent='Sending…';
+fetch('/api/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(r){
+if(!r.ok)throw 0;try{localStorage.removeItem(K)}catch(e){}show(5);var q=[];
+[['logo','logo'],['team_photo','team'],['work_photos','work']].forEach(function(p){[].slice.call(E[p[0]].files).slice(0,30).forEach(function(fl){q.push([p[1],fl])})});
+if(!q.length||!r.id)return;var um=document.getElementById('upmsg'),done=0;um.textContent='Uploading your photos… keep this page open.';
+(function next(){if(!q.length){fetch('/api/onboarding-file?id='+r.id,{method:'PUT'});um.textContent=done?'✓ '+done+' photo'+(done>1?'s':'')+' uploaded.':'';return}
+var it=q.shift();shrink(it[1]).then(function(b){return fetch('/api/onboarding-file?id='+r.id+'&kind='+it[0],{method:'POST',headers:{'Content-Type':b.type||'image/jpeg'},body:b})}).then(function(x){if(x.ok)done++;um.textContent='Uploading your photos… '+done+' done. Keep this page open.'}).catch(function(){}).then(next)})()
+}).catch(function(){nx.disabled=false;nx.textContent='Send my answers';alert('That didn\'t go through. Check your connection and tap Send again.')})}bk.onclick=function(){show(i-1)};
 function cnt(id,out,min,max){var t=document.getElementById(id),o=document.getElementById(out);t.addEventListener('input',function(){var n=t.value.split('\n').filter(function(x){return x.trim()}).length;o.textContent=n+' of '+(min?min+'–':'')+max;o.style.color=n>max?'#C2410C':''})}
 cnt('sv','svc',4,10);cnt('ar','arc',0,14);
 document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')}});

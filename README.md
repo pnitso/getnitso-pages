@@ -1,5 +1,7 @@
 # getnitso-pages
 
+**Read first:** the Nitso AI operations manual (https://claude.ai/artifact/ERgxxK3P84ZqMCsyEzNU4E) is the source of truth for plans, prices, guarantees, delivery and sending rules. Check it before changing any price, plan or promise on this site, and update it when one changes.
+
 One-page summaries sent to prospects with their free preview site, served at getnitso.com/<business-slug>.
 
 - Each prospect gets a folder: `<business-slug>/index.html`, made from `_template/prospect.html`.

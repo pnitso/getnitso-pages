@@ -45,7 +45,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--blue);box-s
 <h2>You and your business</h2><p class="sub">This is who we put on the site and who gets your leads.</p>
 <div class="two"><div><label for="fn">Your first name <b>*</b></label><input id="fn" name="first_name" autocomplete="given-name" required></div><div><label for="ln">Last name <b>*</b></label><input id="ln" name="last_name" autocomplete="family-name" required></div></div>
 <label for="bn">Official business name <b>*</b></label><input id="bn" name="business_name" required><div class="note" hidden>✓ From your Google listing</div>
-<label for="ph">Phone to text your new leads to <b>*</b> <em>(can be your cell)</em></label><input id="ph" name="lead_phone" type="tel" autocomplete="tel" placeholder="(206) 555-0123" required>
+<label for="ph">Phone to text your new leads to <b>*</b> <em>(can be your cell)</em></label><input id="ph" name="lead_phone" type="tel" autocomplete="tel" placeholder="(206) 555-0123" required><div class="note" id="phmsg" hidden style="color:#C2410C">Enter a 10-digit phone number.</div>
 <label for="em">Email <em>(backup copy of every lead)</em></label><input id="em" name="email" type="email" autocomplete="email">
 <label for="pub">Phone shown on your website</label><input id="pub" name="public_phone" type="tel"><div class="note" hidden>✓ From your Google listing</div>
 </div>
@@ -91,7 +91,7 @@ H.forEach(function(h){var c=!h[1];hb.insertAdjacentHTML('beforeend','<span>'+h[0
 hb.addEventListener('change',function(e){if(e.target.type==='checkbox'){var r=e.target.name.split('_')[0];f.querySelectorAll('[name^='+r+'_o],[name^='+r+'_c]').forEach(function(x){if(x.type==='time')x.disabled=e.target.checked})}});
 function show(n){steps[i].classList.remove('on');i=n;steps[i].classList.add('on');bars.forEach(function(b,k){b.classList.toggle('on',k<=Math.min(i,4))});
 sn.textContent=i<5?'Step '+(i+1)+' of 5 · '+steps[i].dataset.name:'Done';bk.hidden=i===0||i===5;nx.hidden=i===5;nx.textContent=i===4?'Send my answers':'Next';document.getElementById('sv_msg').hidden=i===5;window.scrollTo({top:0,behavior:'smooth'})}
-function valid(){var bad=null;steps[i].querySelectorAll('[required]').forEach(function(x){var ok=x.type==='checkbox'?x.checked:x.value.trim();x.style.borderColor=ok?'':'#C2410C';if(!ok&&!bad)bad=x});if(bad){bad.focus();return false}return true}
+function valid(){var bad=null;steps[i].querySelectorAll('[required]').forEach(function(x){var ok=x.type==='checkbox'?x.checked:x.value.trim();if(ok&&x.name==='lead_phone'){var dg=x.value.replace(/\D/g,'');if(dg.length===11&&dg[0]==='1')dg=dg.slice(1);ok=dg.length===10;var m=document.getElementById('phmsg');if(m)m.hidden=ok}x.style.borderColor=ok?'':'#C2410C';if(!ok&&!bad)bad=x});if(bad){bad.focus();return false}return true}
 nx.onclick=function(){if(!valid())return;if(i===4)send();else show(i+1)};
 var slug=(new URLSearchParams(location.search).get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 function pre(el,v){if(!v||el.value)return;el.value=v;el.classList.add('pre');var n=el.nextElementSibling;if(n&&n.classList.contains('note'))n.hidden=false}
@@ -106,12 +106,12 @@ document.querySelectorAll('.chip[aria-pressed=true]').forEach(function(c){o.badg
 H.forEach(function(h){var d=h[0];o.hours[d]=E[d+'_closed'].checked?{closed:true}:{open:E[d+'_open'].value,close:E[d+'_close'].value}});
 nx.disabled=true;nx.textContent='Sending…';
 fetch('/api/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(r){
-if(!r.ok)throw 0;try{localStorage.removeItem(K)}catch(e){}show(5);var q=[];
+if(!r.ok)throw r.error||'x';try{localStorage.removeItem(K)}catch(e){}show(5);var q=[];
 [['logo','logo'],['team_photo','team'],['work_photos','work']].forEach(function(p){[].slice.call(E[p[0]].files).slice(0,30).forEach(function(fl){q.push([p[1],fl])})});
 if(!q.length||!r.id)return;var um=document.getElementById('upmsg'),done=0;um.textContent='Uploading your photos… keep this page open.';
 (function next(){if(!q.length){fetch('/api/onboarding-file?id='+r.id,{method:'PUT'});um.textContent=done?'✓ '+done+' photo'+(done>1?'s':'')+' uploaded.':'';return}
 var it=q.shift();shrink(it[1]).then(function(b){return fetch('/api/onboarding-file?id='+r.id+'&kind='+it[0],{method:'POST',headers:{'Content-Type':b.type||'image/jpeg'},body:b})}).then(function(x){if(x.ok)done++;um.textContent='Uploading your photos… '+done+' done. Keep this page open.'}).catch(function(){}).then(next)})()
-}).catch(function(){nx.disabled=false;nx.textContent='Send my answers';alert('That didn\'t go through. Check your connection and tap Send again.')})}bk.onclick=function(){show(i-1)};
+}).catch(function(e){nx.disabled=false;nx.textContent='Send my answers';var m={missing_fields:'Something required is missing. Check your name, business name and a 10-digit phone on step 1.',save_failed:'Our server hiccuped saving that. Tap Send again.'};alert(m[e]||'That didn\'t go through. Check your connection and tap Send again.')})}bk.onclick=function(){show(i-1)};
 function cnt(id,out,min,max){var t=document.getElementById(id),o=document.getElementById(out);t.addEventListener('input',function(){var n=t.value.split('\n').filter(function(x){return x.trim()}).length;o.textContent=n+' of '+(min?min+'–':'')+max;o.style.color=n>max?'#C2410C':''})}
 cnt('sv','svc',4,10);cnt('ar','arc',0,14);
 document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')}});

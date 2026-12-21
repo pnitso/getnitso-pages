@@ -34,6 +34,15 @@ export async function onRequest({ request, env }) {
     ]);
     return json({ ok: true, hook_id: j.id });
   }
+  if (action === "update_hook") {
+    const id = (await db.prepare("SELECT v FROM textback_settings WHERE k='hook_id'").first())?.v;
+    if (!id) return json({ error: "no hook" }, 400);
+    const r = await fetch(`${API}/webhook/${id}/`, { method: "PUT", headers: auth(env), body: JSON.stringify({
+      events: [{ object_type: "activity.call", action: "created" }, { object_type: "activity.call", action: "updated" },
+               { object_type: "activity.sms", action: "created" }] }) });
+    const j = await r.json();
+    return json({ ok: r.ok, events: j.events, status: j.status });
+  }
   if (action === "client") {
     const d = await body();
     const num = e164(d.close_number), cell = e164(d.owner_cell);

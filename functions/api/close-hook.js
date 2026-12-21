@@ -18,6 +18,7 @@ export async function onRequestPost({ request, env }) {
 
   let ev; try { ev = JSON.parse(raw).event; } catch { return ok({ ok: false }); }
   const c = ev?.data;
+  if (ev?.object_type === "activity.sms") return forwardReply(env, c);
   if (!c || ev.object_type !== "activity.call" || c.direction !== "inbound" || !MISSED.has(c.disposition)) return ok({ skipped: true });
 
   const db = env.REVIEWS_DB; await ensureTables(db);
@@ -46,4 +47,23 @@ export async function onRequestPost({ request, env }) {
   }
   await db.prepare("UPDATE textback_log SET ok=?, detail=? WHERE call_id=?").bind(r1.ok ? 1 : 0, JSON.stringify({ caller: r1.detail, owner: r2.ok }).slice(0, 600), c.id).run();
   return ok({ ok: r1.ok });
+}
+
+// A customer texted a client's number (usually replying to the text-back): forward it to the owner's cell.
+const STOPWORDS = /^(stop|stopall|unsubscribe|cancel|end|quit|start|yes|unstop|help)$/i;
+async function forwardReply(env, m) {
+  if (!m || m.direction !== "inbound") return ok({ skipped: true });
+  const db = env.REVIEWS_DB;
+  const to = e164(m.local_phone), from = e164(m.remote_phone), text = String(m.text || "").trim();
+  if (!to || !from || !text || STOPWORDS.test(text)) return ok({ skipped: "empty/stop" });
+  const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
+  if (!client || from === client.owner_cell) return ok({ skipped: "no client" });
+  const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "reply", from, m.id).run();
+  if (!claim.meta?.changes) return ok({ skipped: "dupe" });
+  if (!client.owner_lead_id) { client.owner_lead_id = (await leadForPhone(env, client.owner_cell, `${client.business} (owner)`, "Text-back client owner")).lead_id;
+    await db.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run(); }
+  const r = await sendSms(env, { from: to, to: client.owner_cell, lead_id: client.owner_lead_id,
+    text: `Text from ${pretty(from)}: "${text.slice(0, 400)}" Call or text them: ${from}` });
+  await db.prepare("UPDATE textback_log SET ok=?, detail=? WHERE call_id=?").bind(r.ok ? 1 : 0, r.detail.slice(0, 300), m.id).run();
+  return ok({ ok: r.ok });
 }

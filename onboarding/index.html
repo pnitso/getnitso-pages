@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Set up your website | Nitso AI</title><link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBFAF6;--ink:#0B2E66;--mute:#3D5A8A;--line:#D6E2F3;--gold:#FFD54A;--blue:#1450BF;--ok:#14804A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.top{max-width:760px;margin:0 auto;padding:22px 20px 0;display:flex;align-items:center;justify-content:space-between}.top .logo svg{height:26px;width:auto}.top small{color:var(--mute)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 20px 80px}
+.hi{background:var(--ink);color:#fff;border-radius:22px;padding:26px 26px 22px;margin-bottom:20px;position:relative;overflow:hidden}
+.hi h1{font-size:clamp(26px,4.4vw,36px);font-weight:800}.hi p{margin:8px 0 0;color:#C9D8F2}.hi .pill{display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.prog{display:flex;gap:6px;margin:18px 0 6px}.prog i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.18);transition:background .3s}.prog i.on{background:var(--gold)}
+.stepname{font-size:13px;color:#C9D8F2}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.card h2{font-size:24px}.card .sub{color:var(--mute);margin:4px 0 18px}
+.step{display:none;animation:in .35s cubic-bezier(.2,.7,.2,1)}.step.on{display:block}@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}label em{font-style:normal;font-weight:500;color:var(--mute)}label b{color:#C2410C}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:#F7FAFF;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px rgba(20,80,191,.15)}
+.pre{background:#F2F7EE;border-color:#BFE3C7}.note{font-size:13px;color:var(--ok);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{margin-top:16px}
+.cnt{font-size:13px;color:var(--mute);text-align:right;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;user-select:none;transition:all .15s}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.chip:focus-visible{outline:3px solid #93C5FD}
+.hrs{display:grid;grid-template-columns:70px 1fr 1fr auto;gap:8px 10px;align-items:center}.hrs span{font-weight:600}.hrs label{margin:0;font-weight:500;font-size:14px;display:flex;gap:6px;align-items:center}.hrs input[type=checkbox]{width:auto}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;background:#F7FAFF;cursor:pointer;transition:border-color .15s}.drop:hover{border-color:var(--blue)}.drop b{display:block}.drop small{color:var(--mute)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.or{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px}.or input{width:auto}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
+.btn{font:700 16px Inter;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;transition:transform .12s,background .15s;min-height:48px}
+.btn:active{transform:scale(.97)}.go{background:var(--blue);color:#fff;margin-left:auto}.go:hover{background:#0F43A3}.back{background:#EEF3FB;color:var(--ink)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);margin-top:18px}.consent input{width:auto;margin-top:4px}
+.saved{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.done{text-align:center;padding:30px 10px}.done .ck{width:64px;height:64px;border-radius:50%;background:#E7F6EC;display:grid;place-items:center;margin:0 auto 14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}.hrs{grid-template-columns:48px 1fr 1fr;}.hrs label{grid-column:2/4}.card{padding:20px}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}}
+</style></head><body>
+<div class="top"><a class="logo" href="/" aria-label="Nitso AI"><svg role="img" aria-label="Nitso AI" viewBox="0 0 486 100"><path d="M7.5 92.5V7.5L65.5 92.5V7.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><path d="M95.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M125.5 7.5H187.5M156.5 7.5V92.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square"/><path d="M275.5 23.5V7.5H217.5V50H275.5V92.5H217.5V76.5" fill="none" stroke="#0B2E66" stroke-width="15" stroke-linecap="square" stroke-linejoin="bevel"/><circle cx="346" cy="50" r="42.5" fill="none" stroke="#1450BF" stroke-width="15"/><circle cx="346" cy="50" r="17" fill="#FFC72C"/><rect x="416" y="44" width="70" height="56" rx="10" fill="#FFC72C"/><path d="M428 90L438 54L448 90M431.5 78H444.5M462 54V90" fill="none" stroke="#0B2E66" stroke-width="7" stroke-linecap="square" stroke-linejoin="bevel"/></svg></a>
+<small>Website setup</small></div>
+<div class="wrap">
+<div class="hi"><span class="pill">About 5 minutes</span><h1>Let's set up your website</h1><p>We filled in what we could from your Google listing. Fix anything that's wrong, add the rest, and we build your full site from your answers.</p>
+<div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="stepname" id="sn">Step 1 of 5 · You and your business</div></div>
+<form class="card" id="f" novalidate>
+<div class="step on" data-name="You and your business">
+<h2>You and your business</h2><p class="sub">This is who we put on the site and who gets your leads.</p>
+<div class="two"><div><label for="fn">Your first name <b>*</b></label><input id="fn" name="first_name" autocomplete="given-name" required></div><div><label for="ln">Last name <b>*</b></label><input id="ln" name="last_name" autocomplete="family-name" required></div></div>
+<label for="bn">Official business name <b>*</b></label><input id="bn" name="business_name" class="pre" value="Jung's Plumbing" required><div class="note">✓ From your Google listing</div>
+<label for="ph">Phone to text your new leads to <b>*</b> <em>(can be your cell)</em></label><input id="ph" name="lead_phone" type="tel" autocomplete="tel" placeholder="(206) 555-0123" required>
+<label for="em">Email <em>(backup copy of every lead)</em></label><input id="em" name="email" type="email" autocomplete="email">
+<label for="pub">Phone shown on your website</label><input id="pub" name="public_phone" class="pre" value="(206) 545-9005"><div class="note">✓ From your Google listing</div>
+</div>
+<div class="step" data-name="Services and areas">
+<h2>What you do and where</h2><p class="sub">Each service and each town gets its own page on your site, so be specific.</p>
+<label for="sv">Your services, one per line <b>*</b> <em>(4 to 10)</em></label><textarea id="sv" name="services" rows="6" placeholder="Drain cleaning&#10;Water heater repair&#10;Leak repair&#10;Sewer line inspection" required></textarea><div class="cnt" id="svc">0 of 4–10</div>
+<label for="ar">Your main city first, then the areas you serve, one per line <b>*</b> <em>(up to 14)</em></label><textarea id="ar" name="areas" rows="5" placeholder="Seattle&#10;Shoreline&#10;Lake Forest Park" required></textarea><div class="cnt" id="arc">0 of 14</div>
+<div class="two"><div><label for="yr">Years in business <em>(optional)</em></label><input id="yr" name="years" inputmode="numeric" placeholder="e.g. 12"></div><div><label for="lic">License number <em>(optional)</em></label><input id="lic" name="license" placeholder="e.g. JUNGSPL123AB"></div></div>
+</div>
+<div class="step" data-name="What makes you different">
+<h2>Show yourself off</h2><p class="sub">Tap everything that's true. These become badges on your site. Skip anything that isn't.</p>
+<div class="chips" id="chips" role="group" aria-label="Badges">
+<button type="button" class="chip" aria-pressed="false">Licensed</button><button type="button" class="chip" aria-pressed="false">Insured</button><button type="button" class="chip" aria-pressed="false">Bonded</button><button type="button" class="chip" aria-pressed="false">Family-owned</button><button type="button" class="chip" aria-pressed="false">Veteran-owned</button><button type="button" class="chip" aria-pressed="false">Woman-owned</button><button type="button" class="chip" aria-pressed="false">24/7 emergency</button><button type="button" class="chip" aria-pressed="false">Free estimates</button><button type="button" class="chip" aria-pressed="false">Financing available</button><button type="button" class="chip" aria-pressed="false">Warranty on work</button><button type="button" class="chip" aria-pressed="false">Upfront pricing</button><button type="button" class="chip" aria-pressed="false">Se habla español</button></div>
+<label for="ab">About you, in 3 to 5 quick bullets <b>*</b> <em>(how you got started, what you care about)</em></label><textarea id="ab" name="about" rows="5" placeholder="Started the business in 2014 after 10 years working for a big outfit&#10;I still go out on jobs myself&#10;We treat every house like it's our mom's"></textarea>
+<label for="nv">Anything we should never say on your site? <em>(optional)</em></label><textarea id="nv" name="never_say" rows="2" placeholder="e.g. don't mention commercial work, we don't do it anymore"></textarea>
+</div>
+<div class="step" data-name="Hours, domain and links">
+<h2>Hours, web address and links</h2><p class="sub">Hours are filled in from Google. Change anything that's off.</p>
+<div class="hrs" id="hrs"></div>
+<label for="d1">Web address you'd like <em>(give 2 options in case one's taken)</em></label><div class="two" style="margin-top:-6px"><div><input id="d1" name="domain_1" placeholder="jungsplumbing.com"></div><div><input id="d2" name="domain_2" placeholder="jungsplumbingseattle.com"></div></div>
+<div class="or"><input type="checkbox" id="own" name="own_domain"><label for="own" style="margin:0;font-weight:500">I already own a web address</label></div>
+<label for="fb">Facebook page <em>(optional)</em></label><input id="fb" name="facebook" type="url" placeholder="facebook.com/yourbusiness">
+<div class="two"><div><label for="ig">Instagram <em>(optional)</em></label><input id="ig" name="instagram" type="url" placeholder="instagram.com/yourbusiness"></div><div><label for="yp">Yelp <em>(optional)</em></label><input id="yp" name="yelp" type="url" placeholder="yelp.com/biz/yourbusiness"></div></div>
+<div class="two"><div><label for="bbb">BBB <em>(optional)</em></label><input id="bbb" name="bbb" type="url"></div><div><label for="tt">TikTok <em>(optional)</em></label><input id="tt" name="tiktok" type="url"></div></div>
+</div>
+<div class="step" data-name="Logo and photos">
+<h2>Logo and photos</h2><p class="sub">Real photos of your work win jobs. Phone photos are perfect.</p>
+<label>Your logo</label><div class="drop" data-for="logo"><b>Tap to upload your logo</b><small>PNG, JPG, SVG or PDF</small><input type="file" name="logo" accept="image/*,.pdf,.svg" hidden><div class="thumbs"></div></div>
+<div class="or"><input type="checkbox" id="mk" name="make_logo"><label for="mk" style="margin:0;font-weight:500">I don't have one. Make me a simple logo.</label></div>
+<label>A photo of you or your team <em>(customers like to see who's coming)</em></label><div class="drop"><b>Tap to upload</b><small>One good photo is enough</small><input type="file" name="team_photo" accept="image/*" hidden><div class="thumbs"></div></div>
+<label>Photos of your work <em>(10 to 25 is ideal)</em></label><div class="drop"><b>Tap to upload photos</b><small>Before and afters, finished jobs, your truck</small><input type="file" name="work_photos" accept="image/*" multiple hidden><div class="thumbs"></div></div>
+<label class="consent"><input type="checkbox" id="ok" name="text_consent" required><span>Text me new leads from my website at the number I gave. I can reply STOP anytime. I agree to the <a href="/terms/">terms</a>.</span></label>
+</div>
+<div class="step" data-name="Done"><div class="done"><div class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>You're all set</h2><p class="sub" style="margin-top:8px">We'll build your full site from your answers and text you the link to look over. (Preview: nothing was sent.)</p></div></div>
+<div class="nav" id="nav"><button type="button" class="btn back" id="bk" hidden>Back</button><button type="button" class="btn go" id="nx">Next</button></div>
+<p class="saved" id="sv_msg">Your answers save as you go, so you can finish later.</p>
+</form></div>
+<script>
+(function(){
+var steps=[].slice.call(document.querySelectorAll('.step')),i=0,bars=document.querySelectorAll('.prog i'),nx=document.getElementById('nx'),bk=document.getElementById('bk'),sn=document.getElementById('sn'),f=document.getElementById('f');
+var H=[['Mon','09:00','17:00'],['Tue','09:00','17:00'],['Wed','09:00','17:00'],['Thu','09:00','17:00'],['Fri','09:00','17:00'],['Sat','',''],['Sun','','']],hb=document.getElementById('hrs');
+H.forEach(function(h){var c=!h[1];hb.insertAdjacentHTML('beforeend','<span>'+h[0]+'</span><input type="time" name="'+h[0]+'_open" value="'+h[1]+'" class="pre"'+(c?' disabled':'')+'><input type="time" name="'+h[0]+'_close" value="'+h[2]+'" class="pre"'+(c?' disabled':'')+'><label><input type="checkbox" name="'+h[0]+'_closed"'+(c?' checked':'')+'> Closed</label>')});
+hb.addEventListener('change',function(e){if(e.target.type==='checkbox'){var r=e.target.name.split('_')[0];f.querySelectorAll('[name^='+r+'_o],[name^='+r+'_c]').forEach(function(x){if(x.type==='time')x.disabled=e.target.checked})}});
+function show(n){steps[i].classList.remove('on');i=n;steps[i].classList.add('on');bars.forEach(function(b,k){b.classList.toggle('on',k<=Math.min(i,4))});
+sn.textContent=i<5?'Step '+(i+1)+' of 5 · '+steps[i].dataset.name:'Done';bk.hidden=i===0||i===5;nx.hidden=i===5;nx.textContent=i===4?'Send my answers':'Next';document.getElementById('sv_msg').hidden=i===5;window.scrollTo({top:0,behavior:'smooth'})}
+function valid(){var bad=null;steps[i].querySelectorAll('[required]').forEach(function(x){var ok=x.type==='checkbox'?x.checked:x.value.trim();x.style.borderColor=ok?'':'#C2410C';if(!ok&&!bad)bad=x});if(bad){bad.focus();return false}return true}
+nx.onclick=function(){if(valid())show(i+1)};bk.onclick=function(){show(i-1)};
+function cnt(id,out,min,max){var t=document.getElementById(id),o=document.getElementById(out);t.addEventListener('input',function(){var n=t.value.split('\n').filter(function(x){return x.trim()}).length;o.textContent=n+' of '+(min?min+'–':'')+max;o.style.color=n>max?'#C2410C':''})}
+cnt('sv','svc',4,10);cnt('ar','arc',0,14);
+document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')}});
+document.querySelectorAll('.drop').forEach(function(d){var inp=d.querySelector('input'),th=d.querySelector('.thumbs');d.onclick=function(e){if(e.target!==inp)inp.click()};inp.onchange=function(){th.innerHTML='';[].slice.call(inp.files).slice(0,25).forEach(function(fl){if(fl.type.indexOf('image')===0){var im=new Image();im.src=URL.createObjectURL(fl);th.appendChild(im)}});d.querySelector('b').textContent=inp.files.length+' file'+(inp.files.length>1?'s':'')+' added'}});
+var K='nitso_onb';try{var s=JSON.parse(localStorage.getItem(K)||'{}');Object.keys(s).forEach(function(k){var el=f.elements[k];if(el&&el.type!=='file'&&el.type!=='checkbox')el.value=s[k]})}catch(e){}
+f.addEventListener('input',function(){try{var o={};[].slice.call(f.elements).forEach(function(el){if(el.name&&el.type!=='file'&&el.type!=='checkbox')o[el.name]=el.value});localStorage.setItem(K,JSON.stringify(o))}catch(e){}});
+})();
+</script></body></html>

@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   if (!id || !OK_TYPES.test(type) || !env.ONB_FILES) return new Response("bad", { status: 400 });
   const row = await env.REVIEWS_DB.prepare("SELECT files, lead_id, created_at FROM onboarding WHERE id = ?").bind(id).first();
   if (!row) return new Response("no", { status: 404 });
-  if (Date.now() - Date.parse(row.created_at + "Z") > 2 * 3600 * 1000) return new Response("late", { status: 403 });
+  if (Date.now() - Date.parse(row.created_at.replace(" ", "T") + "Z") > 2 * 3600 * 1000) return new Response("late", { status: 403 });
   const files = JSON.parse(row.files || "[]");
   if (files.length >= 40) return new Response("full", { status: 413 });
   const buf = await request.arrayBuffer();

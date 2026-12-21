@@ -10,7 +10,7 @@
 button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offset:2px}
 .hero{margin-top:16px;background:#0B2E66;color:#fff;border-radius:20px;padding:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
 .hero .lbl{color:#FFD54A;font-weight:600;font-size:14px}.big{font:900 clamp(44px,8vw,64px)/1 Archivo;margin:8px 0}.hero .sub{color:#C9D8F2;font-size:15px;line-height:1.5}
-.roi{display:inline-block;margin-top:12px;background:#FFD54A;color:#0B2E66;font-weight:700;border-radius:99px;padding:6px 12px;font-size:14px}
+.tot{color:#fff;font-size:16px;margin:2px 0 10px}.tot b{color:#FFD54A;font:800 20px Archivo}.roi{display:inline-block;margin-top:12px;background:#FFD54A;color:#0B2E66;font-weight:700;border-radius:99px;padding:6px 12px;font-size:14px}
 .est{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:16px}.est h3{font:700 15px Inter;margin-bottom:10px}
 .est label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#C9D8F2;margin:8px 0}.est input{width:92px;border:1px solid rgba(255,255,255,.25);background:#0B2E66;color:#fff;border-radius:8px;padding:8px;font:600 15px Inter;text-align:right}
 .est .f{font-size:12.5px;color:#9FB4D8;margin-top:10px;line-height:1.45}
@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offse
 <div class="w">
 <div class="hd"><div><h1>Vets Electric Co.</h1><p>Here's what we did for you, and what it brought in.</p></div>
 <div class="seg" role="group" aria-label="Time range"><button class="on" data-m="1">This month</button><button data-m="3">Last 3 months</button></div></div>
-<div class="hero"><div><div class="lbl">Estimated revenue we helped bring in</div><div class="big" id="rev">$4,140</div><div class="sub"><span id="jobs">23</span> calls and quote requests that would have been missed or never come in, at your numbers.</div><span class="roi" id="roi">About 10× your $397 plan</span></div>
+<div class="hero"><div><div class="lbl">Estimated revenue we helped bring in</div><div class="big" id="rev">$4,140</div><div class="tot"><b id="tot">$10,980</b> brought in since you joined in September</div><div class="sub"><span id="jobs">23</span> calls and quote requests that would have been missed or never come in, at your numbers.</div><span class="roi" id="roi">About 10× your $397 plan</span></div>
 <div class="est"><h3>Your numbers (change these)</h3><label for="job">Average job</label><input id="job" type="number" value="450" min="0" inputmode="numeric"><label for="rate">How many you win (%)</label><input id="rate" type="number" value="40" min="0" max="100" inputmode="numeric"><p class="f">Estimate = (missed calls we caught + quote requests from your site) × how many you win × your average job. It's an estimate, not money in the bank.</p></div></div>
 <div class="kpis">
 <div class="kpi"><b id="k1">14</b><span>Missed calls answered</span><em>Texted to you in seconds</em></div>
@@ -46,14 +46,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #1450BF;outline-offse
 <div class="r"><span>Competitor C</span><span>+1</span><span>4.8</span></div>
 <p class="note">Live version shows your real top 3 competitors by name.</p></div>
 <div class="box" style="margin-top:14px"><h2>Old reviews being answered</h2><p class="s">12 of 41 old unanswered reviews done. All done by Jan 15.</p><div class="bar"><i></i></div></div>
-<div class="box" style="margin-top:14px"><h2>Your website</h2><p class="s">vetselectricco.com · live since Dec 9</p><p style="font-size:15px;line-height:1.5;color:#4A5B7A">312 visitors this month · 9 quote requests · 2 new pages added</p></div>
+<div class="box" style="margin-top:14px"><h2>Your website</h2><p class="s">vetselectriccompany.com · live since Dec 9</p><p style="font-size:15px;line-height:1.5;color:#4A5B7A">312 visitors this month · 9 quote requests · 2 new pages added</p></div>
 </div></div></div>
 <script>
 var base={1:{c:14,q:9,r:11},3:{c:38,q:24,r:29}},m=1;
 function fmt(n){return '$'+Math.round(n).toLocaleString()}
 function upd(){var d=base[m],j=+document.getElementById('job').value||0,r=Math.min(100,Math.max(0,+document.getElementById('rate').value||0))/100,n=d.c+d.q,rev=n*r*j;
 document.getElementById('k1').textContent=d.c;document.getElementById('k2').textContent=d.q;document.getElementById('k3').textContent=d.r;document.getElementById('jobs').textContent=n;
-document.getElementById('rev').textContent=fmt(rev);var x=rev/(397*m);document.getElementById('roi').textContent=x>=1?'About '+Math.round(x)+'× your $397 plan':'Less than your plan so far';}
+document.getElementById('rev').textContent=fmt(rev);document.getElementById('tot').textContent=fmt(61*r*j);var x=rev/(397*m);document.getElementById('roi').textContent=x>=1?'About '+Math.round(x)+'× your $397 plan':'Less than your plan so far';}
 document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x===b)});m=+b.dataset.m;upd()}});
 ['job','rate'].forEach(function(i){document.getElementById(i).addEventListener('input',upd)});upd();
 </script></body></html>

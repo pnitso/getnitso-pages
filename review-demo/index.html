@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Review request flow (mockup) | Nitso AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:#F4F6FA;color:#0B2E66;-webkit-font-smoothing:antialiased}
+.top{max-width:1040px;margin:0 auto;padding:28px 20px 8px}.top .k{display:inline-block;background:#FFD54A;color:#0B2E66;font-weight:600;font-size:12px;padding:5px 10px;border-radius:99px}
+h1{font-family:Archivo;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:12px 0 8px}.top p{color:#4A5B7A;max-width:640px;line-height:1.5}
+.grid{max-width:1040px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.lab{font-family:Archivo;font-size:15px;margin:0 0 10px;display:flex;gap:8px;align-items:center}.lab b{background:#0B2E66;color:#fff;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.phone{background:#fff;border-radius:34px;border:10px solid #0F172A;box-shadow:0 20px 50px -20px rgba(11,46,102,.35);overflow:hidden;max-width:390px;margin:0 auto}
+.bar{background:#F8FAFC;border-bottom:1px solid #E5E9F2;padding:12px 16px;text-align:center;font-size:13px;color:#475569}.bar strong{display:block;color:#0F172A;font-size:15px}
+.sms{padding:14px 14px 20px;background:#fff}
+.when{text-align:center;font-size:11.5px;color:#94A3B8;margin:14px 0 6px;font-weight:500}
+.bub{background:#E9E9EB;color:#0F172A;padding:10px 13px;border-radius:18px 18px 18px 5px;max-width:86%;font-size:14.5px;line-height:1.4;opacity:0;transform:translateY(8px);transition:.45s cubic-bezier(.2,.8,.2,1)}
+.bub.in{opacity:1;transform:none}.bub a{color:#1450BF}
+.me{background:#1450BF;color:#fff;margin-left:auto;border-radius:18px 18px 5px 18px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:#14804A;background:#E7F6EC;padding:3px 8px;border-radius:99px;margin:6px 0 0 2px}
+.stop{font-size:11.5px;color:#64748B;text-align:center;margin-top:16px;line-height:1.4}
+/* landing */
+.land{padding:26px 22px 24px;min-height:560px}
+.logo{width:56px;height:56px;border-radius:14px;background:#0E5E8A;color:#fff;font-family:Archivo;font-size:22px;display:grid;place-items:center;margin:0 auto 12px}
+.land h2{font-family:Archivo;text-align:center;font-size:24px;line-height:1.15;color:#0F172A}.land .s{text-align:center;color:#475569;margin:8px 0 22px;font-size:15px;line-height:1.45}
+.g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:14px;background:#0F172A;color:#fff;font:600 16px Inter;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.g:hover{box-shadow:0 8px 20px -8px rgba(15,23,42,.5)}.g:active{transform:scale(.97)}
+.stars{color:#FFC72C;letter-spacing:2px;text-align:center;font-size:22px;margin:0 0 14px}
+.or{display:flex;align-items:center;gap:10px;color:#94A3B8;font-size:12.5px;margin:20px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:#E5E9F2}
+.p{width:100%;min-height:52px;border:1.5px solid #CBD5E1;background:#fff;border-radius:14px;font:600 15px Inter;color:#0F172A;cursor:pointer;transition:border-color .2s,transform .15s}.p:hover{border-color:#0F172A}.p:active{transform:scale(.97)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #FFD54A;outline-offset:2px}
+.priv{display:none;margin-top:14px;animation:up .35s ease}.priv.on{display:block}
+.priv textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px;font:15px Inter;min-height:110px;resize:vertical}
+.priv small{display:block;color:#64748B;font-size:12.5px;margin:8px 0 12px;line-height:1.4}
+.ok{display:none;text-align:center;padding:40px 6px;animation:up .35s ease}.ok.on{display:block}.ok .c{width:60px;height:60px;border-radius:50%;background:#E7F6EC;display:grid;place-items:center;margin:0 auto 14px}
+.ok h3{font-family:Archivo;font-size:21px;color:#0F172A}.ok p{color:#475569;margin-top:8px;line-height:1.45}
+.pw{text-align:center;font-size:11.5px;color:#94A3B8;margin-top:26px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.notes{max-width:1040px;margin:6px auto 50px;padding:0 20px}.notes div{background:#fff;border:1px solid #E5E9F2;border-radius:16px;padding:20px 22px}
+.notes h3{font-family:Archivo;font-size:18px;margin-bottom:10px}.notes li{margin:7px 0 7px 18px;line-height:1.5;color:#334155}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bub{opacity:1;transform:none}}
+</style></head><body>
+<div class="top"><span class="k">Mockup · Reviews</span><h1>How a review request works</h1><p>Example: Summit Plumbing fixed Sarah's water heater today. Every customer gets the same Google link, with no star filter. Unhappy customers also get a private way to reach the owner first.</p></div>
+<div class="grid">
+<section><p class="lab"><b>1</b> The 4 texts Sarah gets</p>
+<div class="phone"><div class="bar"><strong>Summit Plumbing</strong>Text message</div><div class="sms" id="sms">
+<p class="when">Today, 2 hours after the job</p>
+<div class="bub">Hi Sarah, it's Mike from Summit Plumbing. Thanks for having us out for the water heater today. Would you leave us a quick Google review? It really helps a small shop like ours: <a href="#land">summitplumbing.com/review</a><br><br>Reply STOP to opt out.</div>
+<p class="when">2 days later</p>
+<div class="bub">Hi Sarah, Mike again. If you've got 30 seconds, a review would mean a lot to our team: <a href="#land">summitplumbing.com/review</a></div>
+<p class="when">4 days later</p>
+<div class="bub">Quick check, Sarah: is the new water heater running OK? If anything's off, just reply here and I'll take care of it. Otherwise a review helps your neighbors find us: <a href="#land">summitplumbing.com/review</a></div>
+<p class="when">7 days later · last one</p>
+<div class="bub">Last ask, promise. Thanks again for choosing Summit Plumbing, Sarah. <a href="#land">summitplumbing.com/review</a></div>
+<div class="bub me" style="margin-top:14px">Done! Left you 5 stars 👍</div>
+<span class="tag" style="float:right">✓ Reviewed, so the texts stop</span><div style="clear:both"></div>
+<p class="stop">Texts stop as soon as she leaves a review, replies, or texts STOP.</p>
+</div></div></section>
+<section id="land"><p class="lab"><b>2</b> The page she lands on (tap it)</p>
+<div class="phone"><div class="bar">summitplumbing.com/review</div><div class="land">
+<div id="main"><div class="logo">SP</div><h2>Thanks for choosing Summit Plumbing, Sarah</h2><p class="s">How did we do? A Google review takes about 30 seconds and helps a small local shop more than you'd think.</p>
+<div class="stars" aria-hidden="true">★★★★★</div>
+<button class="g" id="gbtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Leave a Google review</button>
+<div class="or">or</div>
+<button class="p" id="pbtn">Something not right? Tell Mike directly</button>
+<div class="priv" id="priv"><textarea id="ta" placeholder="What happened? Mike will call you back today."></textarea><small>This goes straight to Mike's phone. You can still leave a Google review anytime.</small><button class="g" id="send">Send to Mike</button></div>
+</div>
+<div class="ok" id="ok"><div class="c"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h3>Thanks, Sarah. Mike's on it.</h3><p>He'll call you back today. If you'd still like to share your experience on Google, <a href="#" id="again" style="color:#1450BF">here's the link</a>.</p></div>
+<p class="pw">Powered by Nitso AI</p>
+</div></div></section></div>
+<div class="notes"><div><h3>Why this is built this way</h3><ul>
+<li><b>No star question first.</b> Google bans sending only happy customers to Google, and that's what the gray form did. Here everyone sees the Google button first.</li>
+<li><b>The private option is offered to everyone, not just unhappy people.</b> That keeps it within the rules, and in practice unhappy customers pick it on their own because it gets their problem fixed faster.</li>
+<li><b>When someone uses the private option, the owner gets a text</b> right away, so he can call and save the customer.</li>
+<li><b>4 texts over 7 days,</b> stopping the moment they review, reply or text STOP. The 4-day text asks "is it running OK?" so unhappy customers reply privately instead of venting on Google.</li>
+<li><b>The link lives on the client's own website</b> (summitplumbing.com/review). If they don't have one, it runs on getnitso.com.</li>
+</ul></div></div>
+<div class="toast" id="t"></div>
+<script>
+(function(){var b=[].slice.call(document.querySelectorAll('.bub'));
+var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){var i=b.indexOf(x.target);setTimeout(function(){x.target.classList.add('in')},i*260);io.unobserve(x.target)}})},{threshold:.3});b.forEach(function(x){io.observe(x)});
+var t=document.getElementById('t');function toast(s){t.textContent=s;t.classList.add('on');clearTimeout(t._);t._=setTimeout(function(){t.classList.remove('on')},2600)}
+document.getElementById('gbtn').onclick=function(){toast('Live version opens Summit\'s Google review box (the g.page link).')};
+document.getElementById('again').onclick=function(e){e.preventDefault();toast('Live version opens Summit\'s Google review box.')};
+document.getElementById('pbtn').onclick=function(){var p=document.getElementById('priv');p.classList.add('on');this.style.display='none';document.getElementById('ta').focus()};
+document.getElementById('send').onclick=function(){document.getElementById('main').style.display='none';document.getElementById('ok').classList.add('on');toast('Mike gets a text: "Sarah (water heater) sent private feedback. Call her."')};
+})();
+</script></body></html>

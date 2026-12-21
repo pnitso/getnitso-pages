@@ -1,0 +1,12 @@
+/* Shared site footer. Change it here and every page updates. */
+.ng,.ng *{box-sizing:border-box}.ng{font:400 16px/1.5 Inter,system-ui,sans-serif;text-align:left;margin:0;padding:0;border:0;max-width:none;width:100%;-webkit-font-smoothing:antialiased}
+.ng ul{list-style:none;margin:0;padding:0}.ng li{margin:0;padding:0}.ng h2{margin:0;text-transform:none}.ng p{margin:0;color:#C9D8F2;font-size:16px}.ng-w{max-width:1208px;margin:0 auto;padding:0 24px}@media (max-width:640px){.ng-w{padding:0 20px}}
+.ng{background:#061B3D;color:#C9D8F2;overflow:hidden}.ng a{color:#fff;text-decoration:none;transition:color .16s cubic-bezier(.2,.7,.2,1)}.ng a:hover{color:#FFD54A}.ng a:focus-visible{outline:3px solid #FFC72C;outline-offset:3px;border-radius:6px}
+.ng .ntop{display:grid;grid-template-columns:minmax(330px,1fr) repeat(4,auto);gap:40px 44px;padding:88px 0 72px}
+.ng .nh{font:800 22px/1.2 Archivo;font-stretch:112%;color:#fff}.ng .np{display:inline-block;font:900 36px/1.1 Archivo;font-stretch:112%;letter-spacing:-.02em;color:#FFD54A!important;margin-top:12px;white-space:nowrap;padding:6px 0}.ng .nb p{margin-top:8px;max-width:32ch}.ng .ne{display:inline-block;padding:10px 0;font-weight:600}
+.ng [role=navigation] h2{font:600 15px Inter,sans-serif;color:#8FB0EA;margin-bottom:8px;letter-spacing:0}.ng li a{display:inline-block;padding:7px 0;font-size:16px;white-space:nowrap}
+.ng .nsc{position:relative;padding-bottom:88px}.ng .nw{display:block;width:100%;height:auto}.ng .nv{position:absolute;left:0;bottom:0;width:100%;height:210px}
+.ng .nsc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:#FFC72C}
+.ng .nbt{background:#04142E;font-size:15px}.ng .nbt .ng-w{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-top:20px;padding-bottom:20px}
+@media (max-width:1180px){.ng .nsc{padding-bottom:56px}.ng .ntop{grid-template-columns:repeat(4,auto);justify-content:space-between}.ng .nb{grid-column:1/-1}}
+@media (max-width:760px){.ng li a{white-space:normal}.ng .ntop{grid-template-columns:1fr 1fr;padding:64px 0 40px;gap:36px 20px}.ng .np{font-size:36px}.ng .nsc{padding-bottom:50px}.ng .nv{height:104px;width:760px;left:calc(50% - 330px)}.ng li a{padding:9px 0}}

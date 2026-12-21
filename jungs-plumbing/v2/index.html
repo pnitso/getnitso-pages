@@ -35,7 +35,20 @@ sec,section{display:block}.sec{padding:84px 0}.k{color:#2563EB;font-weight:700;f
 .stp .ic{width:44px;height:44px;border-radius:12px;background:#2563EB;display:grid;place-items:center;margin-bottom:18px}.stp small{color:#60A5FA;font-weight:700;letter-spacing:.1em}.stp h3{font-size:20px;margin:4px 0 6px}.stp p{margin:0;color:#B8C6DC}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box{background:#fff;border:1px solid #E3EAF3;border-radius:18px;padding:26px}.hrs{display:grid;grid-template-columns:1fr auto;gap:6px 20px;margin-top:12px}
 .end{background:#2563EB;color:#fff;text-align:center}.end h2{margin-bottom:18px}.end .btn{background:#fff;color:#1D4ED8}
-footer{background:#0A1A2F;color:#8EA0BA;padding:26px 0;font-size:14px}
+
+.close{background:#0A1A2F;color:#fff;text-align:center;padding:90px 0;border-top:1px solid rgba(255,255,255,.08)}
+.close .tag{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#60A5FA;margin:0 0 14px}
+.close h2{font-size:clamp(40px,6vw,72px);font-weight:900;margin-bottom:26px}.close .cta{justify-content:center}
+.close blockquote{max-width:620px;margin:40px auto 0;font-size:19px;color:#C9D6EA;font-style:italic}.close cite{display:block;margin-top:10px;font-style:normal;font-size:14px;color:#7F93B2}
+footer{background:#060F1C;color:#8EA0BA;padding:56px 0 0;font-size:15px}
+.fg{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:32px}.fg a,.fg span{display:block;color:#B8C6DC;text-decoration:none;margin:6px 0}.fg a:hover{color:#fff}
+.fh{color:#fff;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.fb{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px}.fb b{color:#fff;font:800 20px Archivo;display:block;margin-bottom:8px}
+.fr i{font-style:normal;color:#FBBF24;letter-spacing:1px}.fr em{font-style:normal;color:#7F93B2}
+.fbt{display:flex;gap:8px;margin-top:14px}.btn.sm{padding:10px 14px;font-size:14px;margin:0}.fb .btn{color:#fff}
+.fhr{display:grid;grid-template-columns:1fr auto;gap:2px 16px}.fhr span{margin:4px 0}
+.fbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);margin-top:44px;padding:20px 24px;font-size:13px;color:#6B7F9C}
+@media(max-width:760px){.fg{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}.close{padding:64px 0}}
 .fab{position:fixed;left:16px;bottom:16px;z-index:9;display:none}
 @media(max-width:980px){.rvs{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){nav a:not(.btn){display:none}.hg,.info{grid-template-columns:1fr}.hero{padding-top:100px}.svs,.rvs{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.sec{padding:60px 0}.fab{display:inline-flex;box-shadow:0 10px 30px -8px rgba(37,99,235,.7)}}
@@ -65,8 +78,18 @@ footer{background:#0A1A2F;color:#8EA0BA;padding:26px 0;font-size:14px}
 <div class="stp"><span class="n">04</span><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><small>STEP 04</small><h3>We fix it</h3><p>Job done, and you're back to normal.</p></div>
 </div></div></section>
 <section class="sec"><div class="w info"><div class="box"><h3>Hours</h3><div class="hrs"><span>Monday–Friday</span><b>9am – 5pm</b><span>Saturday–Sunday</span><b>Closed</b></div></div><div class="box"><h3>Where we work</h3><p>Based in Seattle (98103) and serving the city and nearby.</p><a style="color:#2563EB;font-weight:700" href="https://www.google.com/maps?cid=10563004783292113344">See us on Google →</a></div></div></section>
-<section class="sec end"><div class="w"><h2>Got a plumbing problem?</h2><a class="btn" href="tel:+12065459005">Call (206) 545-9005</a></div></section>
-<footer><div class="w">Jung's Plumbing · Seattle, WA 98103 · (206) 545-9005</div></footer>
+<section class="close"><div class="w">
+<p class="tag">[ Your plumbing job &mdash; status: ready to start ]</p>
+<h2>Jung's Plumbing</h2>
+<div class="cta"><a class="btn" href="#quote">Get free quote</a><a class="btn gh" href="tel:+12065459005">Call (206) 545-9005</a></div>
+<blockquote>&ldquo;Really liked that when we called late at night a live person answered, not a machine, very impressed.&rdquo;<cite>Oscar O. &middot; 5/5 &middot; Google review</cite></blockquote>
+</div></section>
+<footer><div class="w fg">
+<div class="fb"><b>Jung's Plumbing</b><span class="fr"><i>★★★★★</i> 4.5 <em>(6)</em></span><a href="tel:+12065459005">(206) 545-9005</a><span>Seattle, WA 98103</span><div class="fbt"><a class="btn gh sm" href="#quote">Contact</a><a class="btn sm" href="#quote">Get a quote</a></div></div>
+<div><p class="fh">Services</p><a href="#services">Drains and clogs</a><a href="#services">Leaks and pipes</a><a href="#services">Water heaters</a></div>
+<div><p class="fh">Service area</p><span>Seattle</span><span>North Seattle</span><a href="https://www.google.com/maps?cid=10563004783292113344">See us on Google &rarr;</a></div>
+<div><p class="fh">Hours</p><div class="fhr"><span>Mon&ndash;Fri</span><span>9am &ndash; 5pm</span><span>Sat&ndash;Sun</span><span>Closed</span></div></div>
+</div><div class="w fbar"><span>&copy; 2026 Jung's Plumbing</span><span>Website preview by Nitso AI</span></div></footer>
 <a class="btn fab" href="tel:+12065459005">Call (206) 545-9005</a>
 <script>new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{threshold:.15});document.querySelectorAll('.rv,.sc,.stp').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms';window.IO=window.IO||new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');o.unobserve(x.target)}}),{threshold:.15});IO.observe(el)})</script>
 </body></html>

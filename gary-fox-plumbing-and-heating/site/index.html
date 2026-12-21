@@ -48,6 +48,8 @@ footer{background:#060F1C;color:#8EA0BA;padding:56px 0 0;font-size:15px}
 .fbt{display:flex;gap:8px;margin-top:14px}.btn.sm{padding:10px 14px;font-size:14px;margin:0}.fb .btn{color:#fff}
 .fhr{display:grid;grid-template-columns:1fr auto;gap:2px 16px}.fhr span{margin:4px 0}
 .fbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);margin-top:44px;padding:20px 24px;font-size:13px;color:#6B7F9C}
+.hcall{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}.hcall .hs{display:none}header .lg{min-width:0}.lg span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}.lg i{flex-shrink:0}header nav{flex-shrink:0}
+@media(max-width:560px){.hcall .hn{display:none}.hcall .hs{display:inline}.hcall{padding:10px 14px!important;font-size:15px}header .w{gap:12px}.lg{font-size:16px}}
 @media(max-width:760px){.fg{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}.close{padding:64px 0}}
 .fab{position:fixed;left:16px;bottom:16px;z-index:9;display:none}
 @media(max-width:980px){.rvs{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
@@ -55,12 +57,12 @@ footer{background:#060F1C;color:#8EA0BA;padding:56px 0 0;font-size:15px}
 .rv,.sc,.stp{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}.in{opacity:1!important;transform:none!important}
 @media(prefers-reduced-motion:reduce){.rv,.sc,.stp{opacity:1;transform:none;transition:none}}
 </style></head><body>
-<header><div class="w"><a class="lg" href="#"><i>GF</i>Gary Fox Plumbing &amp; Heating</a><nav><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#how">How it works</a><a class="btn" href="tel:+12535180719">Call (253) 518-0719</a></nav></div></header>
+<header><div class="w"><a class="lg" href="#"><i>GF</i><span>Gary Fox Plumbing &amp; Heating</span></a><nav><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#how">How it works</a><a class="btn hcall" href="tel:+12535180719" aria-label="Call (253) 518-0719"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="hn">Call (253) 518-0719</span><span class="hs">Call now</span></a></nav></div></header>
 <section class="hero"><div class="bg"></div><div class="w hg">
 <div><div class="chips"><span class="chip"><b>★★★★★</b> 5 on Google</span><span class="chip">12am – 12pm Mon–Sun</span></div>
 <h1>Plumbing and Heating Repair in Seattle. <em>Rated 5 on Google.</em></h1>
 <p class="l">Leak, clog or burst pipe? Call Gary Fox Plumbing &amp; Heating, or send a quick note and we'll get back to you.</p>
-<div class="cta"><a class="btn" href="tel:+12535180719">Call (253) 518-0719</a><a class="btn gh" href="#how">How it works</a></div></div>
+<div class="cta"><a class="btn hcall" href="tel:+12535180719" aria-label="Call (253) 518-0719"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="hn">Call (253) 518-0719</span><span class="hs">Call now</span></a><a class="btn gh" href="#how">How it works</a></div></div>
 <form class="qf" id="quote" onsubmit="event.preventDefault();var b=this.querySelector('.btn');b.textContent='Sent! (preview)';this.querySelector('small').textContent='On your live site, this request is texted to your phone within seconds, and the customer instantly gets a text back: Got your request, we\'ll call you shortly.';">
 <h2>Get a free quote</h2><p class="s">Tell us what's going on. We'll call or text you back.</p>
 <div class="two"><div><label for="n">Name</label><input id="n" autocomplete="name"></div><div><label for="p">Phone</label><input id="p" type="tel" autocomplete="tel"></div></div>

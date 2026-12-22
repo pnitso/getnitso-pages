@@ -17,7 +17,7 @@ import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
-import { createAgent, buyNumber } from "../_lib/retell.js";
+import { createAgent, buyNumber, updateDesk } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -110,14 +110,15 @@ export async function onRequest({ request, env }) {
       if (action === "answer_desk") {
         const get = async k => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v, me = await db.prepare("SELECT * FROM textback_clients WHERE slug='nitso-test'").first();
         if (!me) return json({ error: "no test shop to copy the alert number from" }, 400);
-        let agent = await get("retell_desk");
+        let agent = await get("retell_desk"), script;
+        if (agent) script = await updateDesk(env, agent);
         if (!agent) { agent = (await createAgent(env, { hook, copyFrom: await get("retell_agent"), desk: true })).agent_id; await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_desk',?)").bind(agent).run(); }
         // Not a Close number on purpose: the text-back rules for clients must never run on our own main line.
         await db.prepare(`INSERT INTO textback_clients (slug,business,close_number,owner_cell,owner_lead_id,enabled,sender_name,answer_mode,answer_cfg) VALUES ('nitso-desk','Nitso AI','nitso-desk',?,?,1,'Peter',2,?) ON CONFLICT(slug) DO NOTHING`)
           .bind(me.owner_cell, me.owner_lead_id, JSON.stringify({ desk: true, alert_from: me.close_number })).run();
         let number = (await db.prepare("SELECT answer_number n FROM textback_clients WHERE slug='nitso-desk'").first()).n;
         if (!number) { number = (await buyNumber(env, { agent_id: agent, hook, area_code: 425, nickname: "nitso-desk" })).phone_number; await db.prepare("UPDATE textback_clients SET answer_number=? WHERE slug='nitso-desk'").bind(number).run(); }
-        return json({ ok: true, agent, number });
+        return json({ ok: true, agent, number, ...(script ? { script } : {}) });
       }
       const d = await body(), c = await db.prepare("SELECT * FROM textback_clients WHERE slug=?").bind(d.slug || "").first();
       if (!c) return json({ error: "add the client first" }, 404);

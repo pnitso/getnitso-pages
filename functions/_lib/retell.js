@@ -177,6 +177,20 @@ export async function updateDesk(env, agent_id) {
   return { version: a.version, changed: true };
 }
 
+/** Changes only the voice. Everything the assistant says and does stays the same. */
+export async function setVoice(env, agent_id, voice_id) {
+  const v = (await retell(env, "GET", "/list-voices")).find(x => x.voice_id === voice_id);
+  if (!v) throw new Error("no such voice");
+  let a = await retell(env, "GET", `/get-agent/${agent_id}`); const was = a.voice_id;
+  if (was === voice_id) return { voice: v.voice_name, changed: false };
+  if (a.is_published !== false) a = await retell(env, "POST", `/create-agent-version/${agent_id}`, { base_version: a.version ?? 0 });
+  // A voice model belongs to one voice company, so it's cleared when the voice changes.
+  await retell(env, "PATCH", `/update-agent/${agent_id}?version=${a.version}`, { voice_id, voice_model: null });
+  await retell(env, "POST", `/publish-agent-version/${agent_id}`, { version: a.version });
+  const now = await retell(env, "GET", `/get-agent/${agent_id}`);
+  return { voice: v.voice_name, was, now: now.voice_id, version: now.version, published: now.is_published, changed: true };
+}
+
 /** Buys a number: $2 a month on Retell's price list. */
 export const buyNumber = (env, { agent_id, hook, area_code, nickname }) => retell(env, "POST", "/create-phone-number", {
   area_code: Number(area_code), nickname, inbound_agents: [{ agent_id, agent_version: "latest_published", weight: 1 }], inbound_webhook_url: hook,

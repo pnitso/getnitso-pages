@@ -70,7 +70,9 @@ export async function instantly(env, path, body) {
   if (!r.ok) throw new Error(`Instantly ${r.status} ${path.split("?")[0]} ${text.slice(0, 160)}`);
   try { return JSON.parse(text); } catch { return {}; }
 }
-export const sendReply = (env, row, text, api = instantly) => api(env, "/emails/reply", { reply_to_uuid: row.email_id, eaccount: row.eaccount, subject: /^re:/i.test(row.subject || "") ? row.subject : "Re: " + (row.subject || "your reviews"), body: { text } });
+// Instantly squashes plain text into one paragraph, so every line goes out as its own line of HTML too.
+const asHtml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r\n?/g, "\n").split("\n").map(l => `<div>${l.replace(/https:\/\/[^\s<]+[^\s<.,)]/g, u => `<a href="${u.replace(/"/g, "%22")}">${u}</a>`) || "<br>"}</div>`).join("");
+export const sendReply = (env, row, text, api = instantly) => api(env, "/emails/reply", { reply_to_uuid: row.email_id, eaccount: row.eaccount, subject: /^re:/i.test(row.subject || "") ? row.subject : "Re: " + (row.subject || "your reviews"), body: { text, html: asHtml(text) } });
 
 async function closeUpdate(env, row, note, status, task) {
   const H = auth(env), q = encodeURIComponent(`email_address:"${row.lead}"`);

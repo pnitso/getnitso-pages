@@ -80,6 +80,7 @@ export async function inbound(db, c, now = Date.now()) {
     promise: day ? `${owner} will call back within 30 minutes` : `${owner} will call back first thing in the morning`,
     promise_urgent: day ? `${owner} will call back within 30 minutes` : `${owner} is getting the message right now and will call as soon as possible`,
     caller_number: from ? pretty(from) : "not shown",
+    shop_time: when(now, client.tz, { weekday: "long", hour: "numeric", minute: "2-digit" }),
   } };
 }
 
@@ -89,7 +90,7 @@ export function readCall(c) {
   const a = c.call_analysis?.custom_analysis_data || {};
   const phone = e164(c.from_number), said = /(^|\n)\s*user:\s*\S/i.test(c.transcript || "");
   const f = { phone, callback: e164(a.callback_number) || phone, name: clean(a.caller_name, 40), address: clean(a.address, 90),
-    job: clean(a.job, 60), details: clean(a.details, 160), urgent: a.urgent === true || a.urgent === "true" ? 1 : 0 };
+    job: clean(a.job, 60), details: clean(a.details, 320), urgent: a.urgent === true || a.urgent === "true" ? 1 : 0 };
   const t = String(a.caller_type || "");
   let kind = t === "spam" ? "spam" : t === "new_job" ? "job" : t === "existing_customer" ? "existing" : t === "hung_up" ? "hangup" : "other";
   // Never trust a label over what's there: real details always reach the owner, and an empty call is a hang-up.

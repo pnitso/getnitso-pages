@@ -80,7 +80,7 @@ export async function createAgent(env, { hook, copyFrom }) {
   const agent = await retell(env, "POST", "/create-agent", {
     agent_name: "Nitso missed calls (all shops)", response_engine: { type: "retell-llm", llm_id: llm.llm_id },
     voice_id: demo.voice_id, webhook_url: hook, webhook_events: ["call_ended", "call_analyzed"],
-    post_call_analysis_data: ANALYSIS, max_call_duration_ms: 360000, end_call_after_silence_ms: 25000, interruption_sensitivity: 0.7, denoising_mode: "noise-and-background-speech-cancellation", data_storage_retention_days: 90,
+    post_call_analysis_data: ANALYSIS, max_call_duration_ms: 360000, end_call_after_silence_ms: 25000, interruption_sensitivity: 0.7, denoising_mode: "noise-cancellation", data_storage_retention_days: 90,
   });
   await retell(env, "POST", `/publish-agent-version/${agent.agent_id}`, { version: agent.version ?? 0 });
   return { agent_id: agent.agent_id, llm_id: llm.llm_id };

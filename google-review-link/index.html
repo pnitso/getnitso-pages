@@ -273,7 +273,7 @@ f.addEventListener("submit",function(e){
  busy(true);
  fetch("/api/review-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:v})}).then(function(r){return r.json()}).then(function(d){
   busy(false);
-  if(!d.ok){out.hidden=true;see();if(d.reason==="notmaps")return say("<b>That link is from Google Search, not Google Maps.</b> Open the Google Maps app, search your business name, tap your business, then tap <b>Share</b> and copy the link. It usually starts with maps.app.goo.gl.");if(d.reason==="noid")return say("We couldn't read a business from that link. "+MANUAL);if(d.reason==="link")return say("That doesn't look like a Google link. "+HOW+"");return say("That didn't work. "+MANUAL)}
+  if(!d.ok){out.hidden=true;see();if(d.reason==="notmaps")return say("<b>That link is from Google Search, not Google Maps.</b> Open the Google Maps app, tap your business, tap <b>Share</b>, and copy that link.");if(d.reason==="noid")return say("We couldn't read a business from that link. "+MANUAL);if(d.reason==="link")return say("That doesn't look like a Google link. "+HOW+"");return say("That didn't work. "+MANUAL)}
   if(!d.results.length){out.hidden=true;say("No match. Try adding your city and state. "+MANUAL);return see()}
   if(d.results.length===1&&!d.results[0].name){biz=d.name||"";return show(reviewUrl(d.results[0].id))}
   res.innerHTML="";d.results.forEach(function(p){var li=document.createElement("li"),b=document.createElement("button"),n=document.createElement("b"),a=document.createElement("span");b.type="button";n.textContent=p.name;a.textContent=p.address;b.appendChild(n);b.appendChild(a);b.onclick=function(){biz=p.name;res.hidden=true;show(reviewUrl(p.id))};li.appendChild(b);res.appendChild(li)});

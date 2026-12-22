@@ -4,12 +4,13 @@
 import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
 import { stopForReply } from "../_lib/reviewtexts.js";
 import { ownerReply, callerReply } from "../_lib/answer.js";
+import { deskSms, LINE } from "../_lib/desktext.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
 const ok = (b = { ok: true }) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const raw = await request.text();
 
   await ensureTables(env.REVIEWS_DB);
@@ -20,6 +21,10 @@ export async function onRequestPost({ request, env }) {
 
   let ev; try { ev = JSON.parse(raw).event; } catch { return ok({ ok: false }); }
   const c = ev?.data;
+  if (ev?.object_type === "activity.sms" && e164(c?.local_phone) === LINE) {   // our own sales line. Off until desk_text_mode says otherwise.
+    waitUntil(deskSms(env, c).catch(e => console.log("desk text", String(e))));
+    return ok({ desk: true });
+  }
   if (ev?.object_type === "activity.sms") return forwardReply(env, c);
   if (!c || ev.object_type !== "activity.call" || c.direction !== "inbound" || !MISSED.has(c.disposition)) return ok({ skipped: true });
 

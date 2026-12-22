@@ -8,10 +8,14 @@
 // POST ?action=answer_setup      -> creates the Retell agent once (needs RETELL_API_KEY)
 // POST ?action=answer_number {slug, area_code} -> buys that client a number ($2 a month) and connects it
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
+// POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
+// POST ?action=dash_log {slug, kind:review|newrev|site|web|google, n?, title?, detail?, at?} -> work we did, shown on his dashboard
+// POST ?action=dash_sample {slug: sample-trial|sample-month4} -> refreshes a made-up shop for showing the page
 // POST ?action=test_sms {from,to,lead_id,text} -> send one text through Close
 import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
+import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
 import { createAgent, buyNumber } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -112,6 +116,29 @@ export async function onRequest({ request, env }) {
         return json({ ok: true, number: n.phone_number });
       }
     } catch (e) { return json({ error: String(e.message || e) }, 502); }
+  }
+  if (action.startsWith("dash_")) {
+    if (request.method !== "POST") return json({ error: "POST only" }, 405);
+    await ensureDashTables(db);
+    const d = await body(), link = t => `${u.origin}/d/${t}`;
+    if (action === "dash_sample") { const t = await seedSample(db, d.slug); return t ? json({ ok: true, link: link(t) }) : json({ error: "sample-trial or sample-month4" }, 400); }
+    const c = await db.prepare("SELECT * FROM textback_clients WHERE slug=?").bind(d.slug || "").first();
+    if (!c) return json({ error: "add the client first" }, 404);
+    const x = await db.prepare("SELECT * FROM dash WHERE client_id=?").bind(c.id).first();
+    if (action === "dash_client") {
+      const day = /^\d{4}-\d\d-\d\d$/, js = (v, old) => v === undefined ? old ?? null : JSON.stringify(v), v = k => d[k] === undefined ? x?.[k] ?? null : d[k];
+      if (!day.test(v("joined") || "") || (v("trial_end") && !day.test(v("trial_end"))) || !(d.services || x)) return json({ error: "need joined (YYYY-MM-DD) and services" }, 400);
+      const token = x?.token || newToken(24);
+      await db.prepare("INSERT OR REPLACE INTO dash (client_id,token,joined,trial_end,price,services,job,rate,trade,rating,rivals,listings,sample) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(c.id, token, v("joined"), v("trial_end"), v("price"), js(d.services, x?.services), v("job"), v("rate") ?? 40, v("trade"), js(d.rating, x?.rating), js(d.rivals, x?.rivals), js(d.listings, x?.listings), x?.sample || 0).run();
+      return json({ ok: true, link: link(token) });
+    }
+    if (action === "dash_log") {
+      const at = d.at ? Date.parse(d.at) : Date.now(), n = d.n === undefined ? 1 : Number(d.n);
+      if (!KINDS.includes(d.kind) || !at || !(Number.isInteger(n) && n > 0)) return json({ error: "need kind: " + KINDS.join(", ") }, 400);
+      await db.prepare("INSERT INTO dash_log (client_id,kind,n,title,detail,at) VALUES (?,?,?,?,?,?)").bind(c.id, d.kind, n, d.title || null, d.detail || null, at).run();
+      return json({ ok: true, dashboard: x ? link(x.token) : null });
+    }
   }
   if (action === "test_sms") {
     const d = await body();

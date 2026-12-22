@@ -70,3 +70,6 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 - The homepage must keep a clear button to /free-preview/, and the form must keep linking to /privacy/ and /terms/ on getnitso.com.
 - Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.
 - Before changing any domain, redirect, Cloudflare rule, robots.txt or those four pages: check it doesn't break the texting registration.
+
+## Live client dashboard
+`/d/<token>` is each client's private dashboard (functions/d, functions/_lib/dash.js). It reads answered calls, quote requests and review texts from D1, plus work we log with the admin action `dash_log`. `dash_client` creates a client's link. `/d/sample-trial` and `/d/sample-month4` are made-up shops that refresh daily. The page itself is built by buildlive.py from the sample dashboard's styles into functions/_lib/dashpage.js.

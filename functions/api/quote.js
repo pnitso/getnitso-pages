@@ -29,6 +29,6 @@ export async function onRequestPost({ request, env }) {
     await db.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run(); }
   if (client.owner_lead_id) r2 = await sendSms(env, { from: client.close_number, to: client.owner_cell, lead_id: client.owner_lead_id,
     text: `New quote request: ${name}, ${pretty(phone)}. "${msg.slice(0, 300)}" Call them: ${phone}` });
-  await db.prepare("INSERT INTO textback_log (client_id, kind, phone, ok, detail) VALUES (?,?,?,?,?)").bind(client.id, "quote", phone, r1.ok ? 1 : 0, JSON.stringify({ customer: r1.detail, owner: r2.ok }).slice(0, 600)).run();
+  await db.prepare("INSERT INTO textback_log (client_id, kind, phone, ok, detail) VALUES (?,?,?,?,?)").bind(client.id, "quote", phone, r1.ok ? 1 : 0, JSON.stringify({ name: name.split(" ")[0], job: msg.slice(0, 160), owner: r2.ok, customer: r1.detail.slice(0, 200) })).run();
   return json({ ok: true });
 }

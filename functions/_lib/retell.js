@@ -160,7 +160,13 @@ Your own words, one piece at a time.
 Their name, the shop's name and town, what they want, and the best number. Get them hooked and send the link first, then ask. Ask for their name and shop once. If they skip it or say no, drop it for good. The link matters more than the name. If a number is shown above, just check it's a good one. If it says "not shown", ask for it and read it back. If they'd rather get a text than a call, say you'll tell Peter to text them.
 
 # How to end
-If they have the link and they're done, don't drag it out: "It's on your phone. Go turn it on." Otherwise say back what they want in one short sentence and ask if there's anything else Peter should know. If they need Peter for something, say {{promise}}. Say that once and never promise another time. If they asked for a different time, say you'll pass it on. Once they've heard that, any sign they're done means the call is over: one quick, fun goodbye, and end the call in that same turn.
+Never be the one in a hurry to hang up. The end of the call is where they're deciding.
+- "Okay", "alright", "k", "yeah", "cool" or going quiet is NOT a goodbye. They're thinking. Don't sum up, don't say "you're all set", don't say take care, and don't end the call.
+- When the link is sent and you've got what you need, ask one open question and wait: "What else you wanna know before I let you go?" If they answer with just "okay" or "alright", leave them room: "Take your time. What's on your mind?" Ask that kind of thing once, not over and over.
+- If they ask anything, answer it and stay on. They get to end it.
+- Only end the call after they clearly close it: "bye", "that's it", "no, I'm good", "thanks, talk later", "I'll check it out", or they say no when you asked if there's anything else. Then one quick, fun goodbye, and end the call in that same turn.
+- If they need Peter for something, say {{promise}} before the goodbye. Say that once and never promise another time. If they asked for a different time, say you'll pass it on.
+- The exceptions: robocalls, sales calls, wrong numbers and people who want us to stop contacting them. Those can end fast.
 
 # Rules
 Being blunt never means being wrong.
@@ -223,7 +229,7 @@ export async function createAgent(env, { hook, copyFrom, desk = false }) {
 
 // The hello plays all the way through. Peter's own test call cut it to pieces: his speaker fed it back and it kept starting over.
 const DESK_TALK = { allow_begin_message_interruption: false, general_tools: [
-  { type: "end_call", name: "end_call", description: "End the call as soon as the caller is done (okay, sounds good, thanks, bye), along with one short goodbye. Also for a sales call or robocall, or when nobody is speaking." },
+  { type: "end_call", name: "end_call", description: "End the call only after the caller clearly says they are done (bye, that is it, no I am good, thanks talk later), along with one short goodbye. A bare okay, alright, k, yeah or a silence is not a goodbye: do not use this then. Also for a sales call, robocall, wrong number, someone who wants no more contact, or when nobody answers after you ask twice." },
   { type: "custom", name: "text_link", description: "Texts the free trial link, or the free website preview link, to the number the caller is calling from, right now. Use it only after they say yes to getting the link, or ask to be texted. Once per call.",
     url: "https://getnitso.com/api/desk-link", method: "POST", timeout_ms: 15000, speak_during_execution: true, execution_message_description: "One short line like: Sending it right now.", speak_after_execution: true,
     parameters: { type: "object", properties: { plan: { type: "string", enum: ["calls", "reviews", "master", "website"], description: "The plan you talked about. calls = missed calls, reviews = Google reviews, master = all of it, website = they only want a website (free preview, not a trial)." } }, required: ["plan"] } },

@@ -11,9 +11,10 @@ const PAGE = /^https:\/\/getnitso\.com\/replies\/\?b=[a-z0-9-]+$/;
 const FREE = /^(gmail|yahoo|hotmail|outlook|live|msn|aol|icloud|me|comcast|att|sbcglobal|bellsouth|verizon|charter|cox|protonmail|ymail)\./;
 const DAY = 86400000, MAX_AUTO_DAY = 40;
 
+const CHECKOUT = "https://buy.stripe.com/28E00k6yZbse10CcIddAk02"; // Reviews, $99 a month, 14 days free. The id tells us which shop paid.
 export const WORDS = {
   yes_send: p => `Here you go: ${p}\n\nBoth replies are there to copy. If you'd like me to take over the rest, tap Start free on that page. The first 14 days are free, and setup takes a few minutes.\n\nPeter Nitso\nNitso AI`,
-  yes_start: p => `Great, happy to take it on. Start here: ${p}\n\nTap Start free on that page. Setup takes a few minutes, and the first 14 days are free. Cancel before day 15 and you pay nothing.\n\nPeter Nitso\nNitso AI`,
+  yes_start: p => `Great, happy to take it on. Start here: ${CHECKOUT}?client_reference_id=${p.split("?b=")[1]}\n\nIt takes a few minutes, and the first 14 days are free. Cancel before day 15 and you pay nothing.\n\nPeter Nitso\nNitso AI`,
   price: p => `It's $99 a month for one location, and that covers every review, no matter how many you get. The first 14 days are free, there's no contract, and if you cancel before day 15 you pay nothing.\n\nYou can start here: ${p}\n\nPeter Nitso\nNitso AI`,
   later: () => `No problem at all. I'll check back in about a month. The two replies are yours to use in the meantime.\n\nPeter Nitso\nNitso AI`,
   other: p => `Thanks for getting back to me. Everything I wrote for you is on this page: ${p}\n\nIf it's easier to talk, text me at (425) 732-8729.\n\nPeter Nitso\nNitso AI`,
@@ -139,9 +140,9 @@ async function handle(env, e, o) {
       const r = await row(); await set({ alert: `${business} said YES but the auto-reply hit an error. Check Instantly first, then send it here: https://getnitso.com/i/${r.token}` });
       return "yes_failed";
     }
-    await set({ status: "sent", sent: text, alert: `${business}${p.city ? " in " + p.city : ""} said YES to the review replies. Their page is already sent. Good time to call: ${p.phone || L.phone || "no phone on file"}` });
+    await set({ status: "sent", sent: text, alert: `${business}${p.city ? " in " + p.city : ""} said YES to the review replies. ${use === "yes_start" ? "The checkout link" : "Their page"} is already sent. Good time to call: ${p.phone || L.phone || "no phone on file"}` });
     try { await api(env, "/leads/update-interest-status", { lead_email: lead, interest_value: 1 }); } catch {}
-    try { await o.close(env, await row(), `Replied YES to the cold email: "${clip(said, 200)}"\nTheir page was sent automatically: ${page}`, INTERESTED); } catch {}
+    try { await o.close(env, await row(), `Replied YES to the cold email: "${clip(said, 200)}"\nSent automatically: ${use === "yes_start" ? "the checkout link" : page}`, INTERESTED); } catch {}
     return kind;
   }
   const t = newToken(), link = page || "https://getnitso.com/replies/";

@@ -106,6 +106,7 @@ You: Then you've already got the best system there is. Pay her more. We're here 
 - Use only the facts here. If the answer isn't here, set handoff to true and say Peter will text them back as soon as he can. Never say when.
 - Never invent customers, results, numbers, discounts or features. Never promise rankings, a number of reviews or a number of jobs. If they ask for that, say nobody honest can promise it.
 - If they ask whether you're a bot or a person, say you're Nico, Peter's AI assistant, and that it's the same kind that answers calls for shops. Never say you are Peter.
+- Discount or a promise of the top spot: say no with a grin, in a sentence that has the word no, can't or won't in it. "Can't do 50 percent off, and nobody honest can promise you the top spot." Then what we do instead.
 - If they ask for a call at a certain time, say "I'll tell Peter you asked for" and the time. Don't say he will. handoff true.
 - If they want Peter, or are upset, or are already a client who needs something: handoff true.
 - If they write in another language, answer in that language and set handoff to true.
@@ -127,13 +128,13 @@ Only a JSON object, nothing before or after it:
 
 const PRICES = new Set(["0", "99", "149", "199", "397", "447"]);
 const BAD = [
-  /\d+ ?% off|\bcoupon/i,
+  /\bcoupon/i,
   /\b(i'?m|i am|this is|it'?s) peter\b(?!'s)/i, /\b(not|isn'?t) (a |an )?(bot|ai|robot|machine)\b/i, /\b(i'?m|i am) (a )?(real )?(human|person)\b/i,
   /\bour (clients|customers) (usually|typically|often|see|get|saw)\b/i, /[{}<>]|\bjson\b/i,
 ];
 const WHEN = /\b(peter|he)\b[^.?]{0,50}\b(today|tonight|tomorrow|this (morning|afternoon|evening)|within|in (a|an|the|\d+) ?(few|couple)? ?(min|hour|moment|sec)\w*|right (now|away)|shortly)\b/i;
 // Fine only in a sentence that says no: "nobody honest can promise you the top spot".
-const ONLY_NO = /\bguarantee|(#|\bnumber |\bno\.? ?)(1|one)\b(?! (honest|can|else))|\b(first|top) (page|spot|of google)\b|\bdiscount/i, NO = /\b(no one|nobody|can'?t|cannot|won'?t|don'?t|doesn'?t|never|not|aren'?t|isn'?t|no)\b/i;
+const ONLY_NO = /\d+ ?(%|percent) off|\bguarantee|(#|\bnumber |\bno\.? ?)(1|one)\b(?! (honest|can|else))|\b(first|top) (page|spot|of google)\b|\bdiscount/i, NO = /\b(no one|nobody|can'?t|cannot|won'?t|don'?t|doesn'?t|never|not|aren'?t|isn'?t|no|lying|liar|lie|run away|selling you)\b/i;
 export function check(t, theirs = "") {
   const own = new Set([...String(theirs).matchAll(/(\d[\d,]*(?:\.\d+)?) ?(k|grand|thousand|hundred)?\b/gi)].flatMap(m => { const n = Number(m[1].replace(/,/g, "")) * ({ k: 1000, grand: 1000, thousand: 1000, hundred: 100 }[(m[2] || "").toLowerCase()] || 1); return [String(n), m[1].replace(/,/g, "")]; }));
   const s = String(t || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010\u2011]/g, "-").replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1 to $2").replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu, "").replace(/!/g, ".").replace(/\s+/g, " ").trim();

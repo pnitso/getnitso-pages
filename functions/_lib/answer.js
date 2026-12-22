@@ -159,7 +159,25 @@ export async function notify(env, client, row, io = IO) {
   if (!claim.meta?.changes) return true;
   let r; try { r = await textOwner(env, client, ownerText(row, client), io); } catch (e) { r = { ok: false, detail: String(e) }; }
   if (!r.ok) await db.prepare("UPDATE answer_calls SET owner_text=0, detail=? WHERE id=?").bind(("owner text: " + r.detail).slice(0, 200), row.id).run();
+  await demoCopy(env, client, row, io).catch(() => {});
   return r.ok;
+}
+
+/** What the owner would get, minus the parts only he can act on. */
+export const demoText = (row, client) => `Demo from Nitso AI. When we answer a call for your shop, this is the text you get:\n\n${ownerText(row, client).split("\n").filter(l => !l.startsWith("We told them")).join("\n")}\n\nReply STOP to opt out.`;
+
+/** Demo line only (answer_cfg.demo): the caller gets a copy of the job text. It only ever goes to the number they called
+ *  from, never one they read out, and at most 3 times a day. */
+async function demoCopy(env, client, row, io) {
+  if (cfgOf(client).demo !== true || !row.phone || row.phone === client.owner_cell || !["job", "existing", "other"].includes(row.kind)) return;
+  const db = env.REVIEWS_DB;
+  const n = (await db.prepare("SELECT COUNT(*) n FROM answer_calls WHERE client_id=? AND phone=? AND caller_text=1 AND started_at>?").bind(client.id, row.phone, row.started_at - DAY).first()).n;
+  if (n >= 3 || !(await db.prepare("UPDATE answer_calls SET caller_text=1 WHERE id=? AND caller_text=0").bind(row.id).run()).meta?.changes) return;
+  let r; try {
+    const who = await io.lead(env, row.phone, `Demo caller ${pretty(row.phone)}`, "Tried the Nitso AI missed call demo line.");
+    r = await io.send(env, { from: client.close_number, to: row.phone, ...who, text: demoText(row, client) });
+  } catch (e) { r = { ok: false, detail: String(e) }; }
+  if (!r.ok) await db.prepare("UPDATE answer_calls SET caller_text=2, detail=? WHERE id=?").bind(("demo text: " + r.detail).slice(0, 200), row.id).run();
 }
 
 /* ---------- the caller answered our "sorry we missed you" text ---------- */

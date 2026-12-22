@@ -26,7 +26,7 @@ export async function onRequest({ request, env }) {
   if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
     // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
     const code = request.headers.get("x-run-code") || "";
-    if (request.method !== "POST" || !/^answer_(setup|number)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    if (request.method !== "POST" || !/^answer_(setup|number|desk)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
     const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
     if (!used.meta?.changes) return json({ error: "no" }, 403);
   }

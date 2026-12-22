@@ -26,7 +26,7 @@
 .eo,.ec,.mo,.br,.bl{animation:8s cubic-bezier(.3,0,.2,1) infinite}
 .eo{animation-name:eo}.ec{animation-name:ec}.mo{animation-name:mo}.br{animation-name:br}.bl{animation-name:bl}
 @keyframes eo{0%,12%{transform:none;opacity:1}13.6%{transform:scaleY(.3);opacity:1}13.7%,20.3%{transform:scaleY(.3);opacity:0}20.4%{transform:scaleY(.3);opacity:1}22.6%,100%{transform:none;opacity:1}}
-@keyframes ec{0%,13.6%{transform:scaleY(.5);opacity:0}13.7%{transform:scaleY(.5);opacity:1}15.4%,18.8%{transform:none;opacity:1}20.3%{transform:scaleY(.5);opacity:1}20.4%,100%{transform:scaleY(.5);opacity:0}}
+@keyframes ec{0%,13.5%{transform:scaleY(.5);opacity:0}13.6%{transform:scaleY(.5);opacity:1}15.4%,18.8%{transform:none;opacity:1}20.4%{transform:scaleY(.5);opacity:1}20.5%,100%{transform:scaleY(.5);opacity:0}}
 @keyframes mo{0%,11.5%{transform:none}15.4%,21%{transform:scale(1.07,1.24)}26%,100%{transform:none}}
 @keyframes br{0%,12%{transform:none}15%,19.4%{transform:translateY(11px)}23%,100%{transform:none}}
 @keyframes bl{0%,12%{transform:none}15.4%,19.8%{transform:translateY(-13px) rotate(-2deg)}24%,100%{transform:none}}

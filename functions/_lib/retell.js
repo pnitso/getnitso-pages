@@ -88,5 +88,5 @@ export async function createAgent(env, { hook, copyFrom }) {
 
 /** Buys a number: $2 a month on Retell's price list. */
 export const buyNumber = (env, { agent_id, hook, area_code, nickname }) => retell(env, "POST", "/create-phone-number", {
-  area_code: Number(area_code), nickname, inbound_agents: [{ agent_id, weight: 1 }], inbound_webhook_url: hook,
+  area_code: Number(area_code), nickname, inbound_agents: [{ agent_id, agent_version: "latest_published", weight: 1 }], inbound_webhook_url: hook,
   allowed_inbound_country_list: ["US", "CA"] });

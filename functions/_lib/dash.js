@@ -43,8 +43,9 @@ export async function dashData(db, c, now = Date.now()) {
     const what = [x.job, x.name].filter(Boolean).join(", ");
     const p = x.kind === "hangup" ? "They hung up before leaving details." + (x.caller_text === 1 ? " We texted them back for you." : "")
       : [what && what[0].toUpperCase() + what.slice(1) + (/[.!?…]$/.test(what) ? "" : "."), x.owner_text ? "Details texted to you." : "",
-        x.outcome === "booked" ? "Booked." : x.outcome === "lost" ? "Didn't book." : x.called_at ? "You called back." : ""].filter(Boolean).join(" ");
+        x.outcome === "lost" ? "Didn't book." : x.called_at ? "You called back." : ""].filter(Boolean).join(" ");
     put(x.started_at, "call", x.urgent ? "Urgent call answered" : x.kind === "existing" ? "Existing customer called" : "Missed call answered", p);
+    if (x.outcome === "booked") put(x.started_at, "b", (clean(x.job, 90) || "Job").replace(/[.!?…]+$/, ""), "");
   }
   for (const x of quotes) {
     const d = parse(x.detail, {}) || {}; add(x.ms, "q");
@@ -66,7 +67,7 @@ export async function dashData(db, c, now = Date.now()) {
   if (has("website")) setup.push(["Website", !!last("site"), last("site") && dayOf(last("site").at, tz)]);
   if (has("seo")) setup.push(["Google profile and listings", !!last("google"), last("google") && dayOf(last("google").at, tz)]);
   return { business: c.business, trade: c.trade || "", joined: c.joined, trial: c.trial_end || null, today: dayOf(now, tz), price: c.price || 0, services, job: c.job || 0, rate: c.rate,
-    rating: parse(c.rating, null), rivals: parse(c.rivals, []), listings: parse(c.listings, []), sample: !!c.sample, setup, ev, feed: feed.slice(0, 40).map(({ ms, ...x }) => x) };
+    rating: parse(c.rating, null), rivals: parse(c.rivals, []), listings: parse(c.listings, []), sample: !!c.sample, setup, ev, feed: feed.slice(0, 2500).map(({ ms, ...x }) => x) };
 }
 
 // getnitso.com/d/sample-trial and /d/sample-month4 are the made-up shops. Rebuilt once a day so "Today" is always today.

@@ -37,6 +37,7 @@ export async function dashData(db, c, now = Date.now()) {
   const ev = [], feed = [], add = (ms, k, n = 1) => ev.push([dayOf(ms, tz), k, n]);
   const put = (ms, k, t, p) => feed.push({ ms, d: dayOf(ms, tz), h: timeOf(ms, tz), k, t, p });
   for (const x of calls) {
+    if (x.kind === "wrong") continue;
     if (x.kind === "spam") { add(x.started_at, "s"); continue; }
     add(x.started_at, "c"); if (x.kind === "job") add(x.started_at, "j"); if (x.outcome === "booked") add(x.started_at, "b");
     const what = [x.job, x.name].filter(Boolean).join(", ");

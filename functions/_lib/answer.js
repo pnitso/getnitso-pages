@@ -94,9 +94,9 @@ export function readCall(c) {
   const f = { phone, callback: e164(a.callback_number) || phone, name: clean(a.caller_name, 40), address: clean(a.address, 90),
     job: clean(a.job, 60), details: clean(a.details, 320), urgent: a.urgent === true || a.urgent === "true" ? 1 : 0 };
   const t = String(a.caller_type || "");
-  let kind = t === "spam" ? "spam" : t === "new_job" ? "job" : t === "existing_customer" ? "existing" : t === "hung_up" ? "hangup" : "other";
+  let kind = t === "spam" ? "spam" : t === "new_job" ? "job" : t === "existing_customer" ? "existing" : t === "hung_up" ? "hangup" : t === "wrong_number" ? "wrong" : "other";
   // Never trust a label over what's there: real details always reach the owner, and an empty call is a hang-up.
-  if (kind === "hangup" && (f.name || f.job)) kind = "other";
+  if ((kind === "hangup" || kind === "wrong") && (f.name || f.job)) kind = "other";
   if (kind !== "spam" && !f.name && !f.job && !f.details && !said) kind = "hangup";
   if (kind === "other" && !f.details) f.details = clean(c.call_analysis?.call_summary, 160);
   return { ...f, kind };
@@ -144,7 +144,7 @@ const IO = { send: sendSms, lead: leadForPhone };
 /** Text the owner about a call (and the caller, if they hung up). Each text is claimed first, so nobody is texted twice. */
 export async function notify(env, client, row, io = IO) {
   const db = env.REVIEWS_DB;
-  if (row.kind === "spam" || row.owner_text || !client.answer_mode) return true;
+  if (row.kind === "spam" || row.kind === "wrong" || row.owner_text || !client.answer_mode) return true;
   if (row.kind === "hangup" && row.phone && !row.caller_text && (client.answer_mode === 2 || row.phone === client.owner_cell)) {
     const recent = await db.prepare("SELECT 1 FROM answer_calls WHERE client_id=? AND phone=? AND caller_text=1 AND started_at>?").bind(client.id, row.phone, row.started_at - DAY / 2).first();
     const mine = !recent && (await db.prepare("UPDATE answer_calls SET caller_text=1 WHERE id=? AND caller_text=0").bind(row.id).run()).meta?.changes;
@@ -219,7 +219,7 @@ export async function runAnswers(env, { now = Date.now(), io = IO } = {}) {
   const clients = Object.fromEntries((await db.prepare("SELECT * FROM textback_clients WHERE enabled=1 AND answer_mode>0").all()).results.map(c => [c.id, c]));
 
   // Texts that failed, and calls whose summary never came.
-  const late = (await db.prepare("SELECT * FROM answer_calls WHERE owner_text=0 AND kind!='spam' AND tries<6 AND started_at<? AND started_at>? ORDER BY id LIMIT 25").bind(now - 10 * MIN, now - DAY).all()).results;
+  const late = (await db.prepare("SELECT * FROM answer_calls WHERE owner_text=0 AND kind NOT IN ('spam','wrong') AND tries<6 AND started_at<? AND started_at>? ORDER BY id LIMIT 25").bind(now - 10 * MIN, now - DAY).all()).results;
   for (const r of late) if (clients[r.client_id] && await notify(env, clients[r.client_id], r, io)) out.retried++;
 
   // Not called back yet.
@@ -276,7 +276,7 @@ export async function ownerReply(env, client, text, { now = Date.now(), io = IO 
 
 /** The numbers a dashboard needs. Spam is counted on its own and never as a lead. */
 export async function totals(db, clientId, from, to) {
-  const r = await db.prepare(`SELECT COUNT(*) answered, SUM(kind='spam') spam, SUM(kind!='spam') people, SUM(kind='job') jobs, SUM(urgent=1 AND kind!='spam') urgent,
+  const r = await db.prepare(`SELECT COUNT(*) answered, SUM(kind='spam') spam, SUM(kind NOT IN ('spam','wrong')) people, SUM(kind='job') jobs, SUM(urgent=1 AND kind!='spam') urgent,
     SUM(outcome='booked') booked, SUM(outcome='lost') lost FROM answer_calls WHERE client_id=? AND started_at>=? AND started_at<?`).bind(clientId, from, to).first();
   return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v || 0]));
 }

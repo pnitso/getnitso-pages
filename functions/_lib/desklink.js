@@ -1,12 +1,12 @@
-// The assistant on 425-732-8729 can text a caller the free trial link while they're still on the phone.
+// The assistant on 425-732-8729 can text a caller the free trial link, or the free website preview link, while they're still on the phone.
 // The AI only picks which plan. The words, the link and the number are decided here: it goes to the number
 // that's calling, never to one said out loud, once per call, and never to someone who told us to stop.
 import { sendSms, leadForPhone, e164, pretty } from "./texting.js";
 import { LINE, LINKS, OUTRO, ensureDesk } from "./desktext.js";
 
 const DAY = 86400000, OURS = [LINE, "+14257994814", "+14256064478"], MAX_DAY = 3;
-export const PLANS = ["calls", "reviews", "master"];
-export const linkText = plan => `Hey, it's Nitso AI. Here's the link to start your 14 free days: ${LINKS.page[plan]} Questions? Just text back.${OUTRO}`;
+export const PLANS = ["calls", "reviews", "master", "website"];
+export const linkText = plan => `Hey, it's Nitso AI. Here's the link to ${plan === "website" ? "get a free preview of your new website" : "start your 14 free days"}: ${LINKS.page[plan]} Questions? Just text back.${OUTRO}`;
 
 export async function textLink(env, call, plan, { now = Date.now(), send = sendSms, lead = leadForPhone } = {}) {
   const db = env.REVIEWS_DB; await ensureDesk(db);
@@ -25,7 +25,7 @@ export async function textLink(env, call, plan, { now = Date.now(), send = sendS
   // Written down first, so two requests at once can't send two texts.
   const mine = await db.prepare("INSERT OR IGNORE INTO desk_texts (sms_id, phone, dir, text, kind, note, at) VALUES (?,?,'out',?,'call link',?,?)").bind(id, to, text, plan, now).run();
   if (!mine.meta?.changes) return { sent: true, tell: "The link was already texted on this call. Don't send it again." };
-  let r; try { const l = await lead(env, to, `Called us ${pretty(to)}`, "Called 425-732-8729 and asked the assistant for the free trial link."); r = await send(env, { from: LINE, to, text, ...l }); } catch (e) { r = { ok: false, detail: String(e.message || e) }; }
+  let r; try { const l = await lead(env, to, `Called us ${pretty(to)}`, "Called 425-732-8729 and asked the assistant for a link."); r = await send(env, { from: LINE, to, text, ...l }); } catch (e) { r = { ok: false, detail: String(e.message || e) }; }
   if (!r.ok) { await db.prepare("UPDATE desk_texts SET sms_id=NULL, kind='call link failed', note=? WHERE sms_id=?").bind(String(r.detail).slice(0, 200), id).run(); return { sent: false, tell: "The text didn't go through. They can start at getnitso dot com, and Peter will text them the link." }; }
   return { sent: true, tell: `Sent to the number they're calling from, ending in ${to.slice(-4)}. Tell them it's there.` };
 }

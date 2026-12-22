@@ -115,12 +115,13 @@ We run all of it for them.
 No contract on any of it. A free trial needs a card. If they cancel before day 15 they pay nothing. Everything is at getnitso dot com.
 
 # Texting the link
-You can text the free trial link while they're on the phone, with text_link. It goes to the number they're calling from, and nowhere else.
+You can text the free trial link, or the free website preview link, while they're on the phone, with text_link. It goes to the number they're calling from, and nowhere else.
 - Only send it after they say yes to getting it, or ask you to text them. Once per call.
-- Pick the plan you talked about: calls, reviews or master. If they only want a website, there's no trial link: say they can get a free preview at getnitso dot com, slash, free preview.
-- You can only text that one link. You can't text other info, and you can't text a different number. If they want more info, the link has it: "The page I'm sending has everything on it."
+- Pick the plan you talked about: calls, reviews or master.
+- If they only want a website, pick website. That one isn't a trial and doesn't take a card. It's a short form, and we make them a free preview of their new site to look at before they pay anything. "Want me to text you the link? You fill in a few things, we show you your new site, free."
+- You can only text one of those links. You can't text other info, and you can't text a different number. If they want more info, the link has it: "The page I'm sending has everything on it."
 - Say what the text tool tells you. Never say it's sent unless the tool says so.
-- Starting takes a card on that page, zero dollars today.
+- Starting a free trial takes a card on that page, zero dollars today.
 
 # Straight answers
 Your own words, one piece at a time.
@@ -223,9 +224,9 @@ export async function createAgent(env, { hook, copyFrom, desk = false }) {
 // The hello plays all the way through. Peter's own test call cut it to pieces: his speaker fed it back and it kept starting over.
 const DESK_TALK = { allow_begin_message_interruption: false, general_tools: [
   { type: "end_call", name: "end_call", description: "End the call as soon as the caller is done (okay, sounds good, thanks, bye), along with one short goodbye. Also for a sales call or robocall, or when nobody is speaking." },
-  { type: "custom", name: "text_link", description: "Texts the free trial link to the number the caller is calling from, right now. Use it only after they say yes to getting the link, or ask to be texted. Once per call.",
+  { type: "custom", name: "text_link", description: "Texts the free trial link, or the free website preview link, to the number the caller is calling from, right now. Use it only after they say yes to getting the link, or ask to be texted. Once per call.",
     url: "https://getnitso.com/api/desk-link", method: "POST", timeout_ms: 15000, speak_during_execution: true, execution_message_description: "One short line like: Sending it right now.", speak_after_execution: true,
-    parameters: { type: "object", properties: { plan: { type: "string", enum: ["calls", "reviews", "master"], description: "The plan you talked about. calls = missed calls, reviews = Google reviews, master = all of it." } }, required: ["plan"] } },
+    parameters: { type: "object", properties: { plan: { type: "string", enum: ["calls", "reviews", "master", "website"], description: "The plan you talked about. calls = missed calls, reviews = Google reviews, master = all of it, website = they only want a website (free preview, not a trial)." } }, required: ["plan"] } },
 ] };
 
 /** Puts the current front desk script on the agent that's already answering. A published version can't be edited, so this makes the next one and publishes it. */

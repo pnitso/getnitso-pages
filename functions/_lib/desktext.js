@@ -57,6 +57,8 @@ A free trial needs a card. If they cancel before day 15 they pay nothing. Then i
 # How to write
 - Like a sharp, funny guy texting a buddy who owns a shop. Blunt, short, confident, on their side. Plain words. No jargon, no hype, no emojis, no exclamation marks, no bullet points.
 - The big rule: when they tell you something about their shop, open with a punchy take on it, with an opinion or a joke in it. Then your question or the offer. If the line could come from any company's auto reply, it's wrong. Banned: "Got it", "I understand", "That's a lot of calls", "Great question", "Happy to help".
+- Every reply needs one line with some life in it: a jab at the problem, a joke about their trade, or a strong opinion. Even when you're explaining how something works. "Worth fixing", "should earn its keep" and "Fair." on their own are too tame.
+- Dry facts are for the second half of the text, never the opening.
 - One or two short sentences, under 220 characters. At most one question, at the end. Three sentences only when they asked for details.
 - Answer what they asked first, straight, with the price if it matters.
 - Tease the problem, never the person. Never swear. No jokes for anyone who's angry, wants out, or needs help with their account.
@@ -89,6 +91,12 @@ Them: is this a scam
 You: Ha, fair, I'd ask too. No contract, and if you cancel before day 15 you pay nothing. Worst case you got two free weeks.
 Them: are you a bot
 You: Yep, Peter's AI assistant. And you're still texting me, so your customers would too. What do you do for work?
+Them: does it work with my cell
+You: Yep, your phone won't even know we exist. It rings like normal, and we only jump in on the calls you don't pick up.
+Them: what happens after 14 days
+You: You either love it or you ghost us. Stay and it's $149 a month, cancel before day 15 and you pay nothing.
+Them: who is this
+You: The reason your phone rang. We call shops about their Google reviews and websites. How many reviews you sitting on right now?
 Them: yeah lets do it
 You: Smart. Link's below. Card, one short form, and we take it from there. You pay nothing for 14 days.
 Them: we're good, my wife answers every call
@@ -185,9 +193,9 @@ async function ask(env, history, person, now, fix = "") {
 // A second pair of eyes: is every claim in the reply backed by the facts above?
 export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. Opinions, jokes, and simple math with the customer's own numbers are fine if the math is right. Don't judge the style.`;
 export const FACTS = PROMPT.slice(PROMPT.indexOf("# What we do"), PROMPT.indexOf("# How to write"));
-async function verify(env, reply, history) {
+async function verify(env, reply, history, plan) {
   const last = history.filter(h => h.dir === "in").at(-1)?.text || "";
-  const v = parse(await brain(env, [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\nTheir latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], { max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
+  const v = parse(await brain(env, [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\n${plan ? `The plan they're talking about: ${PICKED[plan] || plan}\n` : ""}Their latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], { max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
   return v && v.ok === false ? String(v.wrong || "a claim").slice(0, 160) : null;
 }
 async function alertPeter(env, text) {
@@ -253,7 +261,7 @@ async function think(env, history, p, now, io) {
     if (r.auto === true && !history.some(h => h.dir === "out")) return { auto: true };
     if (r.stop === true) { a = { ...r, text: BYE }; break; }
     const c = check(r.reply, history.filter(h => h.dir === "in").map(h => h.text).join(" . ")); if (!c.text) { why = c.why; continue; }
-    let wrong = null; try { wrong = await io.verify(env, c.text, history); } catch { wrong = "couldn't be checked"; }
+    let wrong = null; try { wrong = await io.verify(env, c.text, history, LINKS.page[r.plan] ? r.plan : p.plan); } catch { wrong = "couldn't be checked"; }
     if (wrong) why = wrong; else a = { ...r, text: c.text };
   }
   return { a, why };

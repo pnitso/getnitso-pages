@@ -47,7 +47,7 @@ const AWAY = /\b(out of (the )?office|automatic reply|auto-?reply|on vacation|aw
 const BOUNCE = /mailer-daemon|postmaster|no-?reply|do-?not-?reply/i;
 
 export function classify(said, { from = "", auto = 0, subject = "" } = {}) {
-  if (auto === 1 || BOUNCE.test(from) || AWAY.test(subject) || AWAY.test(said)) return "auto";
+  if (auto === 1 || BOUNCE.test(from) || (!/^\s*re:/i.test(subject) && AWAY.test(subject)) || AWAY.test(said)) return "auto";
   const t = said.trim(); if (!t) return "other";
   const core = t.split(/\n\s*\n/)[0];
   const bare = core.replace(/[^\w' ]+/g, " ").trim().toLowerCase();
@@ -109,7 +109,9 @@ async function handle(env, e, o) {
   if (!claim.meta?.changes) return null;
   if (e.body_fallback_reason) { try { e = { ...e, ...(await api(env, `/emails/${e.id}`)) }; } catch {} }
   const said = ownWords(e.body); let kind = classify(said, { from, auto: e.is_auto_reply, subject: e.subject || "" });
-  let L = {}; if (e.lead_id) { try { L = await api(env, `/leads/${e.lead_id}`); } catch {} }
+  let L = {};
+  // Instantly leaves lead_id off the replies it receives, so look the shop up by its address in that campaign.
+  try { L = e.lead_id ? await api(env, `/leads/${e.lead_id}`) : (await api(env, "/leads/list", { contacts: [lead], campaign: e.campaign_id, limit: 1 })).items?.[0] || {}; } catch {}
   const p = L.payload || {}, business = clip(p.shop || p.companyName || L.company_name || lead, 80), page = PAGE.test(p.pageUrl || "") ? p.pageUrl : null;
   const set = f => { const k = Object.keys(f); return db.prepare(`UPDATE inbox_replies SET ${k.map(x => x + "=?").join(",")} WHERE email_id=?`).bind(...k.map(x => f[x]), e.id).run(); };
   await set({ said: said.slice(0, 4000), kind, business, city: p.city || null, phone: p.phone || L.phone || null, page });

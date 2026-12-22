@@ -21,9 +21,15 @@ const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: 
 
 export async function onRequest({ request, env }) {
   const u = new URL(request.url);
-  if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) return json({ error: "no" }, 403);
-  const db = env.REVIEWS_DB; await ensureTables(db);
-  const action = u.searchParams.get("action") || "status";
+  const db = env.REVIEWS_DB, action = u.searchParams.get("action") || "status";
+  if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
+    // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
+    const code = request.headers.get("x-run-code") || "";
+    if (request.method !== "POST" || !/^answer_(setup|number)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
+    if (!used.meta?.changes) return json({ error: "no" }, 403);
+  }
+  await ensureTables(db);
 
   if (action === "status") {
     const hook = await db.prepare("SELECT v FROM textback_settings WHERE k='hook_id'").first();

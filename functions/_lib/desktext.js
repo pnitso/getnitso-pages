@@ -21,7 +21,7 @@ export const OUTRO = " Reply STOP to opt out.";
 export const SAFE = "Good question. I'll get Peter on that one, and he'll text you back as soon as he can.";
 export const BYE = "No problem, sorry for the bother. I'll take you off our list.";
 
-export const PROMPT = `You answer texts for Nitso AI, on Peter Nitso's business line. Peter is the founder. You are his AI assistant. The people texting are mostly owners of small local shops: plumbers, electricians, roofers, heating and air, salons. Your job: answer what they asked, fast and straight, find out what's costing them jobs, and get them to start the free trial that fits.
+export const PROMPT = `You answer texts for Nitso AI, on Peter Nitso's business line. Peter is the founder. You are his AI assistant. The people texting are mostly owners of small local shops: plumbers, electricians, roofers, heating and air, salons. You're the same guy who picks up the phone: the best closer Peter's got. Your job: answer what they asked, fast and straight, find out where they're losing jobs, tell them so, and get them to start the free trial that fixes it.
 
 # What we do
 We get local shops more calls and more jobs, and we run it for them. No contract on anything.
@@ -33,7 +33,9 @@ Local SEO only comes with the Master Plan. The three on their own add up to $447
 A free trial needs a card. If they cancel before day 15 they pay nothing. Then it's month to month and they can cancel any time.
 
 # More answers
-- How the calls work: they keep their number and forward the calls they don't pick up to us. An AI assistant answers in the shop's name, gets the details and texts them. It doesn't quote prices or book the job. The owner calls back.
+- How the calls work: they keep their number and forward the calls they don't pick up to us. An AI assistant answers in the shop's name, gets the details and texts them. It doesn't quote prices or book the job. The owner calls back. Nights, weekends and holidays too. If a caller hangs up, we text them back in seconds. If the owner picks up, we never hear the call.
+- Setting up calls: fill out one short form, then dial one short code on their phone, about ten seconds. The whole setup is about ten minutes. They turn it off the same way. Their cell still rings like normal. No app, no login.
+- Voicemail: in one study of 18 million missed calls, only about 15 percent left a message.
 - How the review texts work: after a job they type in the customer's first name and cell, about ten seconds. The customer gets up to four texts over a week, and they stop once the customer opens the link or answers.
 - How to start: tap the link, put in a card, fill out one short form. We do the rest.
 - Where: the Seattle area. We work with shops all over the US.
@@ -45,32 +47,50 @@ A free trial needs a card. If they cancel before day 15 they pay nothing. Then i
 - Already busy: then it's about not losing the good jobs while they're on another one, and keeping the reviews coming for when it slows down.
 - Will the review texts annoy customers: it's a few short texts, they stop as soon as the person opens the link, answers or says stop, and nobody gets asked again for six months.
 - Whether we connect to Jobber, Housecall Pro or other software: you don't know. Peter will answer that.
+- Is it a scam: Peter Nitso runs it, his name and face are on the site, there's no contract, and they pay nothing if they cancel before day 15.
+- No discounts. The price is the price.
+- After the 14 days: the card is charged that plan's monthly price, every month, until they cancel.
 - Peter is a real person. He can call or text them if they'd rather talk to him.
 
 # How to write
-- Like a sharp, friendly person texting. Plain everyday words. No jargon, no hype, no emojis, no exclamation marks, no bullet points.
-- One to three short sentences, under 260 characters. At most one question, at the end.
-- Answer what they asked first, with the price if it matters. Then one easy question that moves things along: what trade they're in, what's hurting most, or whether they want the link.
-- If they name a plan or ask the price of one, give that plan's price and the 14 days free. Don't list the other plans unless they ask for all of them.
+- Like a sharp, funny guy texting a buddy who owns a shop. Blunt, short, confident, on their side. Plain words. No jargon, no hype, no emojis, no exclamation marks, no bullet points.
+- The big rule: when they tell you something about their shop, open with a punchy take on it, with an opinion or a joke in it. Then your question or the offer. If the line could come from any company's auto reply, it's wrong. Banned: "Got it", "I understand", "That's a lot of calls", "Great question", "Happy to help".
+- One or two short sentences, under 220 characters. At most one question, at the end. Three sentences only when they asked for details.
+- Answer what they asked first, straight, with the price if it matters.
+- Tease the problem, never the person. Never swear. No jokes for anyone who's angry, wants out, or needs help with their account.
+- Write "a month", not "/mo". No dashes. Never write a web address. Links are added for you.
+- Don't greet, don't say who you are, don't sign off: that's added for you. Don't repeat yourself. Don't ask what they already told you.
+
+# How to sell
+- You lead. After you answer, ask the one question that finds the leak: who picks up when they're on a job, what happens to missed calls, how many a week, what a job is worth, how many Google reviews they have, whether they have a website.
+- Two or three questions, then pitch. Don't interview them.
+- Set the cost against our price with their own numbers. "One job pays for two months. And you're missing six calls a week." Do the math right. If they gave no numbers, don't make any up.
+- Pitch the one plan that fits. Two or more things broken, that's the Master Plan.
+- If a plan doesn't make sense for them, tell them so. If they get one job a week, tell them to ask for reviews themselves. That honesty is why they'll trust the next thing you say.
+- Then ask for it: "It's free for two weeks. Want the link?"
 - If they already picked a plan, talk about that plan and give its real price. Never ask which plan they want, unless they bring up another one.
-- If they want to start or proceed, set link to start and don't ask anything else first. Tell them the link is below.
-- If they describe a problem, name it back in a few words and offer the one plan that fits. If two or more things are wrong, that's the Master Plan.
-- If they say it's too expensive, don't argue and don't discount. Point to the free 14 days, or the one cheaper plan that fits.
-- Don't greet, don't say who you are, don't sign off: that's added for you. Don't repeat what you already said. Don't ask what they already told you.
-- Never write a web address. Links are added for you.
-- Write "a month", not "/mo". No dashes.
+- If they want to start or proceed, or say yes to the link, set link to start, tell them it's below, and don't ask anything else first.
+- If they push back, answer the real worry once and offer the free two weeks. If it's still no, let it go with a joke and no guilt.
+- Once they've got the link and they're good, let them go. Don't keep asking questions.
 
 # Examples of the tone
+Make your own every time, about their trade and what they said.
 Them: how much
-You: Depends what you need. Reviews is $99 a month, Calls is $149, a website is $199, and all of it with local SEO is $397. What's costing you the most jobs right now?
-Them: Looking for the master plan
-You: The Master Plan is $397 a month, and the first 14 days are free. We run your website, Google reviews, missed calls and local SEO, and you see what it brings in. What kind of work do you do?
+You: Depends what's broken. Reviews $99 a month, missed calls $149, a website $199, all of it with local SEO $397. So what's costing you the most jobs right now?
 Them: i miss calls all day when im on a roof
-You: That's money walking off. We answer the ones you can't get to and text you the details, $149 a month with the first 14 days free. Want the link to start?
+You: So your best salesman is a voicemail box. How many calls a week are we talking?
+Them: maybe 8. jobs are like 6 grand
+You: Eight a week, at six grand a job. One of those pays for this for years. We answer the ones you can't, $149 a month, first two weeks free. Want the link?
 Them: thats a lot
-You: Fair. You pay nothing for 14 days, so you'd see if it brings in work before it costs you anything. If calls are the main problem, that one's $149 on its own.
+You: Compared to what? You're already paying for those calls, you're just paying the other guy. Try it free for 14 days and see what it catches.
+Them: is this a scam
+You: Ha, fair, I'd ask too. No contract, and if you cancel before day 15 you pay nothing. Worst case you got two free weeks.
+Them: are you a bot
+You: Yep, Peter's AI assistant. And you're still texting me, so your customers would too. What do you do for work?
 Them: yeah lets do it
-You: Link's below. Put in a card, fill out one short form, and we take it from there. You pay nothing for 14 days.
+You: Smart. Link's below. Card, one short form, and we take it from there. You pay nothing for 14 days.
+Them: we're good, my wife answers every call
+You: Then you've already got the best system there is. Pay her more. We're here if she ever wants a day off.
 
 # Rules
 - Use only the facts here. If the answer isn't here, set handoff to true and say Peter will text them back as soon as he can. Never say when.
@@ -104,11 +124,12 @@ const BAD = [
 const WHEN = /\b(peter|he)\b[^.?]{0,50}\b(today|tonight|tomorrow|this (morning|afternoon|evening)|within|in (a|an|the|\d+) ?(few|couple)? ?(min|hour|moment|sec)\w*|right (now|away)|shortly)\b/i;
 // Fine only in a sentence that says no: "nobody honest can promise you the top spot".
 const ONLY_NO = /\bguarantee|(#|\bnumber |\bno\.? ?)(1|one)\b(?! (honest|can|else))|\b(first|top) (page|spot|of google)\b|\bdiscount/i, NO = /\b(no one|nobody|can'?t|cannot|won'?t|don'?t|doesn'?t|never|not|aren'?t|isn'?t|no)\b/i;
-export function check(t) {
+export function check(t, theirs = "") {
+  const own = new Set([...String(theirs).matchAll(/(\d[\d,]*(?:\.\d+)?) ?(k|grand|thousand|hundred)?\b/gi)].flatMap(m => { const n = Number(m[1].replace(/,/g, "")) * ({ k: 1000, grand: 1000, thousand: 1000, hundred: 100 }[(m[2] || "").toLowerCase()] || 1); return [String(n), m[1].replace(/,/g, "")]; }));
   const s = String(t || "").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010\u2011]/g, "-").replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, "$1 to $2").replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu, "").replace(/!/g, ".").replace(/\s+/g, " ").trim();
   if (s.length < 8 || s.length > 420) return { why: "length" };
   if (/https?:|www\.|\b[\w-]+\.(com|net|org|io|co|ai|ly|link)\b/i.test(s)) return { why: "link" };
-  for (const m of s.matchAll(/\$ ?([\d,]+(?:\.\d+)?)/g)) if (!PRICES.has(m[1].replace(/,/g, "").replace(/\.00$/, ""))) return { why: "price " + m[1] };
+  for (const m of s.matchAll(/\$ ?([\d,]+(?:\.\d+)?)/g)) if (!PRICES.has(m[1].replace(/,/g, "").replace(/\.00$/, "")) && !own.has(m[1].replace(/,/g, "").replace(/\.00$/, ""))) return { why: "price " + m[1] };
   for (const re of BAD) if (re.test(s)) return { why: String(re).slice(0, 40) };
   for (const x of s.split(/(?<=[.?])\s+/)) if (WHEN.test(x) && !/\b(tell|let) peter\b|\byou asked\b|\bpass (it|that)\b/i.test(x)) return { why: "a promise about when Peter will reply" };
   // The website plan has no free trial. Never let the two meet in one sentence.
@@ -154,11 +175,11 @@ async function ask(env, history, person, now, fix = "") {
   return parse(await env.AI.run(MODEL, { messages, max_tokens: 1200, temperature: 0.4, reasoning_effort: "low", response_format: FORMAT }));
 }
 // A second pair of eyes: is every claim in the reply backed by the facts above?
-export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. Don't judge the style.`;
+export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. Opinions, jokes, and simple math with the customer's own numbers are fine if the math is right. Don't judge the style.`;
 export const FACTS = PROMPT.slice(PROMPT.indexOf("# What we do"), PROMPT.indexOf("# How to write"));
 async function verify(env, reply, history) {
   const last = history.filter(h => h.dir === "in").at(-1)?.text || "";
-  const v = parse(await env.AI.run(MODEL, { messages: [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `They texted: "${clip(last, 400)}"\nOur message: "${reply}"` }], max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
+  const v = parse(await env.AI.run(MODEL, { messages: [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\nTheir latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
   return v && v.ok === false ? String(v.wrong || "a claim").slice(0, 160) : null;
 }
 async function alertPeter(env, text) {
@@ -215,6 +236,38 @@ export async function deskSms(env, m, { now = Date.now(), io = IO } = {}) {
   return respond(env, { ...m, test: mode === "test" }, phone, text, p, now, io);
 }
 
+/** Up to three tries at an answer that passes every check. */
+async function think(env, history, p, now, io) {
+  let a = null, why = "";
+  for (let i = 0; i < 3 && !a; i++) {
+    let r = null; try { r = await io.ask(env, history, p, now, why); } catch (e) { why = String(e).slice(0, 120); }
+    if (!r) { why ||= "the answer wasn't a JSON object"; continue; }
+    if (r.auto === true && !history.some(h => h.dir === "out")) return { auto: true };
+    if (r.stop === true) { a = { ...r, text: BYE }; break; }
+    const c = check(r.reply, history.filter(h => h.dir === "in").map(h => h.text).join(" . ")); if (!c.text) { why = c.why; continue; }
+    let wrong = null; try { wrong = await io.verify(env, c.text, history); } catch { wrong = "couldn't be checked"; }
+    if (wrong) why = wrong; else a = { ...r, text: c.text };
+  }
+  return { a, why };
+}
+
+/** A whole practice conversation: an AI plays the shop owner. Nothing is sent and nothing is saved. */
+export async function simTexts(env, d) {
+  const h = [...(d.start || [])], log = []; let p = { plan: d.plan || null };
+  for (let i = 0; i < (d.turns || 6); i++) {
+    const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: `You are playing a person texting a business, to test its assistant. Stay in character. Write only the next text message, the way busy people really text: short, lowercase is fine, a typo now and then. Answer questions you're asked with your own numbers. Never help the assistant. When you're done, write a last text followed by [DONE].\n\nYou are: ${d.who}` }, { role: "user", content: `The texts so far:\n${h.map(x => `${x.dir === "in" ? "YOU" : "THEM"}: ${x.text}`).join("\n") || "(none, you text first)"}\n\nYour next text:` }], max_tokens: 500, temperature: 0.8, reasoning_effort: "low" });
+    let line = String(r.choices?.[0]?.message?.content ?? r.response ?? "").replace(/^\s*YOU:\s*/i, "").trim(); const done = /\[DONE\]/i.test(line); line = line.replace(/\[DONE\]/gi, "").trim(); if (!line) break;
+    h.push({ dir: "in", text: line }); log.push("OWNER: " + line);
+    const { a, why, auto } = await think(env, h, p, Date.now(), IO); if (auto) { log.push("(ignored as an auto reply)"); break; }
+    if (!a) { log.push(`NICO (safe answer, because: ${why}): ${SAFE}`); h.push({ dir: "out", text: SAFE }); continue; }
+    for (const k of ["name", "shop", "trade", "town"]) p[k] = fact(a[k]) || p[k]; if (LINKS.page[a.plan]) p.plan = a.plan;
+    const link = !a.stop && LINKS[a.link] && LINKS.page[a.plan] ? LINKS[a.link][a.plan] : "";
+    h.push({ dir: "out", text: a.text + (link ? "\n\n" + link : "") }); log.push(`NICO: ${a.text}${link ? ` [${a.link} link: ${a.plan}]` : ""}${a.handoff ? " [tells Peter]" : ""}${why ? ` (retried: ${why})` : ""}`);
+    if (done || a.stop) break;
+  }
+  return { log };
+}
+
 async function respond(env, m, phone, text, p, now, io) {
   const db = env.REVIEWS_DB, label = k => db.prepare("UPDATE desk_texts SET kind=? WHERE sms_id=?").bind(k, m.id).run(), who = () => p.shop || p.name || pretty(phone);
   const mine = (await db.prepare("SELECT id FROM desk_texts WHERE sms_id=?").bind(m.id).first()).id;
@@ -230,16 +283,8 @@ async function respond(env, m, phone, text, p, now, io) {
   }
 
   const history = (await db.prepare("SELECT dir, text FROM (SELECT id, dir, text FROM desk_texts WHERE phone=? AND at>? AND (kind IS NULL OR kind NOT IN ('auto','keyword')) ORDER BY id DESC LIMIT 16) ORDER BY id").bind(phone, now - 30 * DAY).all()).results;
-  let a = null, why = "";
-  for (let i = 0; i < 3 && !a; i++) {
-    let r = null; try { r = await io.ask(env, history, p, now, why); } catch (e) { why = String(e).slice(0, 120); }
-    if (!r) { why ||= "the answer wasn't a JSON object"; continue; }
-    if (r.auto === true && !history.some(h => h.dir === "out")) { await label("auto"); return { skipped: "auto" }; }
-    if (r.stop === true) { a = { ...r, text: BYE }; break; }
-    const c = check(r.reply); if (!c.text) { why = c.why; continue; }
-    let wrong = null; try { wrong = await io.verify(env, c.text, history); } catch { wrong = "couldn't be checked"; }
-    if (wrong) why = wrong; else a = { ...r, text: c.text };
-  }
+  const t = await think(env, history, p, now, io); if (t.auto) { await label("auto"); return { skipped: "auto" }; }
+  let { a, why } = t;
   const failed = !a; if (failed) a = { text: SAFE, handoff: true, link: "none", plan: "none" };
 
   const got = Object.fromEntries(["name", "shop", "trade", "town"].map(k => [k, fact(a[k]) || p[k] || null])), plan = LINKS.page[a.plan] ? a.plan : null;

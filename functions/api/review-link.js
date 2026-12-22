@@ -10,11 +10,27 @@ const J = (o, s = 200) => new Response(JSON.stringify(o), {
 
 const PLACE_ID = /(ChIJ[A-Za-z0-9_-]{20,})/;
 
-function idFromUrl(u) {
+export function idFromUrl(u) {
   let s = u;
   try { s = decodeURIComponent(u); } catch {}
   const m = PLACE_ID.exec(s) || /place_?id[=:]([A-Za-z0-9_-]{20,})/i.exec(s);
-  return m ? m[1] : null;
+  if (m) return m[1];
+  // Share links carry the place as two hex numbers (0x...:0x...). A place ID is those same two
+  // numbers packed as bytes and base64'd, so no key or lookup is needed.
+  const h = /(?:!1s|ftid=)0x([0-9a-f]{1,16}):0x([0-9a-f]{1,16})/i.exec(s);
+  return h ? idFromHex(h[1], h[2]) : null;
+}
+
+export function idFromHex(a, b) {
+  const le = x => { let n = BigInt("0x" + x), o = []; for (let i = 0; i < 8; i++) { o.push(Number(n & 255n)); n >>= 8n; } return o; };
+  const bytes = [0x0a, 0x12, 0x09, ...le(a), 0x11, ...le(b)];
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function nameFromUrl(u) {
+  const m = /\/maps\/place\/([^/@?]+)/.exec(u);
+  if (!m) return "";
+  try { return decodeURIComponent(m[1].replace(/\+/g, " ")).split(",")[0].trim().slice(0, 80); } catch { return ""; }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -42,7 +58,7 @@ export async function onRequestPost({ request, env }) {
       id = idFromUrl(url);
     }
     if (!id) return J({ ok: false, reason: "noid" });
-    return J({ ok: true, results: [{ id, name: "", address: "" }] });
+    return J({ ok: true, link: true, name: nameFromUrl(url), results: [{ id, name: "", address: "" }] });
   }
 
   if (!env.GOOGLE_PLACES_KEY) return J({ ok: false, reason: "nokey" });

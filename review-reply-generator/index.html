@@ -271,4 +271,4 @@ fetch("/api/reply",{method:"POST",headers:{"Content-Type":"application/json"},bo
 if(!d.ok)return say(d.reason==="limit"?"That's the limit of 20 replies an hour. Come back in a bit, or let us answer every review for you.":"Something went wrong. Try again in a moment.");
 $("oh").textContent="Your reply";$("pr").textContent=rv||"(stars only, no text)";[].forEach.call($("ps").children,function(s,i){s.setAttribute("class",i<n?"":"o")});
 var t=$("reply");t.readOnly=false;t.value=d.reply;t.style.height="auto";t.style.height=Math.max(190,t.scrollHeight)+"px";$("ac").hidden=false;$("nt").textContent="Read it before you post. You know the job, so fix anything that isn't right.";near()}).catch(function(){idle();say("Couldn't reach the server. Try again in a moment.")})}
-$("f").addEventListener("submit",function(e){e.preventDefault();run()});$("again").onclick=run})();</script></body></html>
+$("f").addEventListener("submit",function(e){e.preventDefault();run()});$("again").onclick=run})();</script><script src="/tel.js" defer></script></body></html>

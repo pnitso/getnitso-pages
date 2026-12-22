@@ -1,4 +1,5 @@
 // Answers replies to the cold review emails (Instantly). Runs every 5 minutes with the review texts.
+//   plain "how much?" -> sends the price answer, once per shop
 //   clear yes  -> sends their page, once per shop, in words Peter approved
 //   stop / no  -> blocks them in Instantly and marks them Not Interested in Close
 //   all else   -> texts Peter a private link with an answer already written; he sends it
@@ -57,6 +58,13 @@ export function classify(said, { from = "", auto = 0, subject = "" } = {}) {
   const [first, ...others] = t.split("\n"), w = first.toLowerCase().replace(/\bthank you\b/g, "thanks").replace(/\bwe are\b/g, "we're").replace(/\bi am\b/g, "i'm").replace(/[^a-z' ]+/g, " ").trim().split(/\s+/), sig = others.join("\n").replace(/\b(thanks|thank you)( so much| very much)?\b/gi, "");
   if (w.length <= 12 && w.every(x => OKAY.has(x)) && YES.test(w.join(" ")) && !/[?@\d]/.test(first) && !TALKS.test(sig) && sig.split(/\s+/).length <= 45) return "yes";
   return "other";
+}
+
+// Same idea for price: only a bare "how much is it?" is answered on its own. Anything more specific goes to Peter.
+const ASKS = new Set("how much is it this that does do you your cost costs charge price prices pricing what what's whats the for a per month monthly service reviews replies and thanks thank hi hello hey peter please would be will are rate rates fee just curious so ok okay".split(" "));
+export function plainPrice(said) {
+  const [first, ...others] = said.trim().split("\n"), w = first.toLowerCase().replace(/[^a-z' ]+/g, " ").trim().split(/\s+/), sig = others.join("\n").replace(/\b(thanks|thank you)( so much| very much)?\b/gi, "");
+  return w.length <= 12 && w.every(x => ASKS.has(x)) && /\b(how much|cost|costs|charge|price|prices|pricing|rate|rates|fee)\b/.test(w.join(" ")) && !/[@\d]/.test(first) && !TALKS.test(sig) && sig.split(/\s+/).length <= 45;
 }
 
 const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
@@ -125,14 +133,18 @@ async function handle(env, e, o) {
     return kind;
   }
   let use = null;
-  if (kind === "yes") {
+  const asks = kind === "price" && plainPrice(said);
+  if (kind === "yes" || asks) {
     // Send only if this really answers one of our campaign emails, from the shop itself, for the first time.
     const dom = from.split("@")[1] || "", same = from === lead || (dom && dom === lead.split("@")[1] && !FREE.test(dom));
     let sent = []; try { sent = (await api(env, `/emails?lead=${encodeURIComponent(lead)}&email_type=sent&limit=20`)).items || []; } catch { sent = null; }
+    // Texts with a token were answered by Peter, so a hand-written answer in the thread always means Peter takes over.
+    const autos = (await db.prepare("SELECT kind, token FROM inbox_replies WHERE lead=? AND email_id<>? AND sent IS NOT NULL").bind(lead, e.id).all()).results, hand = sent?.filter(x => x.ue_type === 3).length || 0;
     const before = await db.prepare("SELECT 1 FROM inbox_replies WHERE lead=? AND email_id<>? AND sent IS NOT NULL LIMIT 1").bind(lead, e.id).first();
-    const today = (await db.prepare("SELECT COUNT(*) n FROM inbox_replies WHERE kind='yes' AND status='sent' AND at>?").bind(now - DAY).first()).n;
+    const today = (await db.prepare("SELECT COUNT(*) n FROM inbox_replies WHERE token IS NULL AND status='sent' AND at>?").bind(now - DAY).first()).n;
     const last = sent?.find(x => x.ue_type === 1), ours = String(last?.body?.text || last?.body?.html || "");
-    if (page && same && last && !before && !sent.some(x => x.ue_type === 3) && today < MAX_AUTO_DAY) use = /write the rest|take it from here|Last one from me/i.test(ours) ? "yes_start" : "yes_send";
+    if (asks) { if (page && same && last && today < MAX_AUTO_DAY && !autos.some(x => x.token || x.kind === "price") && hand <= autos.length) use = "price"; }
+    else if (page && same && last && !before && !sent.some(x => x.ue_type === 3) && today < MAX_AUTO_DAY) use = /write the rest|take it from here|Last one from me/i.test(ours) ? "yes_start" : "yes_send";
   }
   if (use) {
     const text = WORDS[use](page);
@@ -141,12 +153,12 @@ async function handle(env, e, o) {
     catch (err) {
       // We can't know if it went out, so never retry on our own.
       await set({ status: "waiting", token: newToken(), error: String(err).slice(0, 200) });
-      const r = await row(); await set({ alert: `${business} said YES but the auto-reply hit an error. Check Instantly first, then send it here: https://getnitso.com/i/${r.token}` });
+      const r = await row(); await set({ alert: `${business} ${asks ? "asked the price" : "said YES"} but the auto-reply hit an error. Check Instantly first, then send it here: https://getnitso.com/i/${r.token}` });
       return "yes_failed";
     }
-    await set({ status: "sent", sent: text, alert: `${business}${p.city ? " in " + p.city : ""} said YES to the review replies. ${use === "yes_start" ? "The checkout link" : "Their page"} is already sent. Good time to call: ${p.phone || L.phone || "no phone on file"}` });
+    await set({ status: "sent", sent: text, alert: asks ? `${business}${p.city ? " in " + p.city : ""} asked how much it is. The price is already sent. Good time to call: ${p.phone || L.phone || "no phone on file"}` : `${business}${p.city ? " in " + p.city : ""} said YES to the review replies. ${use === "yes_start" ? "The checkout link" : "Their page"} is already sent. Good time to call: ${p.phone || L.phone || "no phone on file"}` });
     try { await api(env, "/leads/update-interest-status", { lead_email: lead, interest_value: 1 }); } catch {}
-    try { await o.close(env, await row(), `Replied YES to the cold email: "${clip(said, 200)}"\nSent automatically: ${use === "yes_start" ? "the checkout link" : page}`, INTERESTED); } catch {}
+    try { await o.close(env, await row(), `${asks ? "Asked the price by email" : "Replied YES to the cold email"}: "${clip(said, 200)}"\nSent automatically: ${asks ? "the price and their page" : use === "yes_start" ? "the checkout link" : page}`, INTERESTED); } catch {}
     return kind;
   }
   const t = newToken(), link = page || "https://getnitso.com/replies/";

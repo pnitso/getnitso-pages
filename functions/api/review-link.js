@@ -31,7 +31,12 @@ const isPlace = u => /^https?:\/\/((www|maps)\.google\.[a-z.]+\/maps(\/place\/|\
 
 export function nameFromUrl(u) {
   const m = /\/maps\/place\/([^/@?]+)/.exec(u);
-  if (!m) return "";
+  if (!m) { // phone share links often use ?q=Name, street, city
+    try {
+      const n = (new URL(u).searchParams.get("q") || "").split(",")[0].trim();
+      return /^(place_id:|0x|-?[\d.]+$|https?:)/i.test(n) ? "" : n.slice(0, 80);
+    } catch { return ""; }
+  }
   try { return decodeURIComponent(m[1].replace(/\+/g, " ")).split(",")[0].trim().slice(0, 80); } catch { return ""; }
 }
 

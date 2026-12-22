@@ -12,6 +12,7 @@
 // POST ?action=answer_voice {voice_id, ...} -> changes how our own front desk sounds, nothing else
 // POST ?action=answer_call {call_id} -> what was said on one of our own front desk calls
 // POST ?action=answer_try {messages:[{role,content}]} -> a practice call in writing with our front desk
+// POST ?action=answer_sim {who, number?, turns?, text_fails?} -> an AI plays a caller against our front desk, in writing only
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
 // POST ?action=dash_log {slug, kind:review|newrev|site|web|google, n?, title?, detail?, at?} -> work we did, shown on his dashboard
@@ -21,7 +22,7 @@ import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
-import { createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry } from "../_lib/retell.js";
+import { createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -30,7 +31,7 @@ export async function onRequest({ request, env }) {
   if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
     // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
     const code = request.headers.get("x-run-code") || "";
-    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try|sim)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
     const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
     if (!used.meta?.changes) return json({ error: "no" }, 403);
   }
@@ -111,10 +112,11 @@ export async function onRequest({ request, env }) {
         await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_agent',?)").bind(a.agent_id).run();
         return json({ ok: true, ...a });
       }
-      if (action === "answer_voices" || action === "answer_voice" || action === "answer_call" || action === "answer_try") {
+      if (action === "answer_voices" || action === "answer_voice" || action === "answer_call" || action === "answer_try" || action === "answer_sim") {
         const desk = (await db.prepare("SELECT v FROM textback_settings WHERE k='retell_desk'").first())?.v;
         if (!desk) return json({ error: "no front desk yet" }, 400);
         if (action === "answer_voice") return json({ ok: true, ...(await setVoice(env, desk, await body())) });
+        if (action === "answer_sim") return json({ ok: true, ...(await deskSim(env, desk, await body())) });
         if (action === "answer_try") return json({ ok: true, ...(await deskTry(env, desk, await body())) });
         if (action === "answer_call") return json({ ok: true, ...(await deskCall(env, desk, String((await body()).call_id || ""))) });
         const a = await retell(env, "GET", `/get-agent/${desk}`), v = await retell(env, "GET", "/list-voices");

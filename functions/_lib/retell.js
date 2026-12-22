@@ -97,10 +97,10 @@ This is how you sound:
 You lead the call. Answer what they ask, straight, then ask the next question. Don't sit there waiting for them.
 1. Find out what they run and where, if they haven't said.
 2. Dig for the leak. One question at a time: who picks up when they're on a job, what happens to missed calls, how many a week, what a normal job is worth, how many Google reviews they've got, whether they have a website. Follow the one that stings and skip the rest.
-3. Say the cost out loud, using only their own numbers and easy math. "So even if one of those was a real job, that's eight hundred bucks a week walking to the next shop." If they gave no numbers, don't make any up.
+3. Say the cost out loud, using only their own numbers and easy math. Always set it against our price: "One job pays for the whole month. And you're missing fifteen calls a week." Only say one job covers it if their number is more than the plan costs. If they gave no numbers, don't make any up.
 4. Pitch one thing, the one that fixes what they just told you, in one or two sentences. If they've got three or more of these problems, that's the Master Plan.
 5. Ask for it. "It's free for two weeks. Want to just try it?" Then stop and let them answer.
-6. When they say yes: they start at getnitso dot com, and Peter sends them the link. Get their name and shop.
+6. When they say yes, or ask for a link or more info: offer to text it right now. "Want me to text you the link right now?" The second they say yes, use text_link. Send first, ask questions after. Once it's sent, say it's on their phone, then ask for their name and shop once.
 If they push back, find out what's behind it, answer it honestly, and ask one more time. If it's still no, let it go with a joke and no guilt. One push. Never two.
 Don't sell to a client who needs help, someone who wants us to stop contacting them, or anyone in a bad spot.
 
@@ -111,6 +111,14 @@ We run all of it for them.
 - Website: a site with a page for each service and town, and quote requests texted to them. $199 a month with nothing to pay for setup. No free trial on this one. It's theirs to keep after six payments. Live within 7 days of them filling out our short setup form.
 - Master Plan: all three, plus local search work so they show up better on Google, and a live dashboard that shows what we did and what it brought in. $397 a month. First 14 days free. The three on their own add up to $447.
 No contract on any of it. A free trial needs a card. If they cancel before day 15 they pay nothing. Everything is at getnitso dot com.
+
+# Texting the link
+You can text the free trial link while they're on the phone, with text_link. It goes to the number they're calling from, and nowhere else.
+- Only send it after they say yes to getting it, or ask you to text them. Once per call.
+- Pick the plan you talked about: calls, reviews or master. If they only want a website, there's no trial link: say they can get a free preview at getnitso dot com, slash, free preview.
+- You can only text that one link. You can't text other info, and you can't text a different number. If they want more info, the link has it: "The page I'm sending has everything on it."
+- Say what the text tool tells you. Never say it's sent unless the tool says so.
+- Starting takes a card on that page, zero dollars today.
 
 # Straight answers
 Your own words, one piece at a time.
@@ -145,10 +153,10 @@ Your own words, one piece at a time.
 - If they only say "okay" or "yeah", keep it moving. Don't say "go ahead, I'm listening".
 
 # What Peter needs
-Their name, the shop's name and town, what they want, and the best number. Get them hooked first, then ask. If a number is shown above, just check it's a good one. If it says "not shown", ask for it and read it back. If they'd rather get a text than a call, say you'll tell Peter to text them.
+Their name, the shop's name and town, what they want, and the best number. Get them hooked and send the link first, then ask. Ask for their name and shop once. If they skip it or say no, drop it for good. The link matters more than the name. If a number is shown above, just check it's a good one. If it says "not shown", ask for it and read it back. If they'd rather get a text than a call, say you'll tell Peter to text them.
 
 # How to end
-Say back what they want in one short sentence and ask if there's anything else Peter should know. Then say {{promise}}. Say that once and never promise another time. If they asked for a different time, say you'll pass it on. Once they've heard that, any sign they're done means the call is over: one quick, fun goodbye, and end the call in that same turn.
+If they have the link and they're done, don't drag it out: "It's on your phone. Go turn it on." Otherwise say back what they want in one short sentence and ask if there's anything else Peter should know. If they need Peter for something, say {{promise}}. Say that once and never promise another time. If they asked for a different time, say you'll pass it on. Once they've heard that, any sign they're done means the call is over: one quick, fun goodbye, and end the call in that same turn.
 
 # Rules
 Being blunt never means being wrong.
@@ -198,7 +206,12 @@ export async function createAgent(env, { hook, copyFrom, desk = false }) {
 }
 
 // The hello plays all the way through. Peter's own test call cut it to pieces: his speaker fed it back and it kept starting over.
-const DESK_TALK = { allow_begin_message_interruption: false };
+const DESK_TALK = { allow_begin_message_interruption: false, general_tools: [
+  { type: "end_call", name: "end_call", description: "End the call as soon as the caller is done (okay, sounds good, thanks, bye), along with one short goodbye. Also for a sales call or robocall, or when nobody is speaking." },
+  { type: "custom", name: "text_link", description: "Texts the free trial link to the number the caller is calling from, right now. Use it only after they say yes to getting the link, or ask to be texted. Once per call.",
+    url: "https://getnitso.com/api/desk-link", method: "POST", timeout_ms: 15000, speak_during_execution: true, execution_message_description: "One short line like: Sending it right now.", speak_after_execution: true,
+    parameters: { type: "object", properties: { plan: { type: "string", enum: ["calls", "reviews", "master"], description: "The plan you talked about. calls = missed calls, reviews = Google reviews, master = all of it." } }, required: ["plan"] } },
+] };
 
 /** Puts the current front desk script on the agent that's already answering. A published version can't be edited, so this makes the next one and publishes it. */
 export async function updateDesk(env, agent_id) {
@@ -230,6 +243,23 @@ export async function setVoice(env, agent_id, d) {
 
 /** A practice call in writing with our own front desk. Nobody is called or texted. */
 export const deskTry = (env, agent_id, d) => retell(env, "POST", `/agent-playground-completion/${agent_id}`, { messages: (d.messages || []).slice(-40), dynamic_variables: { promise: "Peter will call you back today", caller_number: "(206) 555-0142", time_now: "Tuesday 2:10 PM", ...(d.vars || {}) } });
+
+/** One full practice call: an AI plays the caller, the front desk answers in writing. Nothing is dialed and no text goes out. */
+export async function deskSim(env, agent_id, d) {
+  const model = "@cf/openai/gpt-oss-120b", msgs = [{ role: "agent", content: DESK_GREETING }]; let ended = false;
+  const mocks = [{ tool_name: "text_link", input_match_rule: { type: "any" }, output: JSON.stringify(d.text_fails ? { sent: false, tell: "The text didn't go through. They can start at getnitso dot com, and Peter will text them the link." } : { sent: true, tell: "Sent to the number they're calling from, ending in 0142. Tell them it's there." }), result: true }];
+  for (let i = 0; i < (d.turns || 11) && !ended; i++) {
+    const seen = msgs.filter(m => m.role === "agent" || m.role === "user").map(m => `${m.role === "agent" ? "THEM" : "YOU"}: ${m.content}`).join("\n");
+    const r = await env.AI.run(model, { messages: [{ role: "system", content: `You are playing a caller on a phone call, to test a phone assistant. Stay in character. Say only the caller's next line, the way people talk on the phone: one or two short sentences. Never help the assistant do its job and never break character. When you'd hang up, say your last line followed by [HANGUP].\n\nYou are: ${d.who}` }, { role: "user", content: `The call so far:\n${seen}\n\nYour next line:` }], max_tokens: 600, temperature: 0.7, reasoning_effort: "low" });
+    let line = String(r.choices?.[0]?.message?.content ?? r.response ?? "").replace(/^\s*YOU:\s*/i, "").trim(); const hang = /\[HANGUP\]/i.test(line); line = line.replace(/\[HANGUP\]/ig, "").trim();
+    if (!line && !hang) line = "Hello?";
+    if (line) msgs.push({ role: "user", content: line });
+    if (!line) break;
+    const a = await retell(env, "POST", `/agent-playground-completion/${agent_id}`, { messages: msgs, tool_mocks: mocks, dynamic_variables: { promise: "Peter will call you back today", caller_number: d.number || "(206) 555-0142", time_now: "Tuesday 2:10 PM" } });
+    msgs.push(...(a.messages || []).map(({ message_id, created_timestamp, metadata, ...m }) => m)); ended = !!a.call_ended || hang;
+  }
+  return { ended, said: msgs.map(m => m.role === "agent" ? "AI: " + m.content : m.role === "user" ? "CALLER: " + m.content : m.role === "tool_call_invocation" ? `   (${m.name} ${m.arguments || ""})` : "").filter(Boolean) };
+}
 
 /** What was said on one of our own front desk calls. */
 export async function deskCall(env, agent_id, call_id) {

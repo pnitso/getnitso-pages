@@ -13,6 +13,7 @@ export const PROMISE = 30 * MIN;          // what the caller is told
 export const NUDGE_AFTER = 18 * MIN;      // checked every 5 minutes, so the nudge lands at about 20
 export const ASK_AFTER = 2 * DAY;         // "did it book?"
 export const DAILY_CAP = 100;             // per shop, stops a robocall flood running up the bill
+const OURS = ["+14257328729", "+14257994814"];   // our own two lines
 const REPEAT_CAP = 6;                     // same number, one hour
 const DEMO_REPEAT_CAP = 30;               // the demo line gets called over and over on purpose
 const DAY_START = 8, DAY_END = 20;        // shop's local time: outside this, non-urgent callers are promised a morning call
@@ -73,8 +74,11 @@ export async function inbound(db, c, now = Date.now()) {
   const from = e164(c.from_number), since = now - DAY;
   const n = await db.prepare("SELECT COUNT(*) n, SUM(CASE WHEN phone=? AND started_at>? THEN 1 ELSE 0 END) same FROM answer_calls WHERE client_id=? AND started_at>?")
     .bind(from || "-", now - HOUR, client.id, since).first();
-  if (n.n >= DAILY_CAP || (from && n.same >= (cfg.demo === true ? DEMO_REPEAT_CAP : REPEAT_CAP))) return { reject: true };
+  if (n.n >= DAILY_CAP || (from && !(cfg.desk && OURS.includes(from)) && n.same >= (cfg.demo === true ? DEMO_REPEAT_CAP : REPEAT_CAP))) return { reject: true };
   const day = daytime(now, client.tz), owner = client.sender_name || "the owner";
+  // A forwarded call can arrive showing our own number instead of the caller's. Then she has to ask for it.
+  if (cfg.desk) return { dynamic_variables: { promise: day ? `${owner} will call you back today` : `${owner} will call you back tomorrow`,
+    caller_number: from && !OURS.includes(from) ? pretty(from) : "not shown", time_now: when(now, client.tz, { weekday: "long", hour: "numeric", minute: "2-digit" }) } };
   return { dynamic_variables: {
     business: client.business, owner,
     trades: String(cfg.trades || "home repair"), towns: String(cfg.towns || "the local area"),
@@ -89,7 +93,10 @@ export async function inbound(db, c, now = Date.now()) {
 /* ---------- the call is over ---------- */
 
 export function readCall(c) {
-  const a = c.call_analysis?.custom_analysis_data || {};
+  let a = c.call_analysis?.custom_analysis_data || {};
+  // Our own line uses its own labels. "urgent" carries "take me off your list" there.
+  const D = { interested: "new_job", client: "existing_customer", take_me_off: "other", someone_else: "other" };
+  if ("business" in a || a.caller_type in D) a = { ...a, urgent: a.caller_type === "take_me_off", caller_type: D[a.caller_type] || a.caller_type, address: a.business };
   const phone = e164(c.from_number), said = /(^|\n)\s*user:\s*\S/i.test(c.transcript || "");
   const f = { phone, callback: e164(a.callback_number) || phone, name: clean(a.caller_name, 40), address: clean(a.address, 90),
     job: clean(a.job, 60), details: clean(a.details, 320), urgent: a.urgent === true || a.urgent === "true" ? 1 : 0 };
@@ -102,7 +109,18 @@ export function readCall(c) {
   return { ...f, kind };
 }
 
+/** Calls to our own line. */
+export function deskText(r) {
+  const num = r.callback && !OURS.includes(r.callback) ? r.callback : r.phone && !OURS.includes(r.phone) ? r.phone : null;
+  const call = num ? `Call: ${num}` : "No number given. Check the call in Close.";
+  if (r.kind === "hangup") return `Someone called the main line and hung up before saying anything. ${call}`;
+  if (r.kind === "pending") return `The assistant answered a call, but the details didn't come through. ${call}`;
+  return [`${r.urgent ? "ASKED US TO STOP CONTACTING THEM" : r.kind === "job" ? "Interested" : r.kind === "existing" ? "Client" : "Caller"}: ${r.name || "no name given"}${r.address ? `, ${r.address}` : ""}`,
+    r.job && `Wants: ${r.job}`, r.details, call].filter(Boolean).join("\n");
+}
+
 export function ownerText(r, client) {
+  if (cfgOf(client).desk) return deskText(r);
   const tz = client.tz, num = r.callback || r.phone, call = num ? `Call: ${num}` : "Their number was hidden.";
   const at = clock(r.started_at, tz);
   if (r.kind === "hangup") return `Missed call at ${at} from ${r.phone ? pretty(r.phone) : "a hidden number"}. They hung up before leaving details.${r.caller_text ? " We texted them back for you." : ""} ${call}`;
@@ -137,7 +155,7 @@ async function textOwner(env, client, text, io) {
     if (client.owner_lead_id) await env.REVIEWS_DB.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run();
   }
   if (!client.owner_lead_id) return { ok: false, detail: "no owner lead" };
-  return io.send(env, { from: client.close_number, to: client.owner_cell, lead_id: client.owner_lead_id, text });
+  return io.send(env, { from: cfgOf(client).alert_from || client.close_number, to: client.owner_cell, lead_id: client.owner_lead_id, text });
 }
 const IO = { send: sendSms, lead: leadForPhone };
 
@@ -145,7 +163,7 @@ const IO = { send: sendSms, lead: leadForPhone };
 export async function notify(env, client, row, io = IO) {
   const db = env.REVIEWS_DB;
   if (row.kind === "spam" || row.kind === "wrong" || row.owner_text || !client.answer_mode) return true;
-  if (row.kind === "hangup" && row.phone && !row.caller_text && (client.answer_mode === 2 || row.phone === client.owner_cell)) {
+  if (row.kind === "hangup" && row.phone && !row.caller_text && !cfgOf(client).desk && (client.answer_mode === 2 || row.phone === client.owner_cell)) {
     const recent = await db.prepare("SELECT 1 FROM answer_calls WHERE client_id=? AND phone=? AND caller_text=1 AND started_at>?").bind(client.id, row.phone, row.started_at - DAY / 2).first();
     const mine = !recent && (await db.prepare("UPDATE answer_calls SET caller_text=1 WHERE id=? AND caller_text=0").bind(row.id).run()).meta?.changes;
     if (mine) {
@@ -225,7 +243,7 @@ export async function runAnswers(env, { now = Date.now(), io = IO } = {}) {
   // Not called back yet.
   const due = (await db.prepare("SELECT * FROM answer_calls WHERE owner_text=1 AND kind IN ('job','existing','other') AND called_at IS NULL AND nudged_at IS NULL AND nudge_at<=? AND nudge_at>? ORDER BY nudge_at LIMIT 25").bind(now, now - 3 * HOUR).all()).results;
   for (const r of due) {
-    const c = clients[r.client_id]; if (!c) continue;
+    const c = clients[r.client_id]; if (!c || cfgOf(c).desk) continue;
     if (!(await db.prepare("UPDATE answer_calls SET nudged_at=? WHERE id=? AND nudged_at IS NULL").bind(now, r.id).run()).meta?.changes) continue;
     const mins = Math.round((r.call_by - now) / MIN), left = mins > 1 ? `You've got about ${mins} minutes left on the callback we promised.` : "They're expecting your call.";
     const s = await textOwner(env, c, `Did you call ${r.name || "them"} back${r.job ? ` about the ${r.job}` : ""}? ${left}${r.callback ? ` Call: ${r.callback}` : ""} Reply C once you've called.`, io).catch(() => ({ ok: false }));
@@ -234,7 +252,7 @@ export async function runAnswers(env, { now = Date.now(), io = IO } = {}) {
 
   // Did it book? One question at a time per shop, daytime only, never about something two weeks old.
   for (const c of Object.values(clients)) {
-    if (inHours(now, c.tz) !== now) continue;
+    if (cfgOf(c).desk || inHours(now, c.tz) !== now) continue;
     const open = await db.prepare("SELECT 1 FROM answer_calls WHERE client_id=? AND asked_at>? AND outcome IS NULL").bind(c.id, now - DAY).first();
     if (open) continue;
     const r = await db.prepare("SELECT * FROM answer_calls WHERE client_id=? AND kind='job' AND asked_at IS NULL AND outcome IS NULL AND started_at<=? AND started_at>? ORDER BY started_at LIMIT 1").bind(c.id, now - ASK_AFTER, now - 14 * DAY).first();

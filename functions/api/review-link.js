@@ -27,6 +27,8 @@ export function idFromHex(a, b) {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+const isPlace = u => /^https?:\/\/((www|maps)\.google\.[a-z.]+\/maps(\/place\/|\?)|maps\.google\.[a-z.]+\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/|g\.page\/)/i.test(u);
+
 export function nameFromUrl(u) {
   const m = /\/maps\/place\/([^/@?]+)/.exec(u);
   if (!m) return "";
@@ -43,7 +45,7 @@ export async function onRequestPost({ request, env }) {
   if (/^https?:\/\//i.test(q)) {
     let host = "";
     try { host = new URL(q).hostname.toLowerCase(); } catch { return J({ ok: false, reason: "link" }); }
-    if (!/(^|\.)(google\.[a-z.]+|goo\.gl|g\.page|g\.co)$/.test(host)) return J({ ok: false, reason: "link" });
+    if (!/(^|\.)(google\.[a-z.]+|goo\.gl|g\.page|g\.co|share\.google)$/.test(host)) return J({ ok: false, reason: "link" });
     let id = idFromUrl(q);
     let url = q;
     for (let hop = 0; !id && hop < 4; hop++) {
@@ -51,13 +53,14 @@ export async function onRequestPost({ request, env }) {
       try { r = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0" } }); } catch { break; }
       const loc = r.headers.get("location");
       if (!loc) {
-        if (r.ok) { const t = (await r.text()).slice(0, 400000); id = idFromUrl(t); }
+        // Only read the page itself for a Maps place. A search or services page lists many shops, so we could pick the wrong one.
+        if (r.ok && isPlace(url)) { const t = (await r.text()).slice(0, 400000); id = idFromUrl(t); }
         break;
       }
       url = new URL(loc, url).toString();
       id = idFromUrl(url);
     }
-    if (!id) return J({ ok: false, reason: "noid" });
+    if (!id) return J({ ok: false, reason: isPlace(url) ? "noid" : "notmaps" });
     return J({ ok: true, link: true, name: nameFromUrl(url), results: [{ id, name: "", address: "" }] });
   }
 

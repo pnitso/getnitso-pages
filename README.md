@@ -18,9 +18,23 @@ One-page summaries sent to prospects with their free preview site, served at get
 
 ## Nitso sites (our own trade templates)
 
-Electrician sample hero photo (when the business has no photos of its own): https://webdesign.so/example-assets/niche-electricians/hero.webp . Both templates now use a full-bleed hero photo behind the headline (no animation).
+**THE STANDARD (Peter, Dec 21 2026): every new site, any trade, is built to look like https://getnitso.com/vets-electric-co/site/ (file: `vets-electric-co/site/index.html`). This replaces the Burbridge rule of Dec 15 and the older templates below.** Existing preview sites stay as they are until Peter asks.
 
-**Rule (Peter, Dec 15 2026): every plumber site is built from `_template/plumber-site.html`, the same template as the approved reference site https://getnitso.com/burbridge-plumbing-and-sewer/site/ . Don't change its layout or design per business; only the data JSON changes.**
+Copy the quality and the structure, not the paint. Each shop gets its own colors, photos and words.
+1. **Look at every Google photo first** (all 8+, not just the first 3). Read trucks, signs and shirts: they hold the shop's real slogan, discount, license number and web address. This is where the best material is.
+2. **Hero:** their truck, crew or best real job, sharp and full strength. No dark tint, no blur. Photo on one side with a clean angled cut, headline on a solid color beside it. On phones the photo goes on top. If there is no good real photo, use the trade's sample photo.
+3. **Colors come from the shop** (truck wrap, logo, sign). One dark base, one button color, one accent. Pick one small shape from their branding and repeat it (Vets Electric: the red slash).
+4. **Headline:** 3 to 6 words with the trade and the city, plus the one thing only this shop can say. The Google rating sits above it, linked.
+5. **Quote form** overlaps the bottom of the hero: tap what you need, name, mobile number, one button. Sending it opens the two sample texts (owner alert, customer confirmation) right there.
+6. **Services** use real job photos that match the service (never a generator over "Lighting"). Two sizes of tile, no boxes around them. Tapping one picks that job in the form.
+7. **Reviews:** one big line that tells a story, then three short ones labeled by job. Whole sentences, copied exactly; use "..." where a sentence is cut.
+8. **One bold section** for the thing that makes them different (Vets Electric: 15% off for veterans).
+9. **Then** three steps, hours with open/closed right now, address, call button. Small footer. On phones, Call and Quote stay at the bottom once the top button scrolls away.
+10. Archivo for headlines (narrow, heavy), Inter for text, nothing under 14px. No small all-caps labels, no pills, no fake numbers.
+11. **Facts:** only what their Google listing, photos or reviews show. Anything read off an old photo (discounts, license) goes on the "check with the owner" list in Close.
+12. Every preview keeps noindex and the open tracker script at the bottom, with that shop's own lead id and slug.
+
+### Older templates (Dec 15 to 20, no longer used for new sites)
 
 EVERY business gets a Nitso site (Peter, Dec 15 2026). Which template:
 - plumbers -> `_template/plumber-site.html`

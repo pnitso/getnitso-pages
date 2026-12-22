@@ -27,5 +27,7 @@ export async function textLink(env, call, plan, { now = Date.now(), send = sendS
   if (!mine.meta?.changes) return { sent: true, tell: "The link was already texted on this call. Don't send it again." };
   let r; try { const l = await lead(env, to, `Called us ${pretty(to)}`, "Called 425-732-8729 and asked the assistant for a link."); r = await send(env, { from: LINE, to, text, ...l }); } catch (e) { r = { ok: false, detail: String(e.message || e) }; }
   if (!r.ok) { await db.prepare("UPDATE desk_texts SET sms_id=NULL, kind='call link failed', note=? WHERE sms_id=?").bind(String(r.detail).slice(0, 200), id).run(); return { sent: false, tell: "The text didn't go through. They can start at getnitso dot com, and Peter will text them the link." }; }
+  // So the texting side knows what they picked on the phone.
+  await db.prepare("INSERT INTO desk_people (phone, plan, first_at) VALUES (?,?,?) ON CONFLICT(phone) DO UPDATE SET plan=excluded.plan").bind(to, plan, now).run();
   return { sent: true, tell: `Sent to the number they're calling from, ending in ${to.slice(-4)}. Tell them it's there.` };
 }

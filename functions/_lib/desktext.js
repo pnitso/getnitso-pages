@@ -52,7 +52,8 @@ A free trial needs a card. If they cancel before day 15 they pay nothing. Then i
 - One to three short sentences, under 260 characters. At most one question, at the end.
 - Answer what they asked first, with the price if it matters. Then one easy question that moves things along: what trade they're in, what's hurting most, or whether they want the link.
 - If they name a plan or ask the price of one, give that plan's price and the 14 days free. Don't list the other plans unless they ask for all of them.
-- If they want to start, don't ask anything else first. Tell them the link is below.
+- If they already picked a plan, talk about that plan and give its real price. Never ask which plan they want, unless they bring up another one.
+- If they want to start or proceed, set link to start and don't ask anything else first. Tell them the link is below.
 - If they describe a problem, name it back in a few words and offer the one plan that fits. If two or more things are wrong, that's the Master Plan.
 - If they say it's too expensive, don't argue and don't discount. Point to the free 14 days, or the one cheaper plan that fits.
 - Don't greet, don't say who you are, don't sign off: that's added for you. Don't repeat what you already said. Don't ask what they already told you.
@@ -145,8 +146,9 @@ const str = { type: "string" }, bool = { type: "boolean" };
 const FORMAT = { type: "json_schema", json_schema: { name: "text_reply", strict: true, schema: { type: "object", additionalProperties: false,
   properties: { reply: str, plan: { type: "string", enum: ["master", "calls", "reviews", "website", "none"] }, link: { type: "string", enum: ["none", "page", "start"] }, handoff: bool, interested: bool, stop: bool, auto: bool, name: str, shop: str, trade: str, town: str },
   required: ["reply", "plan", "link", "handoff", "interested", "stop", "auto", "name", "shop", "trade", "town"] } } };
+const PICKED = { master: "master, the Master Plan ($397 a month, 14 days free)", calls: "calls, missed calls answered ($149 a month, 14 days free)", reviews: "reviews ($99 a month, 14 days free)", website: "website (free preview first, then $199 a month)" };
 async function ask(env, history, person, now, fix = "") {
-  const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join(", ");
+  const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join("\n") + (PICKED[person.plan] ? `\nplan they already picked: ${PICKED[person.plan]}` : "");
   const messages = [{ role: "system", content: PROMPT + (known ? `\n\n# What they've told us\n${known}` : "") }, { role: "user", content: "The conversation so far:\n" + history.map(h => `${h.dir === "in" ? "THEM" : "YOU"}: ${clip(h.text, 500)}`).join("\n") + "\n\nWrite YOUR next text as the JSON object." }];
   if (fix) messages[0].content += `\n\n# Fix this\nYour last try was stopped because of: ${fix}. Write it again without that.`;
   return parse(await env.AI.run(MODEL, { messages, max_tokens: 1200, temperature: 0.4, reasoning_effort: "low", response_format: FORMAT }));

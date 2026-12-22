@@ -14,6 +14,7 @@ export const NUDGE_AFTER = 18 * MIN;      // checked every 5 minutes, so the nud
 export const ASK_AFTER = 2 * DAY;         // "did it book?"
 export const DAILY_CAP = 100;             // per shop, stops a robocall flood running up the bill
 const REPEAT_CAP = 6;                     // same number, one hour
+const DEMO_REPEAT_CAP = 30;               // the demo line gets called over and over on purpose
 const DAY_START = 8, DAY_END = 20;        // shop's local time: outside this, non-urgent callers are promised a morning call
 
 export async function ensureAnswerTables(db) {
@@ -68,11 +69,12 @@ export function deadline(start, urgent, tz) {
 export async function inbound(db, c, now = Date.now()) {
   const client = await clientFor(db, c.to_number);
   if (!client || !client.answer_mode) return { reject: true };
+  const cfg = cfgOf(client);
   const from = e164(c.from_number), since = now - DAY;
   const n = await db.prepare("SELECT COUNT(*) n, SUM(CASE WHEN phone=? AND started_at>? THEN 1 ELSE 0 END) same FROM answer_calls WHERE client_id=? AND started_at>?")
     .bind(from || "-", now - HOUR, client.id, since).first();
-  if (n.n >= DAILY_CAP || (from && n.same >= REPEAT_CAP)) return { reject: true };
-  const cfg = cfgOf(client), day = daytime(now, client.tz), owner = client.sender_name || "the owner";
+  if (n.n >= DAILY_CAP || (from && n.same >= (cfg.demo === true ? DEMO_REPEAT_CAP : REPEAT_CAP))) return { reject: true };
+  const day = daytime(now, client.tz), owner = client.sender_name || "the owner";
   return { dynamic_variables: {
     business: client.business, owner,
     trades: String(cfg.trades || "home repair"), towns: String(cfg.towns || "the local area"),

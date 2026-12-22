@@ -3,3 +3,9 @@
 .top .w{height:80px}.top .w .telp{background:#FFD54A;border-radius:14px;padding:6px 20px 6px 8px;transition:background-color .16s cubic-bezier(.2,.7,.2,1)}.top .w .telp:hover{background:#FFC72C}.telp .tp img{box-shadow:0 0 0 2px #fff}.telp .tn b{color:#0B2E66}
 @media (max-width:640px){.top .w{height:72px}.top .logo svg{height:22px}.top .w .telp{gap:9px;padding:5px 11px 5px 5px;border-radius:12px}.tp{width:40px;height:40px}.tn small{font-size:13px}.tn i{display:none}.tn b{font:700 16px/1.25 Inter,sans-serif;letter-spacing:0}}
 @media (max-width:384px){.top .logo svg{height:19px}.top .w .telp{gap:7px;padding-right:8px}.tp{width:36px;height:36px}}
+/* green dot: the line is on, someone or something always picks up */
+.tp .on{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:#31A24C;box-shadow:0 0 0 2px #fff}
+.tp .on::after{content:'';position:absolute;inset:0;border-radius:50%;background:#31A24C;animation:onp 2.4s cubic-bezier(.2,.7,.2,1) infinite}
+@keyframes onp{0%{transform:scale(1);opacity:.6}75%,100%{transform:scale(2.4);opacity:0}}
+@media (max-width:640px){.tp .on{width:12px;height:12px;right:0;bottom:0}}
+@media (prefers-reduced-motion:reduce){.tp .on::after{display:none}}

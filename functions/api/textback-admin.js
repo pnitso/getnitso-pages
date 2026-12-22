@@ -14,6 +14,7 @@
 // POST ?action=answer_try {messages:[{role,content}]} -> a practice call in writing with our front desk
 // POST ?action=answer_sim {who, number?, turns?, text_fails?} -> an AI plays a caller against our front desk, in writing only
 // POST ?action=answer_texts {who, start?, plan?, turns?} -> an AI plays a shop owner texting us. Nothing is sent
+// POST ?action=answer_brain -> once: the chat agent that thinks up our text replies
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
 // POST ?action=dash_log {slug, kind:review|newrev|site|web|google, n?, title?, detail?, at?} -> work we did, shown on his dashboard
@@ -24,7 +25,7 @@ import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
 import { simTexts } from "../_lib/desktext.js";
-import { createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
+import { makeTextBrain, createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -33,7 +34,7 @@ export async function onRequest({ request, env }) {
   if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
     // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
     const code = request.headers.get("x-run-code") || "";
-    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try|sim|texts)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try|sim|texts|brain)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
     const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
     if (!used.meta?.changes) return json({ error: "no" }, 403);
   }
@@ -107,6 +108,10 @@ export async function onRequest({ request, env }) {
     if (request.method !== "POST") return json({ error: "POST only" }, 405);
     const hook = "https://getnitso.com/api/answer-hook";
     try {
+      if (action === "answer_brain") {
+        const have = await db.prepare("SELECT v FROM textback_settings WHERE k='retell_texts'").first(); if (have) return json({ ok: true, already: have.v });
+        const a = await makeTextBrain(env); await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_texts',?)").bind(a.agent_id).run(); return json({ ok: true, ...a });
+      }
       if (action === "answer_texts") return json({ ok: true, ...(await simTexts(env, await body())) });
       if (action === "answer_setup") {
         const have = await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first();

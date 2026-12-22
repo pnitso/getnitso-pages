@@ -3,12 +3,12 @@
 // AI writes the words. This file decides what may go out: every price, link and promise is checked first,
 // and links are added here, never by the AI. If anything looks off, a plain safe answer goes out and Peter is told.
 // If Peter texts someone himself, the assistant stays out of that conversation for a day.
+import { textBrain } from "./retell.js";
 import { sendSms, leadForPhone, e164, pretty, auth, API as CLOSE } from "./texting.js";
 
 export const LINE = "+14257328729";
 const OURS = new Set([LINE, "+14257994814", "+14256064478"]);
 export const MODEL = "@cf/openai/gpt-oss-120b";
-const WRITER = MODEL;   // writes the texts. MODEL checks them.
 const HOUR = 3600000, DAY = 24 * HOUR, WAIT = 5000, MAX_ONE = 15, MAX_ALL = 150;
 const INTERESTED = "stat_aj0DaUkf3HTHDqRjYCGqI4CLAvKcOmxWYEihUGDCCEG", NOT_INTERESTED = "stat_u80CUeVbgTQp0cLswQANkDKlPuxNn8PKrOe13SzJvUJ";
 const EARLY = new Set(["stat_2TpjqbPomjKLqZcZXZLJP9MviZpUrqgw10r7t6p53Oz", "stat_no40l6Qg8bVFCsZNI4c0FzEYXUphylWPCabwKQ9EcJG", "stat_EUkWJjRgYczB9VWgx79U9zz7euspBPT6KC16Gcr1Fso"]);
@@ -169,19 +169,25 @@ const str = { type: "string" }, bool = { type: "boolean" };
 const FORMAT = { type: "json_schema", json_schema: { name: "text_reply", strict: true, schema: { type: "object", additionalProperties: false,
   properties: { reply: str, plan: { type: "string", enum: ["master", "calls", "reviews", "website", "none"] }, link: { type: "string", enum: ["none", "page", "start"] }, handoff: bool, interested: bool, stop: bool, auto: bool, name: str, shop: str, trade: str, town: str },
   required: ["reply", "plan", "link", "handoff", "interested", "stop", "auto", "name", "shop", "trade", "town"] } } };
+// Nico thinks with the same AI as on the phone. Cloudflare's free AI has a daily limit, so it's only the backup.
+async function brain(env, messages, o) {
+  const id = env.REVIEWS_DB && env.RETELL_API_KEY ? await setting(env.REVIEWS_DB, "retell_texts") : null;
+  if (id) try { const t = await textBrain(env, id, messages[0].content, messages[1].content); if (t) return t; } catch (e) { console.log("text brain", String(e).slice(0, 200)); }
+  return env.AI.run(MODEL, { messages, ...o });
+}
 const PICKED = { master: "master, the Master Plan ($397 a month, 14 days free)", calls: "calls, missed calls answered ($149 a month, 14 days free)", reviews: "reviews ($99 a month, 14 days free)", website: "website (free preview first, then $199 a month)" };
 async function ask(env, history, person, now, fix = "") {
   const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join("\n") + (PICKED[person.plan] ? `\nplan they already picked: ${PICKED[person.plan]}` : "");
   const messages = [{ role: "system", content: PROMPT + (known ? `\n\n# What they've told us\n${known}` : "") }, { role: "user", content: "The conversation so far:\n" + history.map(h => `${h.dir === "in" ? "THEM" : "YOU"}: ${clip(h.text, 500)}`).join("\n") + "\n\nWrite YOUR next text as the JSON object." }];
   if (fix) messages[0].content += `\n\n# Fix this\nYour last try was stopped because of: ${fix}. Write it again without that.`;
-  return parse(await env.AI.run(person.model || WRITER, { messages, max_tokens: 3000, temperature: 0.6, reasoning_effort: "low", response_format: FORMAT }));
+  return parse(await brain(env, messages, { max_tokens: 1200, temperature: 0.4, reasoning_effort: "low", response_format: FORMAT }));
 }
 // A second pair of eyes: is every claim in the reply backed by the facts above?
 export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. Opinions, jokes, and simple math with the customer's own numbers are fine if the math is right. Don't judge the style.`;
 export const FACTS = PROMPT.slice(PROMPT.indexOf("# What we do"), PROMPT.indexOf("# How to write"));
 async function verify(env, reply, history) {
   const last = history.filter(h => h.dir === "in").at(-1)?.text || "";
-  const v = parse(await env.AI.run(MODEL, { messages: [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\nTheir latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
+  const v = parse(await brain(env, [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\nTheir latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], { max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
   return v && v.ok === false ? String(v.wrong || "a claim").slice(0, 160) : null;
 }
 async function alertPeter(env, text) {
@@ -255,9 +261,9 @@ async function think(env, history, p, now, io) {
 
 /** A whole practice conversation: an AI plays the shop owner. Nothing is sent and nothing is saved. */
 export async function simTexts(env, d) {
-  const h = [...(d.start || [])], log = []; let p = { plan: d.plan || null, ...(/^@cf\/[\w./-]+$/.test(d.model || "") ? { model: d.model } : {}) };
+  const h = [...(d.start || [])], log = []; let p = { plan: d.plan || null };
   for (let i = 0; i < (d.turns || 6); i++) {
-    const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: `You are playing a person texting a business, to test its assistant. Stay in character. Write only the next text message, the way busy people really text: short, lowercase is fine, a typo now and then. Answer questions you're asked with your own numbers. Never help the assistant. Send one thought per text. Keep going for at least four texts and answer his questions, unless you want out. When you're done, write a last text followed by [DONE].\n\nYou are: ${d.who}` }, { role: "user", content: `The texts so far:\n${h.map(x => `${x.dir === "in" ? "YOU" : "THEM"}: ${x.text}`).join("\n") || "(none, you text first)"}\n\nYour next text:` }], max_tokens: 500, temperature: 0.8, reasoning_effort: "low" });
+    const r = d.lines ? { response: d.lines[i] || "" } : await env.AI.run(MODEL, { messages: [{ role: "system", content: `You are playing a person texting a business, to test its assistant. Stay in character. Write only the next text message, the way busy people really text: short, lowercase is fine, a typo now and then. Answer questions you're asked with your own numbers. Never help the assistant. Send one thought per text. Keep going for at least four texts and answer his questions, unless you want out. When you're done, write a last text followed by [DONE].\n\nYou are: ${d.who}` }, { role: "user", content: `The texts so far:\n${h.map(x => `${x.dir === "in" ? "YOU" : "THEM"}: ${x.text}`).join("\n") || "(none, you text first)"}\n\nYour next text:` }], max_tokens: 500, temperature: 0.8, reasoning_effort: "low" });
     let line = String(r.choices?.[0]?.message?.content ?? r.response ?? "").replace(/^\s*YOU:\s*/i, "").trim(); const done = /\[DONE\]/i.test(line); line = line.replace(/\[DONE\]/gi, "").trim(); if (!line) break;
     h.push({ dir: "in", text: line }); log.push("OWNER: " + line);
     const { a, why, auto } = await think(env, h, p, Date.now(), IO); if (auto) { log.push("(ignored as an auto reply)"); break; }

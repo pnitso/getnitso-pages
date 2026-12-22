@@ -294,3 +294,20 @@ export async function deskCall(env, agent_id, call_id) {
 export const buyNumber = (env, { agent_id, hook, area_code, nickname }) => retell(env, "POST", "/create-phone-number", {
   area_code: Number(area_code), nickname, inbound_agents: [{ agent_id, agent_version: "latest_published", weight: 1 }], inbound_webhook_url: hook,
   allowed_inbound_country_list: ["US", "CA"] });
+
+/* ---------- the same brain, for texts ---------- */
+
+/** A chat agent with no script of its own: each request brings its instructions. Made once. */
+export async function makeTextBrain(env) {
+  const llm = await retell(env, "POST", "/create-retell-llm", { general_prompt: "{{system}}", begin_message: "", start_speaker: "user", model_config: { type: "cascading", primary: { model: "gpt-6.2-sol", tier: "standard" }, temperature: 0.5 } });
+  const a = await retell(env, "POST", "/create-chat-agent", { agent_name: "Nico, by text (425-732-8729)", response_engine: { type: "retell-llm", llm_id: llm.llm_id } });
+  let pub = null; try { await retell(env, "POST", `/publish-agent-version/${a.agent_id}`, { version: a.version ?? 0 }); pub = true; } catch (e) { pub = String(e.message || e); }
+  return { agent_id: a.agent_id, published: pub };
+}
+/** One question, one answer. About 2 cents. */
+export async function textBrain(env, agent_id, system, content) {
+  const c = await retell(env, "POST", "/create-chat", { agent_id, retell_llm_dynamic_variables: { system } });
+  const r = await retell(env, "POST", "/create-chat-completion", { chat_id: c.chat_id, content });
+  retell(env, "PATCH", `/end-chat/${c.chat_id}`).catch(() => {});
+  return (r.messages || []).filter(m => m.role === "agent").map(m => m.content).join("\n");
+}

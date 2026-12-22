@@ -35,7 +35,7 @@ input:focus,textarea:focus,select:focus{outline:0;border-color:var(--blue);box-s
 @media(max-width:560px){.two{grid-template-columns:1fr}.hrs{grid-template-columns:48px 1fr 1fr;}.hrs label{grid-column:2/4}.card{padding:20px}}
 @media(prefers-reduced-motion:reduce){.step{animation:none}}
 select{width:100%;min-height:52px;border:1px solid #D5E0F2;border-radius:12px;background:#F6FAFF;color:#0B2E66;font:16px Inter,system-ui,sans-serif;padding:0 14px}
-[data-m]{display:none}.ms [data-m]{display:revert}.ms [data-w]{display:none}
+[data-m]{display:none}.ms [data-m]{display:revert}.ms [data-w]{display:none}.ca [data-nc]{display:none!important}
 .g{text-align:left;border-top:1px solid #DDE6F5;margin-top:28px;padding-top:24px}.g h3{font:700 20px/1.25 Archivo,Inter,sans-serif}.g ol{margin:14px 0 0;padding-left:22px;color:#3D5A8A;line-height:1.6}.g li{margin-top:8px}.g b{color:#0B2E66}
 .cp{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-top:16px;padding:0 16px;border:0;border-radius:12px;background:#0B2E66;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer}.cp span{color:#FFD54A}.g summary{cursor:pointer;margin-top:16px;padding:10px 0;font-weight:600;color:#1450BF}
 </style></head><body>
@@ -46,18 +46,18 @@ select{width:100%;min-height:52px;border:1px solid #D5E0F2;border-radius:12px;ba
 <div class="prog" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="stepname" id="sn">Step 1 · You and your business</div></div>
 <form class="card" id="f" novalidate><input name="company_site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
 <div class="step on" data-name="You and your business">
-<h2>You and your business</h2><p class="sub">This is who goes on your site and who gets your leads.</p>
+<h2>You and your business</h2><p class="sub" id="s1">This is who goes on your site and who gets your leads.</p>
 <div class="two"><div><label for="fn">Your first name <b>*</b></label><input id="fn" name="first_name" autocomplete="given-name" required></div><div><label for="ln">Last name <b>*</b></label><input id="ln" name="last_name" autocomplete="family-name" required></div></div>
 <label for="bn">Official business name <b>*</b></label><input id="bn" name="business_name" required><div class="note" hidden>✓ From your Google listing</div>
 <label for="ph"><span data-w>Phone to text your new leads to</span><span data-m>Phone to text your missed calls and leads to</span> <b>*</b> <em>(can be your cell)</em></label><input id="ph" name="lead_phone" type="tel" autocomplete="tel" placeholder="(206) 555-0123" required><div class="note" id="phmsg" hidden style="color:#C2410C">Enter a 10-digit phone number.</div>
 <label for="em">Email <em>(backup copy of every lead)</em></label><input id="em" name="email" type="email" autocomplete="email">
-<label for="pub">Phone shown on your website</label><input id="pub" name="public_phone" type="tel"><div class="note" hidden>✓ From your Google listing</div>
+<label for="pub" data-nc>Phone shown on your website</label><input id="pub" name="public_phone" type="tel" data-nc><div class="note" hidden>✓ From your Google listing</div>
 </div>
 <div class="step" data-name="Services and areas">
-<h2>What you do and where</h2><p class="sub">Each service and each town gets its own page on your site, so be specific.</p>
+<h2>What you do and where</h2><p class="sub" id="s2">Each service and each town gets its own page on your site, so be specific.</p>
 <label for="sv">Your services, one per line <b>*</b> <em>(4 to 10)</em></label><textarea id="sv" name="services" rows="6" placeholder="Drain cleaning&#10;Water heater repair&#10;Leak repair&#10;Sewer line inspection" required></textarea><div class="cnt" id="svc">0 of 4–10</div>
 <label for="ar">Your main city first, then the areas you serve, one per line <b>*</b> <em>(up to 14)</em></label><textarea id="ar" name="areas" rows="5" placeholder="Seattle&#10;Shoreline&#10;Lake Forest Park" required></textarea><div class="cnt" id="arc">0 of 14</div>
-<div class="two"><div><label for="yr">Years in business <em>(optional)</em></label><input id="yr" name="years" inputmode="numeric" placeholder="e.g. 12"></div><div><label for="lic">License number <em>(optional)</em></label><input id="lic" name="license" placeholder="e.g. JUNGSPL123AB"></div></div>
+<div class="two" data-nc><div><label for="yr">Years in business <em>(optional)</em></label><input id="yr" name="years" inputmode="numeric" placeholder="e.g. 12"></div><div><label for="lic">License number <em>(optional)</em></label><input id="lic" name="license" placeholder="e.g. JUNGSPL123AB"></div></div>
 </div>
 <div class="step" data-name="What makes you different">
 <h2>Show yourself off</h2><p class="sub">Tap everything that's true. These become badges on your site. Skip anything that isn't.</p>
@@ -76,13 +76,13 @@ select{width:100%;min-height:52px;border:1px solid #D5E0F2;border-radius:12px;ba
 <div class="two"><div><label for="bbb">BBB <em>(optional)</em></label><input id="bbb" name="bbb" type="url"></div><div><label for="tt">TikTok <em>(optional)</em></label><input id="tt" name="tiktok" type="url"></div></div>
 </div>
 <div class="step" data-name="Calls and reviews" id="mstep">
-<h2>Calls and reviews</h2><p class="sub">So we answer the way you would. Not sure about one? Skip it and we'll text you.</p>
+<h2 id="mh">Calls and reviews</h2><p class="sub">So we answer the way you would. Not sure about one? Skip it and we'll text you.</p>
 <label for="gm">Your Google Maps link</label><input id="gm" name="maps" inputmode="url" placeholder="maps.app.goo.gl/..."><p class="sub" style="margin-top:8px">In Google Maps, tap your business, tap Share, then Copy.</p>
-<label for="sg">Sign review replies as</label><input id="sg" name="signoff" placeholder="Mike, owner">
+<label for="sg" data-nc>Sign review replies as</label><input data-nc id="sg" name="signoff" placeholder="Mike, owner">
 <label for="cr">Phone company for the number customers call</label><select id="cr" name="carrier"><option value="">Choose one</option><option>Verizon</option><option>AT&amp;T</option><option>T-Mobile</option><option>Google Voice</option><option>RingCentral or another office system</option><option>Something else</option></select>
 <label for="ur">What counts as an emergency? <em>(we text you these marked urgent)</em></label><textarea id="ur" name="urgent" rows="3" placeholder="Burst pipe&#10;Sewage backing up&#10;No hot water"></textarea>
 <label for="aj">What's a typical job worth? <em>(only used on your private dashboard)</em></label><input id="aj" name="avg_job" inputmode="numeric" placeholder="$450">
-<label for="sw">What do you use for invoices?</label><select id="sw" name="software"><option value="">Choose one</option><option>QuickBooks</option><option>Jobber</option><option>Housecall Pro</option><option>ServiceTitan</option><option>Something else</option><option>Paper or nothing</option></select>
+<label for="sw" data-nc>What do you use for invoices?</label><select data-nc id="sw" name="software"><option value="">Choose one</option><option>QuickBooks</option><option>Jobber</option><option>Housecall Pro</option><option>ServiceTitan</option><option>Something else</option><option>Paper or nothing</option></select>
 </div>
 <div class="step" data-name="Logo and photos">
 <h2>Logo and photos</h2><p class="sub">Real photos of your work win jobs. Phone photos are perfect.</p>
@@ -97,7 +97,7 @@ select{width:100%;min-height:52px;border:1px solid #D5E0F2;border-radius:12px;ba
 <label class="consent"><input type="checkbox" id="ok" name="text_consent" required><span id="ct">Text me new leads from my website at the number I gave. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. I agree to the <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>.</span></label>
 </div>
 <div class="step" data-name="Done"><div class="done"><div class="ck"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h2>Got your answers</h2><p class="sub" id="dsub" style="margin-top:8px">We'll build your full site from your answers and text you the link to look over, usually within a few days.</p><p class="sub" id="upmsg" style="margin-top:6px"></p>
-<div class="g" data-m><h3>One last thing: let us into your Google profile</h3><p class="sub" style="margin-top:8px">We need this to answer your reviews. You stay the owner, and you can remove us any time.</p><button type="button" class="cp" id="cp">peter@nitso.ai<span>Copy</span></button>
+<div class="g" data-m data-nc><h3>One last thing: let us into your Google profile</h3><p class="sub" style="margin-top:8px">We need this to answer your reviews. You stay the owner, and you can remove us any time.</p><button type="button" class="cp" id="cp">peter@nitso.ai<span>Copy</span></button>
 <ol><li>Open <b>Google Maps</b>, tap your profile picture, then <b>Your Business Profiles</b>. Pick your business.</li><li>Tap the <b>⋮</b> menu, then <b>Business Profile settings</b>, then <b>People and access</b>.</li><li>Tap <b>Add</b>, paste the email, choose <b>Manager</b> and tap <b>Invite</b>.</li></ol>
 <details><summary>I'm on a computer</summary><ol><li>Search your business name on <b>Google</b>, signed in to the account that owns it.</li><li>Click the <b>⋮</b> menu, then <b>Business Profile settings</b>, then <b>People and access</b>.</li><li>Click <b>Add</b>, paste the email, choose <b>Manager</b> and click <b>Invite</b>.</li></ol></details>
 <p class="sub" style="margin-top:16px">Stuck? Text a screenshot to <a href="sms:+14257328729">(425) 732-8729</a>.</p></div></div></div>
@@ -106,13 +106,18 @@ select{width:100%;min-height:52px;border:1px solid #D5E0F2;border-radius:12px;ba
 </form></div>
 <script>
 (function(){
-var QS=new URLSearchParams(location.search),MS=QS.get('plan')==='master',$=function(x){return document.getElementById(x)};
+var QS=new URLSearchParams(location.search),CA=QS.get('plan')==='calls',MS=CA||QS.get('plan')==='master',$=function(x){return document.getElementById(x)};
 if(MS){document.documentElement.classList.add('ms');document.title='Set up your Master Plan | Nitso AI';$('kind').textContent='Master Plan setup';$('h1').textContent="Let's get you set up";document.querySelector('.pill').textContent='About 7 minutes';
 $('ct').firstChild.nodeValue='Text me my missed calls, new leads and account updates at the number I gave. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. I agree to the ';
 $('dsub').textContent="We'll start on your website, calls, reviews and listings now, and text you when each one is on.";document.querySelector('.prog').insertAdjacentHTML('beforeend','<i></i>')}else $('mstep').remove();
 if(!QS.get('c')){$('hsub').textContent="Set your normal hours.";$('intro').textContent=MS?'One form for all four: your website, missed calls, reviews and local SEO. Answer what you can and we handle the rest.':'Answer what you can and we build your full site from it.'}else if(MS)$('intro').textContent="We filled in what we could from your Google listing. Fix anything that's wrong and add the rest. It covers your website, calls, reviews and local SEO.";
 $('cp').onclick=function(){var t=this.querySelector('span');navigator.clipboard.writeText('peter@nitso.ai').then(function(){t.textContent='✓ Copied';setTimeout(function(){t.textContent='Copy'},2000)}).catch(function(){t.textContent='Press and hold to copy'})};
-var steps=[].slice.call(document.querySelectorAll('.step')),i=0,bars=document.querySelectorAll('.prog i'),nx=document.getElementById('nx'),bk=document.getElementById('bk'),sn=document.getElementById('sn'),f=document.getElementById('f'),L=steps.length-1;
+if(CA){document.documentElement.classList.add('ca');document.title='Set up your calls | Nitso AI';$('kind').textContent='Calls setup';document.querySelector('.pill').textContent='About 3 minutes';
+$('ct').firstChild.nodeValue='Text me my missed calls and account updates at the number I gave. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help. I agree to the ';
+$('intro').textContent='Three short pages, so we can answer your missed calls the way you would.';$('s1').textContent='This is who we answer for and who gets the details.';$('s2').textContent='So we know which jobs to take down and which towns you cover.';
+$('mh').textContent=$('mstep').dataset.name='Your calls';$('mstep').appendChild($('ok').closest('label'));$('dsub').textContent="We'll text you a short code to dial. It sends the calls you miss to us, and your number stays the same. Then we do a test call together.";
+[].forEach.call(document.querySelectorAll('.prog i'),function(b,k){if(k>2)b.remove()})}
+var steps=[].slice.call(document.querySelectorAll('.step')).filter(function(x,k){return !CA||k<2||x.id==='mstep'||x.dataset.name==='Done'}),i=0,bars=document.querySelectorAll('.prog i'),nx=document.getElementById('nx'),bk=document.getElementById('bk'),sn=document.getElementById('sn'),f=document.getElementById('f'),L=steps.length-1;
 var H=[['Mon','09:00','17:00'],['Tue','09:00','17:00'],['Wed','09:00','17:00'],['Thu','09:00','17:00'],['Fri','09:00','17:00'],['Sat','',''],['Sun','','']],hb=document.getElementById('hrs');
 H.forEach(function(h){var c=!h[1];hb.insertAdjacentHTML('beforeend','<span>'+h[0]+'</span><input type="time" name="'+h[0]+'_open" value="'+h[1]+'" class="pre"'+(c?' disabled':'')+'><input type="time" name="'+h[0]+'_close" value="'+h[2]+'" class="pre"'+(c?' disabled':'')+'><label><input type="checkbox" name="'+h[0]+'_closed"'+(c?' checked':'')+'> Closed</label>')});
 hb.addEventListener('change',function(e){if(e.target.type==='checkbox'){var r=e.target.name.split('_')[0];f.querySelectorAll('[name^='+r+'_o],[name^='+r+'_c]').forEach(function(x){if(x.type==='time')x.disabled=e.target.checked})}});
@@ -127,7 +132,7 @@ if(slug)fetch('/onboarding/c/'+slug+'.json').then(function(r){return r.ok?r.json
 if(c.city&&!f.elements.areas.value){f.elements.areas.value=c.city;f.elements.areas.dispatchEvent(new Event('input'))}
 if(c.hours&&Object.keys(c.hours).length)H.forEach(function(h){var t=c.hours[h[0]],cb=f.elements[h[0]+'_closed'];cb.checked=!t;f.elements[h[0]+'_open'].value=t?t[0]:'';f.elements[h[0]+'_close'].value=t?t[1]:'';f.elements[h[0]+'_open'].disabled=f.elements[h[0]+'_close'].disabled=!t})}).catch(function(){});
 function shrink(fl){return new Promise(function(ok){if(!/^image\/(jpeg|png|webp|heic|heif)$/.test(fl.type)||fl.size<600000)return ok(fl);var im=new Image();im.onload=function(){var m=2000,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){ok(b||fl)},'image/jpeg',.85)};im.onerror=function(){ok(fl)};im.src=URL.createObjectURL(fl)})}
-function send(){var E=f.elements,o={slug:slug,plan:MS?'master':'website',checkout:QS.get('s')||'',company_site:E.company_site.value,badges:[],hours:{}};
+function send(){var E=f.elements,o={slug:slug,plan:CA?'calls':MS?'master':'website',checkout:QS.get('s')||'',company_site:E.company_site.value,badges:[],hours:{}};
 ['first_name','last_name','business_name','lead_phone','email','public_phone','services','areas','years','license','about','never_say','domain_1','domain_2','facebook','instagram','yelp','bbb','tiktok','past_customers'].forEach(function(k){o[k]=E[k].value});
 if(MS)['maps','signoff','carrier','urgent','avg_job','software'].forEach(function(k){o[k]=E[k].value});
 o.own_domain=E.own_domain.checked;o.past_ok=E.past_ok.checked;o.make_logo=E.make_logo.checked;o.text_consent=E.text_consent.checked;o.consent_text=$('ct').textContent;

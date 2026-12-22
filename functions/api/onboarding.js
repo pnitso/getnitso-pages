@@ -1,4 +1,4 @@
-// Receives the onboarding form (getnitso.com/onboarding/?c=<slug>, or ?plan=master after a Master Plan checkout).
+// Receives the onboarding form (getnitso.com/onboarding/?c=<slug>, or ?plan=master / ?plan=calls after that checkout).
 // Someone who comes from checkout has no slug, so we match him in Close by phone, then email, and create the lead if he is new.
 // Saves every answer to D1 (REVIEWS_DB, table "onboarding"), puts the full answers as a
 // note on the client's Close lead, and adds a Close task for Peter so he sees it.
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   if (!first || !business || digits.length !== 10 || d.text_consent !== true) return json({ ok: false, error: "missing_fields" }, 400);
 
   const slug = v("slug", 60).toLowerCase();
-  const master = d.plan === "master", email = v("email", 120);
+  const calls = d.plan === "calls", master = d.plan === "master", email = v("email", 120);
   const lead = await leadFor(env, request, slug) || (env.CLOSE_API_KEY ? await findOrCreateLead(env, { phone: "+1" + digits, email, business, name: `${first} ${last}`.trim() }) : null);
   const badges = Array.isArray(d.badges) ? d.badges.map(b => clean(b, 40)).slice(0, 20) : [];
   const hours = d.hours && typeof d.hours === "object" ? d.hours : {};
@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
   if (env.CLOSE_API_KEY && lead) {
     const H = Object.entries(hours).map(([day, h]) => `${day}: ${h && h.closed ? "closed" : `${clean(h?.open, 5)}-${clean(h?.close, 5)}`}`).join(", ");
     const note = [
-      `ONBOARDING FORM SUBMITTED (getnitso.com/onboarding, row #${id}). ${master ? "MASTER PLAN: website, calls, reviews and local SEO." : "Build the full site."}`,
+      `ONBOARDING FORM SUBMITTED (getnitso.com/onboarding, row #${id}). ${calls ? "CALLS ONLY: set up missed-call answering." : master ? "MASTER PLAN: website, calls, reviews and local SEO." : "Build the full site."}`,
       `Checkout: ${/^cs_[A-Za-z0-9_]+$/.test(v("checkout", 120)) ? v("checkout", 120) + " (confirm it in Stripe)" : "no checkout attached, check Stripe before starting"}`,
       `Owner: ${first} ${last} | Business: ${business}`,
       `Text leads to: +1${digits} (consented to texts) | Email: ${v("email", 120) || "none"} | Public phone: ${v("public_phone", 30)}`,
@@ -80,8 +80,8 @@ export async function onRequestPost({ request, env }) {
       `Domain: ${d.own_domain ? "already owns one" : `${v("domain_1", 100) || "-"} / ${v("domain_2", 100) || "-"}`}`,
       `Links: FB ${v("facebook", 200) || "-"} | IG ${v("instagram", 200) || "-"} | Yelp ${v("yelp", 200) || "-"} | BBB ${v("bbb", 200) || "-"} | TikTok ${v("tiktok", 200) || "-"}`,
       `Logo: ${d.make_logo ? "make one for them" : "uploading (see file note)"}`,
-      ...(master ? ["", "CALLS AND REVIEWS", `Google Maps: ${v("maps", 400) || "-"}`, `Sign replies as: ${v("signoff", 80) || "business name"}`, `Phone company: ${v("carrier", 60) || "-"}`,
-        `Emergencies: ${v("urgent", 600).replace(/\n+/g, ", ") || "use the default list"}`, `Typical job: ${v("avg_job", 20) || "-"}`, `Invoices: ${v("software", 40) || "-"}`, "Google Manager access: watch for an invite to peter@nitso.ai. If it isn't in by tomorrow, text him the steps."] : []),
+      ...(master || calls ? ["", calls ? "CALLS" : "CALLS AND REVIEWS", `Google Maps: ${v("maps", 400) || "-"}`, `Sign replies as: ${v("signoff", 80) || "business name"}`, `Phone company: ${v("carrier", 60) || "-"}`,
+        `Emergencies: ${v("urgent", 600).replace(/\n+/g, ", ") || "use the default list"}`, `Typical job: ${v("avg_job", 20) || "-"}`, `Invoices: ${v("software", 40) || "-"}`, calls ? "Next: text him the call forwarding code for his phone company." : "Google Manager access: watch for an invite to peter@nitso.ai. If it isn't in by tomorrow, text him the steps."] : []),
       "", `PAST CUSTOMER REVIEW DRIVE: ${d.past_ok ? "approved to email past customers" : "NOT approved, do not email"}`,
       v("past_customers", 6000) || "(no pasted list; check files note for an uploaded list)",
     ].join("\n");
@@ -89,7 +89,7 @@ export async function onRequestPost({ request, env }) {
     const api = "https://api.close.com/api/v1";
     await Promise.allSettled([
       fetch(`${api}/activity/note/`, { method: "POST", headers: auth, body: JSON.stringify({ lead_id: lead, note }) }),
-      fetch(`${api}/task/`, { method: "POST", headers: auth, body: JSON.stringify({ lead_id: lead, text: `Onboarding form in from ${business}: ${master ? "set up Master Plan" : "build full site"}`, date: new Date().toISOString().slice(0, 10) }) }),
+      fetch(`${api}/task/`, { method: "POST", headers: auth, body: JSON.stringify({ lead_id: lead, text: `Onboarding form in from ${business}: ${calls ? "set up missed-call answering" : master ? "set up Master Plan" : "build full site"}`, date: new Date().toISOString().slice(0, 10) }) }),
     ]);
   }
   return json({ ok: true, id });

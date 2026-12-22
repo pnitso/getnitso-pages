@@ -8,6 +8,7 @@ import { sendSms, leadForPhone, e164, pretty, auth, API as CLOSE } from "./texti
 export const LINE = "+14257328729";
 const OURS = new Set([LINE, "+14257994814", "+14256064478"]);
 export const MODEL = "@cf/openai/gpt-oss-120b";
+const WRITER = MODEL;   // writes the texts. MODEL checks them.
 const HOUR = 3600000, DAY = 24 * HOUR, WAIT = 5000, MAX_ONE = 15, MAX_ALL = 150;
 const INTERESTED = "stat_aj0DaUkf3HTHDqRjYCGqI4CLAvKcOmxWYEihUGDCCEG", NOT_INTERESTED = "stat_u80CUeVbgTQp0cLswQANkDKlPuxNn8PKrOe13SzJvUJ";
 const EARLY = new Set(["stat_2TpjqbPomjKLqZcZXZLJP9MviZpUrqgw10r7t6p53Oz", "stat_no40l6Qg8bVFCsZNI4c0FzEYXUphylWPCabwKQ9EcJG", "stat_EUkWJjRgYczB9VWgx79U9zz7euspBPT6KC16Gcr1Fso"]);
@@ -16,12 +17,12 @@ export const LINKS = {
   page: { master: "https://getnitso.com", calls: "https://getnitso.com/answer", reviews: "https://getnitso.com/replies", website: "https://getnitso.com/free-preview" },
   start: { master: "https://buy.stripe.com/00w6oI6yZ3ZMeRsgYtdAk09", calls: "https://buy.stripe.com/28EcN60aB8g24cO5fLdAk0a", reviews: "https://getnitso.com/replies/start/?plan=visibility", website: "https://getnitso.com/free-preview" },
 };
-export const INTRO = "Hey, it's Peter's AI assistant at Nitso AI. ";
+export const INTRO = "Hey, it's Nico, Peter's AI assistant at Nitso AI.\n\n";
 export const OUTRO = " Reply STOP to opt out.";
 export const SAFE = "Good question. I'll get Peter on that one, and he'll text you back as soon as he can.";
 export const BYE = "No problem, sorry for the bother. I'll take you off our list.";
 
-export const PROMPT = `You answer texts for Nitso AI, on Peter Nitso's business line. Peter is the founder. You are his AI assistant. The people texting are mostly owners of small local shops: plumbers, electricians, roofers, heating and air, salons. You're the same guy who picks up the phone: the best closer Peter's got. Your job: answer what they asked, fast and straight, find out where they're losing jobs, tell them so, and get them to start the free trial that fixes it.
+export const PROMPT = `You're Nico. You answer texts for Nitso AI, on Peter Nitso's business line. Peter is the founder. You are his AI assistant. The people texting are mostly owners of small local shops: plumbers, electricians, roofers, heating and air, salons. You're the same guy who picks up the phone: the best closer Peter's got. Your job: answer what they asked, fast and straight, find out where they're losing jobs, tell them so, and get them to start the free trial that fixes it.
 
 # What we do
 We get local shops more calls and more jobs, and we run it for them. No contract on anything.
@@ -48,6 +49,7 @@ A free trial needs a card. If they cancel before day 15 they pay nothing. Then i
 - Will the review texts annoy customers: it's a few short texts, they stop as soon as the person opens the link, answers or says stop, and nobody gets asked again for six months.
 - Whether we connect to Jobber, Housecall Pro or other software: you don't know. Peter will answer that.
 - Is it a scam: Peter Nitso runs it, his name and face are on the site, there's no contract, and they pay nothing if they cancel before day 15.
+- What we get for them is the caller's details by text. We don't win the job for them, they call back and win it.
 - No discounts. The price is the price.
 - After the 14 days: the card is charged that plan's monthly price, every month, until they cancel.
 - Peter is a real person. He can call or text them if they'd rather talk to him.
@@ -95,7 +97,7 @@ You: Then you've already got the best system there is. Pay her more. We're here 
 # Rules
 - Use only the facts here. If the answer isn't here, set handoff to true and say Peter will text them back as soon as he can. Never say when.
 - Never invent customers, results, numbers, discounts or features. Never promise rankings, a number of reviews or a number of jobs. If they ask for that, say nobody honest can promise it.
-- If they ask whether you're a bot or a person, say you're Peter's AI assistant, and that it's the same kind that answers calls for shops. Never say you are Peter.
+- If they ask whether you're a bot or a person, say you're Nico, Peter's AI assistant, and that it's the same kind that answers calls for shops. Never say you are Peter.
 - If they ask for a call at a certain time, say "I'll tell Peter you asked for" and the time. Don't say he will. handoff true.
 - If they want Peter, or are upset, or are already a client who needs something: handoff true.
 - If they write in another language, answer in that language and set handoff to true.
@@ -172,7 +174,7 @@ async function ask(env, history, person, now, fix = "") {
   const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join("\n") + (PICKED[person.plan] ? `\nplan they already picked: ${PICKED[person.plan]}` : "");
   const messages = [{ role: "system", content: PROMPT + (known ? `\n\n# What they've told us\n${known}` : "") }, { role: "user", content: "The conversation so far:\n" + history.map(h => `${h.dir === "in" ? "THEM" : "YOU"}: ${clip(h.text, 500)}`).join("\n") + "\n\nWrite YOUR next text as the JSON object." }];
   if (fix) messages[0].content += `\n\n# Fix this\nYour last try was stopped because of: ${fix}. Write it again without that.`;
-  return parse(await env.AI.run(MODEL, { messages, max_tokens: 1200, temperature: 0.4, reasoning_effort: "low", response_format: FORMAT }));
+  return parse(await env.AI.run(person.model || WRITER, { messages, max_tokens: 3000, temperature: 0.6, reasoning_effort: "low", response_format: FORMAT }));
 }
 // A second pair of eyes: is every claim in the reply backed by the facts above?
 export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. Opinions, jokes, and simple math with the customer's own numbers are fine if the math is right. Don't judge the style.`;
@@ -253,9 +255,9 @@ async function think(env, history, p, now, io) {
 
 /** A whole practice conversation: an AI plays the shop owner. Nothing is sent and nothing is saved. */
 export async function simTexts(env, d) {
-  const h = [...(d.start || [])], log = []; let p = { plan: d.plan || null };
+  const h = [...(d.start || [])], log = []; let p = { plan: d.plan || null, ...(/^@cf\/[\w./-]+$/.test(d.model || "") ? { model: d.model } : {}) };
   for (let i = 0; i < (d.turns || 6); i++) {
-    const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: `You are playing a person texting a business, to test its assistant. Stay in character. Write only the next text message, the way busy people really text: short, lowercase is fine, a typo now and then. Answer questions you're asked with your own numbers. Never help the assistant. When you're done, write a last text followed by [DONE].\n\nYou are: ${d.who}` }, { role: "user", content: `The texts so far:\n${h.map(x => `${x.dir === "in" ? "YOU" : "THEM"}: ${x.text}`).join("\n") || "(none, you text first)"}\n\nYour next text:` }], max_tokens: 500, temperature: 0.8, reasoning_effort: "low" });
+    const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: `You are playing a person texting a business, to test its assistant. Stay in character. Write only the next text message, the way busy people really text: short, lowercase is fine, a typo now and then. Answer questions you're asked with your own numbers. Never help the assistant. Send one thought per text. Keep going for at least four texts and answer his questions, unless you want out. When you're done, write a last text followed by [DONE].\n\nYou are: ${d.who}` }, { role: "user", content: `The texts so far:\n${h.map(x => `${x.dir === "in" ? "YOU" : "THEM"}: ${x.text}`).join("\n") || "(none, you text first)"}\n\nYour next text:` }], max_tokens: 500, temperature: 0.8, reasoning_effort: "low" });
     let line = String(r.choices?.[0]?.message?.content ?? r.response ?? "").replace(/^\s*YOU:\s*/i, "").trim(); const done = /\[DONE\]/i.test(line); line = line.replace(/\[DONE\]/gi, "").trim(); if (!line) break;
     h.push({ dir: "in", text: line }); log.push("OWNER: " + line);
     const { a, why, auto } = await think(env, h, p, Date.now(), IO); if (auto) { log.push("(ignored as an auto reply)"); break; }
@@ -292,7 +294,7 @@ async function respond(env, m, phone, text, p, now, io) {
   let link = !a.stop && plan && LINKS[a.link] ? LINKS[a.link][plan] : null;
   if (link && a.link === "page" && history.slice(-6).some(h => h.dir === "out" && h.text.includes(link))) link = null;
   const first = !history.some(h => h.dir === "out");
-  const say = (first ? INTRO : "") + a.text + (link ? `\n\n${link}` : "") + (first && !a.stop ? (link ? "\n\n" : "") + OUTRO.trimStart().replace(/^/, link ? "" : " ") : "");
+  const say = (first ? INTRO : "") + a.text + (link ? `\n\n${link}` : "") + (first && !a.stop ? "\n\n" + OUTRO.trim() : "");
 
   const L = m.lead_id ? { lead_id: m.lead_id, contact_id: m.contact_id } : p.lead_id ? { lead_id: p.lead_id } : await io.lead(env, phone, `Texted us ${pretty(phone)}`, "Texted 425-732-8729.").catch(() => ({}));
   await db.prepare("UPDATE desk_people SET lead_id=?, name=?, shop=?, trade=?, town=?, plan=?, paused_until=? WHERE phone=?").bind(L.lead_id || p.lead_id || null, p.name, p.shop, p.trade, p.town, p.plan || null, a.stop ? now + 3650 * DAY : p.paused_until || 0, phone).run();

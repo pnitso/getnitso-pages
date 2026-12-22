@@ -2,11 +2,11 @@
 // The AI only picks which plan. The words, the link and the number are decided here: it goes to the number
 // that's calling, never to one said out loud, once per call, and never to someone who told us to stop.
 import { sendSms, leadForPhone, e164, pretty } from "./texting.js";
-import { LINE, LINKS, OUTRO, ensureDesk } from "./desktext.js";
+import { LINE, LINKS, ensureDesk } from "./desktext.js";
 
 const DAY = 86400000, OURS = [LINE, "+14257994814", "+14256064478"], MAX_DAY = 3;
 export const PLANS = ["calls", "reviews", "master", "website"];
-export const linkText = plan => `Hey, it's Nitso AI. Here's the link to ${plan === "website" ? "get a free preview of your new website" : "start your 14 free days"}: ${LINKS.page[plan]} Questions? Just text back.${OUTRO}`;
+export const linkText = plan => `Hey, it's Nico from Nitso AI.\n\nHere's the link to ${plan === "website" ? "get a free preview of your new website" : "start your 14 free days"}: ${LINKS.page[plan]}\n\nQuestions? Just text back.\n\nReply STOP to opt out.`;
 
 export async function textLink(env, call, plan, { now = Date.now(), send = sendSms, lead = leadForPhone } = {}) {
   const db = env.REVIEWS_DB; await ensureDesk(db);

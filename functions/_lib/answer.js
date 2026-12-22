@@ -162,6 +162,34 @@ export async function notify(env, client, row, io = IO) {
   return r.ok;
 }
 
+/* ---------- the caller answered our "sorry we missed you" text ---------- */
+
+// No promise to someone who is backing out, asking us to stop, or has the wrong number. The owner still sees the text.
+const BACKING_OUT = /\b(stop|unsubscribe|opt out|do ?n[o']?t (text|call|contact)|wrong (number|person)|never ?mind|no longer|all set|found (someone|somebody)|not interested|remove me|no thanks?|no thank you)\b/i;
+const WHO_IS_THIS = /\b(robot|bot|a\.?i\.?|automated|real person|human|computer)\b/i;
+
+/** The third text: tells the caller when the owner will call, tells the owner what we promised, and puts the call on
+ *  the nudge list. Returns null when it doesn't apply, and the caller's text is then forwarded the plain way. */
+export async function callerReply(env, client, from, text, { now = Date.now(), io = IO } = {}) {
+  if (client.answer_mode !== 2 || BACKING_OUT.test(text)) return null;
+  const db = env.REVIEWS_DB; await ensureAnswerTables(db);
+  const r = await db.prepare("SELECT * FROM answer_calls WHERE client_id=? AND phone=? AND kind='hangup' AND caller_text=1 AND called_at IS NULL AND started_at>? ORDER BY started_at DESC LIMIT 1").bind(client.id, from, now - DAY).first();
+  if (!r) return null;
+  const d = deadline(now, 0, client.tz), day = daytime(now, client.tz), who = client.sender_name || "The owner";
+  // Turning the hang-up into a waiting customer is also the claim, so one caller never gets this text twice.
+  const mine = (await db.prepare("UPDATE answer_calls SET kind='other', details=?, call_by=?, nudge_at=?, nudged_at=NULL, owner_text=1 WHERE id=? AND kind='hangup'")
+    .bind(clean(text, 160) || null, d.call_by, d.nudge_at, r.id).run()).meta?.changes;
+  if (!mine) return null;
+  const told = await textOwner(env, client, `${pretty(from)} texted back: "${String(text).slice(0, 300)}"\nCall: ${from}\nWe told them ${day ? `you'd call by ${clock(d.call_by, client.tz)}` : "you'd call in the morning"}. Reply C once you've called.`, io).catch(e => ({ ok: false, detail: String(e) }));
+  // Never promise a call the owner doesn't know about. The 5-minute check texts him again.
+  if (!told.ok) { await db.prepare("UPDATE answer_calls SET owner_text=0, detail=? WHERE id=?").bind(("owner text: " + told.detail).slice(0, 200), r.id).run(); return { ok: false }; }
+  const lead = await io.lead(env, from, `Missed caller ${pretty(from)} (${client.business})`, `Called ${client.business} and hung up.`).catch(() => ({}));
+  const say = `${WHO_IS_THIS.test(text) ? `This is ${client.business}'s automated assistant. ` : "Thanks, we're on it. "}${who} will call you ${day ? "within 30 minutes" : "first thing in the morning"}.`;
+  const sent = await io.send(env, { from: client.close_number, to: from, ...lead, text: say }).catch(e => ({ ok: false, detail: String(e) }));
+  if (!sent.ok) await db.prepare("UPDATE answer_calls SET detail=? WHERE id=?").bind(("caller reply: " + sent.detail).slice(0, 200), r.id).run();
+  return { ok: true, promised: !!sent.ok };
+}
+
 /* ---------- every 5 minutes ---------- */
 
 export async function runAnswers(env, { now = Date.now(), io = IO } = {}) {

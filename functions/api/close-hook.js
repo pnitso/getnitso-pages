@@ -3,7 +3,7 @@
 
 import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
 import { stopForReply } from "../_lib/reviewtexts.js";
-import { ownerReply } from "../_lib/answer.js";
+import { ownerReply, callerReply } from "../_lib/answer.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
@@ -68,6 +68,11 @@ async function forwardReply(env, m) {
   if (!client || from === client.owner_cell) return ok({ skipped: "no client" });
   const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "reply", from, m.id).run();
   if (!claim.meta?.changes) return ok({ skipped: "dupe" });
+  const third = await callerReply(env, client, from, text);
+  if (third) {
+    await db.prepare("UPDATE textback_log SET ok=?, detail=? WHERE call_id=?").bind(third.ok ? 1 : 0, JSON.stringify(third), m.id).run();
+    return ok(third);
+  }
   if (!client.owner_lead_id) { client.owner_lead_id = (await leadForPhone(env, client.owner_cell, `${client.business} (owner)`, "Text-back client owner")).lead_id;
     await db.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run(); }
   const r = await sendSms(env, { from: to, to: client.owner_cell, lead_id: client.owner_lead_id,

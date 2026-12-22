@@ -177,18 +177,26 @@ export async function updateDesk(env, agent_id) {
   return { version: a.version, changed: true };
 }
 
-/** Changes only the voice. Everything the assistant says and does stays the same. */
-export async function setVoice(env, agent_id, voice_id) {
-  const v = (await retell(env, "GET", "/list-voices")).find(x => x.voice_id === voice_id);
-  if (!v) throw new Error("no such voice");
-  let a = await retell(env, "GET", `/get-agent/${agent_id}`); const was = a.voice_id;
-  if (was === voice_id) return { voice: v.voice_name, changed: false };
+/** Changes only how our front desk sounds. What it says and does stays the same. */
+const SOUND = ["voice_id", "voice_model", "voice_speed", "voice_temperature", "volume", "enable_dynamic_voice_speed", "enable_expressive_mode", "expressive_emotion_tags", "expressive_mode_prompt", "responsiveness", "interruption_sensitivity"];
+export const sound = a => Object.fromEntries([...SOUND, "version", "is_published"].map(k => [k, a[k]]));
+export async function setVoice(env, agent_id, d) {
+  const set = Object.fromEntries(SOUND.filter(k => d[k] !== undefined).map(k => [k, d[k]]));
+  if (!Object.keys(set).length) throw new Error("nothing to change");
+  if (set.voice_id && !(await retell(env, "GET", "/list-voices")).some(x => x.voice_id === set.voice_id)) throw new Error("no such voice");
+  let a = await retell(env, "GET", `/get-agent/${agent_id}`); const was = sound(a);
   if (a.is_published !== false) a = await retell(env, "POST", `/create-agent-version/${agent_id}`, { base_version: a.version ?? 0 });
   // A voice model belongs to one voice company, so it's cleared when the voice changes.
-  await retell(env, "PATCH", `/update-agent/${agent_id}?version=${a.version}`, { voice_id, voice_model: null });
+  await retell(env, "PATCH", `/update-agent/${agent_id}?version=${a.version}`, { ...(set.voice_id && set.voice_id !== was.voice_id ? { voice_model: null } : {}), ...set });
   await retell(env, "POST", `/publish-agent-version/${agent_id}`, { version: a.version });
-  const now = await retell(env, "GET", `/get-agent/${agent_id}`);
-  return { voice: v.voice_name, was, now: now.voice_id, version: now.version, published: now.is_published, changed: true };
+  return { was, now: sound(await retell(env, "GET", `/get-agent/${agent_id}`)) };
+}
+
+/** What was said on one of our own front desk calls. */
+export async function deskCall(env, agent_id, call_id) {
+  const c = await retell(env, "GET", `/v2/get-call/${encodeURIComponent(call_id)}`);
+  if (c.agent_id !== agent_id) throw new Error("not a front desk call");
+  return { secs: Math.round((c.duration_ms || 0) / 1000), ended: c.disconnection_reason, version: c.agent_version, latency: c.latency?.e2e, transcript: c.transcript };
 }
 
 /** Buys a number: $2 a month on Retell's price list. */

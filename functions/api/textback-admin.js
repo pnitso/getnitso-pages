@@ -9,7 +9,8 @@
 // POST ?action=answer_number {slug, area_code} -> buys that client a number ($2 a month) and connects it
 // POST ?action=answer_desk       -> our own front desk: creates its agent, buys its number ($2 a month) and switches it on. Safe to run again.
 // POST ?action=answer_voices    -> the front desk's voice now, and the English voices to pick from
-// POST ?action=answer_voice {voice_id} -> changes the voice on our own front desk only
+// POST ?action=answer_voice {voice_id, ...} -> changes how our own front desk sounds, nothing else
+// POST ?action=answer_call {call_id} -> what was said on one of our own front desk calls
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
 // POST ?action=dash_log {slug, kind:review|newrev|site|web|google, n?, title?, detail?, at?} -> work we did, shown on his dashboard
@@ -19,7 +20,7 @@ import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
-import { createAgent, buyNumber, updateDesk, retell, setVoice } from "../_lib/retell.js";
+import { createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -28,7 +29,7 @@ export async function onRequest({ request, env }) {
   if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
     // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
     const code = request.headers.get("x-run-code") || "";
-    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
     const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
     if (!used.meta?.changes) return json({ error: "no" }, 403);
   }
@@ -109,12 +110,13 @@ export async function onRequest({ request, env }) {
         await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_agent',?)").bind(a.agent_id).run();
         return json({ ok: true, ...a });
       }
-      if (action === "answer_voices" || action === "answer_voice") {
+      if (action === "answer_voices" || action === "answer_voice" || action === "answer_call") {
         const desk = (await db.prepare("SELECT v FROM textback_settings WHERE k='retell_desk'").first())?.v;
         if (!desk) return json({ error: "no front desk yet" }, 400);
-        if (action === "answer_voice") return json({ ok: true, ...(await setVoice(env, desk, String((await body()).voice_id || ""))) });
+        if (action === "answer_voice") return json({ ok: true, ...(await setVoice(env, desk, await body())) });
+        if (action === "answer_call") return json({ ok: true, ...(await deskCall(env, desk, String((await body()).call_id || ""))) });
         const a = await retell(env, "GET", `/get-agent/${desk}`), v = await retell(env, "GET", "/list-voices");
-        return json({ now: { voice_id: a.voice_id, voice_model: a.voice_model, speed: a.voice_speed, temp: a.voice_temperature, version: a.version, published: a.is_published }, voices: v });
+        return json({ now: sound(a), voices: v });
       }
       if (action === "answer_desk") {
         const get = async k => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v, me = await db.prepare("SELECT * FROM textback_clients WHERE slug='nitso-test'").first();

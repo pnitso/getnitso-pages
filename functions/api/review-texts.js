@@ -1,7 +1,8 @@
-// Runs the review texts and the missed-call nudges. Called every 5 minutes by the nitso-reviews Worker. The Worker drops a one-time code in the
+// Runs the review texts, the missed-call nudges and the cold-email reply inbox. Called every 5 minutes by the nitso-reviews Worker. The Worker drops a one-time code in the
 // shared database and sends it here, so there is no password to store in two places.
 import { ensureReviewTables, runDue } from "../_lib/reviewtexts.js";
 import { runAnswers } from "../_lib/answer.js";
+import { runInbox } from "../_lib/inbox.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequestPost({ request, env }) {
@@ -11,7 +12,7 @@ export async function onRequestPost({ request, env }) {
   const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind("run:" + code, Date.now() - 300000).run();
   if (!used.meta?.changes) return json({ error: "no" }, 403);
   // One failing must never stop the other.
-  const [reviews, answers] = await Promise.allSettled([runDue(env), runAnswers(env)]);
+  const [reviews, answers, inbox] = await Promise.allSettled([runDue(env), runAnswers(env), runInbox(env)]);
   const say = x => x.status === "fulfilled" ? x.value : { error: String(x.reason).slice(0, 200) };
-  return json({ ...say(reviews), answers: say(answers) });
+  return json({ ...say(reviews), answers: say(answers), inbox: say(inbox) });
 }

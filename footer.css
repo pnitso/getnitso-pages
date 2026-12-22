@@ -11,3 +11,4 @@
 @media (max-width:1230px){.ng .nsc{padding-bottom:56px}.ng .ntop{grid-template-columns:repeat(4,auto);justify-content:space-between}.ng .nb{grid-column:1/-1}}
 @media (max-width:760px){.ng li a{white-space:normal}.ng .ntop{grid-template-columns:1fr 1fr;padding:64px 0 40px;gap:36px 20px}.ng .np{font-size:36px}.ng .nsc{padding-bottom:50px}.ng .nv{height:104px;width:760px;left:calc(50% - 330px)}.ng li a{padding:9px 0}}
 .ng .npf{display:flex;align-items:center;gap:16px}.ng .npf img{width:72px;height:72px;border-radius:50%;border:3px solid #FFD54A;object-fit:cover;flex:none}
+.ng .nlg{display:flex;flex-wrap:wrap;gap:0 24px}.ng .nlg a{color:#C9D8F2;display:inline-block;padding:4px 0;margin:-4px 0}.ng .nlg a:hover{color:#FFD54A}@media (max-width:760px){.ng .nbt .ng-w{flex-direction:column}.ng .nlg a{padding:9px 0;margin:-4px 0}}

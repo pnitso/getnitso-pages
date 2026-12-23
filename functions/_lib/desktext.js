@@ -17,6 +17,19 @@ export const LINKS = {
   page: { master: "https://getnitso.com", calls: "https://getnitso.com/answer", reviews: "https://getnitso.com/replies", website: "https://getnitso.com/free-preview" },
   start: { master: "https://buy.stripe.com/00w6oI6yZ3ZMeRsgYtdAk09", calls: "https://buy.stripe.com/28EcN60aB8g24cO5fLdAk0a", reviews: "https://getnitso.com/replies/start/?plan=visibility", website: "https://getnitso.com/free-preview" },
 };
+/** What we already made for this shop, found in Close by their number: their preview site, or their page of review replies. */
+export async function ownPages(env, phone, lead_id) {
+  if (!env.CLOSE_API_KEY) return null;
+  try {
+    const get = async u => (await fetch(CLOSE + u, { headers: auth(env) })).json(), f = "_fields=id,name,description";
+    const l = lead_id ? await get(`/lead/${lead_id}/?${f}`) : (await get(`/lead/?query=${encodeURIComponent(`phone_number:"${phone}"`)}&${f}&_limit=1`)).data?.[0], d = l?.description || "";
+    const website = (/https:\/\/getnitso\.com\/[a-z0-9-]+\/site\//.exec(d) || [])[0], reviews = (/https:\/\/getnitso\.com\/replies\/\?b=[a-z0-9-]+/.exec(d) || [])[0];
+    return website || reviews ? { shop: l.name || "", ...(website ? { website } : {}), ...(reviews ? { reviews } : {}) } : null;
+  } catch (e) { console.log("own pages", String(e).slice(0, 120)); return null; }
+}
+/** The right link: their own page when we've made one, the general page when we haven't. */
+export const pick = (kind, plan, own) => (own?.[plan] && (kind === "page" || plan === "website") ? own[plan] : null) || LINKS[kind]?.[plan] || null;
+const MADE = own => [own?.website && "We already built this shop its own preview website. When the website comes up, say so, set plan to website and link to page: the link to THEIR site is added for you. There is no form to fill out to see it.", own?.reviews && "We already wrote replies to two of this shop's own Google reviews. When reviews come up, say so, set plan to reviews and link to page: the link to THEIR replies is added for you."].filter(Boolean).join("\n");
 export const INTRO = "Hey, it's Nico, Peter's AI assistant at Nitso AI.\n\n";
 export const OUTRO = " Reply STOP to opt out.";
 export const SAFE = "Good question. I'll get Peter on that one, and he'll text you back as soon as he can.";
@@ -186,7 +199,7 @@ async function brain(env, messages, o) {
 }
 const PICKED = { master: "master, the Master Plan ($397 a month, 14 days free)", calls: "calls, missed calls answered ($149 a month, 14 days free)", reviews: "reviews ($99 a month, 14 days free)", website: "website (free preview first, then $199 a month)" };
 async function ask(env, history, person, now, fix = "") {
-  const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join("\n") + (PICKED[person.plan] ? `\nplan they already picked: ${PICKED[person.plan]}` : "");
+  const known = ["name", "shop", "trade", "town"].filter(k => person[k]).map(k => `${k}: ${person[k]}`).join("\n") + (PICKED[person.plan] ? `\nplan they already picked: ${PICKED[person.plan]}` : "") + (MADE(person.own) ? "\n" + MADE(person.own) : "");
   const messages = [{ role: "system", content: PROMPT + (known ? `\n\n# What they've told us\n${known}` : "") }, { role: "user", content: "The conversation so far:\n" + history.map(h => `${h.dir === "in" ? "THEM" : "YOU"}: ${clip(h.text, 500)}`).join("\n") + "\n\nWrite YOUR next text as the JSON object." }];
   if (fix) messages[0].content += `\n\n# Fix this\nYour last try was stopped because of: ${fix}. Write it again without that.`;
   return parse(await brain(env, messages, { max_tokens: 1200, temperature: 0.4, reasoning_effort: "low", response_format: FORMAT }));
@@ -194,9 +207,9 @@ async function ask(env, history, person, now, fix = "") {
 // A second pair of eyes: is every claim in the reply backed by the facts above?
 export const VERIFY = `You check a text message before it goes to a customer. Below are the only true facts, then the message. Answer with only a JSON object: {"ok": true} if every claim about our plans, prices, trials, terms, features or what we do is backed by the facts, or {"ok": false, "wrong": "what is wrong, in a few words"} if any claim is untrue, exaggerated or not in the facts. Questions, small talk, sympathy and saying Peter will answer are always fine. Leaving something out is fine. The sender is Nico, Peter's AI assistant, the same kind of AI that answers missed calls for shops, so saying that is true. We do call and email shops first. Opinions, jokes, and simple math with the customer's own numbers are fine if the math is right. Don't judge the style.`;
 export const FACTS = PROMPT.slice(PROMPT.indexOf("# What we do"), PROMPT.indexOf("# How to write"));
-async function verify(env, reply, history, plan) {
+async function verify(env, reply, history, plan, own) {
   const last = history.filter(h => h.dir === "in").at(-1)?.text || "";
-  const v = parse(await brain(env, [{ role: "system", content: VERIFY + "\n\n" + FACTS }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\n${plan ? `The plan they're talking about: ${PICKED[plan] || plan}\n` : ""}Their latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], { max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
+  const v = parse(await brain(env, [{ role: "system", content: VERIFY + "\n\n" + FACTS + (MADE(own) ? "\n\nAlso true for this shop:\n" + MADE(own) : "") }, { role: "user", content: `What they've texted so far: ${history.filter(h => h.dir === "in").slice(-8, -1).map(h => `"${clip(h.text, 160)}"`).join(" ") || "nothing"}\n${plan ? `The plan they're talking about: ${PICKED[plan] || plan}\n` : ""}Their latest text: "${clip(last, 400)}"\nOur message: "${reply}"` }], { max_tokens: 700, temperature: 0, reasoning_effort: "low" }));
   return v && v.ok === false ? String(v.wrong || "a claim").slice(0, 160) : null;
 }
 async function alertPeter(env, text) {
@@ -209,7 +222,7 @@ async function markLead(env, lead_id, { status, shop }) {
   if (shop && /^Texted us /.test(L.name || "")) b.name = shop;
   if (Object.keys(b).length) await fetch(`${CLOSE}/lead/${lead_id}/`, { method: "PUT", headers: H, body: JSON.stringify(b) });
 }
-const IO = { ask, verify, send: sendSms, lead: leadForPhone, alert: alertPeter, mark: markLead, sleep: ms => new Promise(r => setTimeout(r, ms)) };
+const IO = { ask, verify, send: sendSms, lead: leadForPhone, alert: alertPeter, mark: markLead, own: ownPages, sleep: ms => new Promise(r => setTimeout(r, ms)) };
 
 /* ---------- a text came in, or went out ---------- */
 
@@ -262,7 +275,7 @@ async function think(env, history, p, now, io) {
     if (r.auto === true && !history.some(h => h.dir === "out")) return { auto: true };
     if (r.stop === true) { a = { ...r, text: BYE }; break; }
     const c = check(r.reply, history.filter(h => h.dir === "in").map(h => h.text).join(" . ")); if (!c.text) { why = c.why; continue; }
-    let wrong = null; try { wrong = await io.verify(env, c.text, history, LINKS.page[r.plan] ? r.plan : p.plan); } catch { wrong = "couldn't be checked"; }
+    let wrong = null; try { wrong = await io.verify(env, c.text, history, LINKS.page[r.plan] ? r.plan : p.plan, p.own); } catch { wrong = "couldn't be checked"; }
     if (wrong) why = wrong; else a = { ...r, text: c.text };
   }
   return { a, why };
@@ -300,13 +313,14 @@ async function respond(env, m, phone, text, p, now, io) {
   }
 
   const history = (await db.prepare("SELECT dir, text FROM (SELECT id, dir, text FROM desk_texts WHERE phone=? AND at>? AND (kind IS NULL OR kind NOT IN ('auto','keyword')) ORDER BY id DESC LIMIT 16) ORDER BY id").bind(phone, now - 30 * DAY).all()).results;
+  p = { ...p, own: await io.own(env, phone, m.lead_id || p.lead_id) };
   const t = await think(env, history, p, now, io); if (t.auto) { await label("auto"); return { skipped: "auto" }; }
   let { a, why } = t;
   const failed = !a; if (failed) a = { text: SAFE, handoff: true, link: "none", plan: "none" };
 
   const got = Object.fromEntries(["name", "shop", "trade", "town"].map(k => [k, fact(a[k]) || p[k] || null])), plan = LINKS.page[a.plan] ? a.plan : null;
   p = { ...p, ...got, plan: plan || p.plan };
-  let link = !a.stop && plan && LINKS[a.link] ? LINKS[a.link][plan] : null;
+  let link = !a.stop && plan ? pick(a.link, plan, p.own) : null;
   if (link && a.link === "page" && history.slice(-6).some(h => h.dir === "out" && h.text.includes(link))) link = null;
   const first = !history.some(h => h.dir === "out");
   const say = (first ? INTRO : "") + a.text + (link ? `\n\n${link}` : "") + (first && !a.stop ? "\n\n" + OUTRO.trim() : "");

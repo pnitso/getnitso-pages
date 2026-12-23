@@ -39,3 +39,13 @@ test("opens: the latest one counts, and only on the voicemail email we sent", ()
   const o = B.opened([{ direction: "outgoing", lead_id: "a", subject: "We called you at 9:24", opens: [{ opened_at: "2026-12-23T15:00:00Z" }, { opened_at: "2026-12-23T16:00:00Z" }] }, { direction: "outgoing", lead_id: "b", subject: "Your Google review replies", opens: [{ opened_at: "2026-12-23T15:00:00Z" }] }, { direction: "outgoing", lead_id: "c", subject: "We called you at 9:26", opens: [] }]);
   assert.deepEqual(o, { a: { at: Date.parse("2026-12-23T16:00:00Z"), n: 2 } });
 });
+test("clicks: the email carries the shop's own code, one look counts once, scanners and made-up codes don't", async () => {
+  const V = await import(F + "_lib/vmail.js"), SN = await import(F + "api/seen.js"), db = d1(), env = { REVIEWS_DB: db }, code = V.newCode();
+  assert.match(code, /^[a-z2-9]{6}$/);
+  const l = V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "CENTRAL · Electrician" }, null, code);
+  assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`fernhollow-electric/?s=${code}`));
+  await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, at, code) VALUES ('a',1,?)").run(code);
+  const hit = (s, p, ua = "iPhone") => SN.onRequestPost({ env, request: new Request("http://x", { method: "POST", headers: { "user-agent": ua }, body: JSON.stringify({ s, p }) }) }), n = () => db.raw.prepare("SELECT clicks, clicked_page p FROM vm_emails").get();
+  await hit(code, "answer", "HeadlessChrome"); await hit("zzzzzz", "answer"); await hit(code, "admin"); assert.equal(n().clicks, null);
+  await hit(code, "answer"); await hit(code, "answer"); assert.equal(n().clicks, 1); await hit(code, "dashboard"); assert.deepEqual([n().clicks, n().p], [2, "the sample dashboard"]);
+});

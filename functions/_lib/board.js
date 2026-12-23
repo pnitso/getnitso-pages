@@ -34,6 +34,7 @@ export function opened(mail) {
   const out = {}; for (const m of mail) if (m.direction === "outgoing" && m.lead_id && /called you at|^(we|i) called /i.test(m.subject || "")) for (const o of m.opens || []) { const t = Date.parse(o.opened_at || ""); if (!t) continue; const e = out[m.lead_id] ||= { at: 0, n: 0 }; e.n++; e.at = Math.max(e.at, t); }
   return out;
 }
+const when = (t, now) => `${ymd(t) === ymd(now) ? "today" : ymd(t) === ymd(now - DAY) ? "yesterday" : new Date(t).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" })} at ${time(t)}`;
 const GOAL = 10;
 /** Peter's own calls: today's coins, and how many workdays in a row he hit the goal. Today only counts once he gets there; weekends never break it. */
 export function game(calls, now = Date.now()) {
@@ -87,7 +88,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
   const link = id => id ? `https://app.close.com/lead/${id}/` : null, name = x => nm[x.lead_id] || pretty(x.remote_phone || "") || "Loading name";
   const ops = opened(mails), got = Object.entries(ops); if (got.length) await safe("email opens", db.batch(got.map(([id, o]) => db.prepare("UPDATE vm_emails SET opened_at=?, opens=? WHERE lead_id=? AND (opens IS NULL OR opens<?)").bind(o.at, o.n, id, o.n))));
-  const openers = back ? [] : await safe("email opens", all("SELECT lead_id, shop, email, opened_at, opens FROM vm_emails WHERE opened_at IS NOT NULL ORDER BY opened_at DESC LIMIT 60"));
+  const openers = back ? [] : await safe("email opens", all("SELECT * FROM vm_emails WHERE opened_at IS NOT NULL OR clicked_at IS NOT NULL ORDER BY clicked_at IS NULL, clicked_at DESC, opened_at DESC LIMIT 60"));
   const seen = Object.fromEntries((await safe("email opens", all("SELECT lead_id, opened_at FROM vm_emails WHERE opened_at IS NOT NULL"))).map(o => [o.lead_id, o.opened_at])), mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
   const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map((x, i, l) => /[.!?:,]$/.test(x) || (l[i + 1] && !/^[A-Z]/.test(l[i + 1])) || /@\S+$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id), opened: kind === "vm" && mailed.has(c.lead_id) && !!seen[c.lead_id] }; }).sort((a, b) => b.at - a.at);
   const R = list.filter(c => c.who === "Robert"), n = k => R.filter(c => k.includes(c.kind)).length;
@@ -96,7 +97,7 @@ export async function board(env, back = 0, now = Date.now()) {
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
     sent: { opened: vm.filter(v => v.ok && seen[v.lead_id]).length, day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     game: mine ? game(mine, now) : null,
-    openers: openers.map(o => ({ shop: o.shop, email: o.email, url: link(o.lead_id), times: o.opens || 1, time: time(o.opened_at), day: ymd(o.opened_at) === ymd(now) ? "today" : ymd(o.opened_at) === ymd(now - DAY) ? "yesterday" : new Date(o.opened_at).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" }) })),
+    openers: openers.map(o => ({ shop: o.shop, email: o.email, url: link(o.lead_id), times: o.opens || 0, opened: o.opened_at ? when(o.opened_at, now) : null, clicked: o.clicked_at ? when(o.clicked_at, now) : null, page: o.clicked_page })),
     wins: wins.map(w => ({ time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],

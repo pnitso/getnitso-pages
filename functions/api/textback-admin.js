@@ -111,7 +111,7 @@ export async function onRequest({ request, env }) {
     const hook = "https://getnitso.com/api/answer-hook";
     try {
       if (action === "answer_vm") {
-        const d = await body(); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER)").run();
+        const d = await body(); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER, code TEXT UNIQUE, clicked_at INTEGER, clicks INTEGER, clicked_page TEXT)").run();
         if (d.op === "sender") return json({ ok: true, ...(await sender(env)) });
         if (d.op === "test" && !/^(pnitsouo@gmail\.com|peter@nitso\.ai)$/.test(d.mail?.to || "")) return json({ error: "test mail only goes to Peter" }, 400);
         if (d.op === "test") return json(await sendMail(env, d.mail));

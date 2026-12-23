@@ -81,4 +81,4 @@ if(b.dataset.m){var i=M.map(function(m){return m[0]}).indexOf(cur)+(+b.dataset.m
 function pickDay(){if(cur===NOW.slice(0,7)){sel=NOW;return}var x=E.filter(function(e){return e[1]==="b"&&e[0].slice(0,7)===cur}).pop();sel=x?x[0]:cur+"-28"}
 $("riv").innerHTML=[["You",11],["Competitor A",4],["Competitor B",2],["Competitor C",1]].map(function(r,i){return"<li"+(i?"":' class="you"')+"><span>"+r[0]+'</span><span class="r" aria-hidden="true">'+Array(r[1]+1).join(IC.r)+"</span><b>"+r[1]+"</b></li>"}).join("");
 ["job","rate"].forEach(function(i){$(i).addEventListener("input",upd)});upd();setTimeout(function(){var g=document.querySelector(".g7.go");g&&g.classList.remove("go")},1700)})();
-</script></body></html>
+</script><script src="/seen.js" defer></script></body></html>

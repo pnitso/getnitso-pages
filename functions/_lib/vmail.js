@@ -16,7 +16,10 @@ export const isVoicemail = c => c.direction === "outbound" && /\b(v[a-z]{2,6}[ -
 const shopName = n => String(n || "").replace(/,?\s*\b(llc|l\.l\.c\.|inc|inc\.|corp|corporation|co|company|ltd)\b\.?/gi, "").replace(/\s+/g, " ").replace(/[\s,.-]+$/, "").trim();
 const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|office|admin|info|team|@|\d/i.test(s)) return ""; return /^(mr|mrs|ms)\.?\s/i.test(s) ? s : s.split(/\s+/)[0]; };
 
-export function letter(call, lead, contact) {
+/** Each shop's own code, on the end of the links, so we can see who clicked. */
+export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+export function letter(call, lead, contact, code) {
+  const tag = code ? `?s=${code}` : "";
   const d = lead.description || "", tz = ZONES[(/^(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|, WA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
@@ -27,9 +30,9 @@ ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""}
 
 If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "he'd"} have called the next guy.
 
-We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer
+We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer/${tag}
 
-Every call shows up on your own live dashboard. Here's a sample one: https://getnitso.com/dashboard-preview/fernhollow-electric/
+Every call shows up on your own live dashboard. Here's a sample one: https://getnitso.com/dashboard-preview/fernhollow-electric/${tag}
 
 Want to try it?
 
@@ -42,7 +45,7 @@ Nitso AI
 
 async function get(env, path) { const r = await fetch(API + path, { headers: auth(env) }); const j = await r.json(); if (!r.ok) throw new Error(`Close ${path.slice(0, 40)} ${r.status}: ${JSON.stringify(j).slice(0, 200)}`); return j; }
 const setting = async (db, k) => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v ?? null;
-const ensure = async db => { await ensureTables(db); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER)").run(); };
+const ensure = async db => { await ensureTables(db); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER, code TEXT UNIQUE, clicked_at INTEGER, clicks INTEGER, clicked_page TEXT)").run(); };
 
 /** Calls from the last few hours that should get the email, and why the others don't. */
 export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {}) {
@@ -59,7 +62,7 @@ export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {
     const contact = (lead.contacts || []).find(x => x.id === c.contact_id && x.emails?.length) || (lead.contacts || []).find(x => x.emails?.length), email = contact?.emails?.[0]?.email;
     if (!email) { why("no email"); continue; }
     if ((await get(env, `/activity/email/?lead_id=${lead.id}&_limit=20&_fields=id,direction,status`)).data?.some(e => e.direction === "incoming" || e.status === "sent" || e.status === "outbox")) { why("already emailing with them"); continue; }
-    go.push({ call: c, lead, contact, email, ...letter(c, lead, contact) });
+    const code = newCode(); go.push({ call: c, lead, contact, email, code, ...letter(c, lead, contact, code) });
   }
   return { go, skip, looked: calls.length };
 }
@@ -84,7 +87,7 @@ export async function runVm(env, { now = Date.now() } = {}) {
   const { go, skip, looked } = await due(env, { now }); let sent = 0;
   for (const g of go.slice(0, Math.max(0, MAX_DAY - n))) {
     // Written down first, so no shop can ever get it twice.
-    if (!(await db.prepare("INSERT OR IGNORE INTO vm_emails (lead_id, call_id, shop, email, subject, mode, at) VALUES (?,?,?,?,?,'live',?)").bind(g.lead.id, g.call.id, g.lead.name, g.email, g.subject, now).run()).meta?.changes) continue;
+    if (!(await db.prepare("INSERT OR IGNORE INTO vm_emails (lead_id, call_id, shop, email, subject, mode, at, code) VALUES (?,?,?,?,?,'live',?,?)").bind(g.lead.id, g.call.id, g.lead.name, g.email, g.subject, now, g.code).run()).meta?.changes) continue;
     const r = await sendMail(env, { lead_id: g.lead.id, contact_id: g.contact.id, to: g.email, subject: g.subject, text: g.text }).catch(e => ({ ok: false, detail: String(e) }));
     await db.prepare("UPDATE vm_emails SET ok=?, detail=? WHERE lead_id=?").bind(r.ok ? 1 : 0, r.ok ? null : r.detail, g.lead.id).run(); if (r.ok) sent++;
   }

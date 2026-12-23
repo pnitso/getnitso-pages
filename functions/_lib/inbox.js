@@ -9,7 +9,7 @@ import { sendSms, auth, API as CLOSE } from "./texting.js";
 const IN = "https://api.instantly.ai/api/v2";
 const NOT_INTERESTED = "stat_u80CUeVbgTQp0cLswQANkDKlPuxNn8PKrOe13SzJvUJ", INTERESTED = "stat_aj0DaUkf3HTHDqRjYCGqI4CLAvKcOmxWYEihUGDCCEG";
 const PAGE = /^https:\/\/getnitso\.com\/replies\/\?b=[a-z0-9-]+$/;
-const FREE = /^(gmail|yahoo|hotmail|outlook|live|msn|aol|icloud|me|comcast|att|sbcglobal|bellsouth|verizon|charter|cox|protonmail|ymail)\./;
+export const FREE = /^(gmail|yahoo|hotmail|outlook|live|msn|aol|icloud|me|comcast|att|sbcglobal|bellsouth|verizon|charter|cox|protonmail|ymail)\./;
 const DAY = 86400000, MAX_AUTO_DAY = 40;
 
 const CHECKOUT = "https://buy.stripe.com/28E00k6yZbse10CcIddAk02"; // Reviews, $99 a month, 14 days free. The id tells us which shop paid.
@@ -94,7 +94,7 @@ async function closeUpdate(env, row, note, status, task) {
   if (status) await fetch(`${CLOSE}/lead/${lead.id}/`, { method: "PUT", headers: H, body: JSON.stringify({ status_id: status }) });
   if (task) await fetch(`${CLOSE}/task/`, { method: "POST", headers: H, body: JSON.stringify({ _type: "lead", lead_id: lead.id, text: task.text, date: task.date }) });
 }
-async function textPeter(env, text) {
+export async function textPeter(env, text) {
   const me = await env.REVIEWS_DB.prepare("SELECT close_number, owner_cell, owner_lead_id FROM textback_clients WHERE slug='nitso-test'").first();
   if (!me) return { ok: false, detail: "no alert number" };
   return sendSms(env, { from: me.close_number, to: me.owner_cell, text, lead_id: me.owner_lead_id });

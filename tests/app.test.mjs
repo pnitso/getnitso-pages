@@ -44,8 +44,11 @@ test("clicks: the email carries the shop's own code, one look counts once, scann
   assert.match(code, /^[a-z2-9]{6}$/);
   const l = V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "CENTRAL · Electrician" }, null, code);
   assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`fernhollow-electric/?s=${code}`));
-  await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, at, code) VALUES ('a',1,?)").run(code);
+  await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, shop, at, code) VALUES ('a','Bell Electric',1,?)").run(code);
+  await P.ensurePush(db); const c = createECDH("prime256v1"); c.generateKeys(); db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(randomBytes(16)));
+  let buzz = 0; const real = globalThis.fetch; globalThis.fetch = async () => { buzz++; return new Response("", { status: 201 }); };
   const hit = (s, p, ua = "iPhone") => SN.onRequestPost({ env, request: new Request("http://x", { method: "POST", headers: { "user-agent": ua }, body: JSON.stringify({ s, p }) }) }), n = () => db.raw.prepare("SELECT clicks, clicked_page p FROM vm_emails").get();
   await hit(code, "answer", "HeadlessChrome"); await hit("zzzzzz", "answer"); await hit(code, "admin"); assert.equal(n().clicks, null);
-  await hit(code, "answer"); await hit(code, "answer"); assert.equal(n().clicks, 1); await hit(code, "dashboard"); assert.deepEqual([n().clicks, n().p], [2, "the sample dashboard"]);
+  await hit(code, "answer"); await hit(code, "answer"); assert.equal(n().clicks, 1); await hit(code, "dashboard"); assert.deepEqual([n().clicks, n().p], [2, "the sample dashboard"]); assert.equal(buzz, 1);
+  db.raw.prepare("UPDATE vm_emails SET clicked_at=?").run(Date.now() - 13 * 3600000); await hit(code, "answer"); assert.equal(buzz, 2); globalThis.fetch = real;
 });

@@ -52,3 +52,17 @@ test("clicks: the email carries the shop's own code, one look counts once, scann
   await hit(code, "answer"); await hit(code, "answer"); assert.equal(n().clicks, 1); await hit(code, "dashboard"); assert.deepEqual([n().clicks, n().p], [2, "the sample dashboard"]); assert.equal(buzz, 1);
   db.raw.prepare("UPDATE vm_emails SET clicked_at=?").run(Date.now() - 13 * 3600000); await hit(code, "answer"); assert.equal(buzz, 2); globalThis.fetch = real;
 });
+test("cold emails: versions of an email add up, days are right, and a held campaign shows as held", async () => {
+  const C = await import(F + "_lib/cold.js"), steps = [{ delay: 4, delay_unit: "days", variants: [{ body: "hi" }] }, { delay: 5, delay_unit: "days", variants: [{ body: "x" }] }, { delay: 7, delay_unit: "days", variants: [{ body: "{{pageUrl}}" }] }];
+  const f = C.funnel(steps, [{ step: null, sent: 9 }, { step: "0", variant: "0", sent: 10, unique_replies: 2, unique_replies_automatic: 1 }, { step: "0", variant: "1", sent: 12, unique_replies: 1 }, { step: "2", sent: 3 }]);
+  assert.deepEqual(f.map(x => [x.day, x.sent, x.replied, x.link]), [[1, 22, 2, false], [5, 0, 0, false], [10, 3, 0, true]]);
+  const db = d1(), env = { REVIEWS_DB: db }; await X.ensureTables(db); db.raw.exec("CREATE TABLE inbox_replies (business TEXT, lead TEXT, lead_id TEXT, said TEXT, kind TEXT, status TEXT, page TEXT, at INTEGER)");
+  let counted = 0; const api = async (e, p) => p.startsWith("/campaigns?") ? { items: [{ id: "c1", name: "Nitso Reviews \u2013 HOLD until Jan 7", status: 0, campaign_schedule: { start_date: "2027-01-07" }, sequences: [{ steps }] }, { id: "t", name: "TEST x", status: 3 }, { id: "d", name: "DO NOT SEND", status: 0 }] } : p === "/leads/list" ? (counted++, { items: Array(42).fill({}) }) : [];
+  const o = await C.cold(env, { api, now: WED }); await C.cold(env, { api, now: WED });
+  assert.deepEqual([o.camps.length, o.camps[0].name, o.camps[0].state, o.camps[0].start, o.camps[0].shops, o.camps[0].sent, counted], [1, "Nitso Reviews", "hold", "January 7", 42, 0, 1]);
+});
+test("a shop looking at its own page counts once per visit; made-up pages don't", async () => {
+  const SN = await import(F + "api/seen.js"), db = d1(), env = { REVIEWS_DB: db, ASSETS: { fetch: async u => String(u).includes("bell-1") ? new Response('{"name":"Bell Electric"}') : new Response("", { status: 404 }) } };
+  const hit = b => SN.onRequestPost({ env, request: new Request("http://x", { method: "POST", headers: { "user-agent": "iPhone" }, body: JSON.stringify({ b }) }) });
+  await hit("bell-1"); await hit("bell-1"); await hit("nope-1"); assert.deepEqual(db.raw.prepare("SELECT shop, n FROM page_looks").all().map(r => ({ ...r })), [{ shop: "Bell Electric", n: 1 }]);
+});

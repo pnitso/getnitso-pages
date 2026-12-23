@@ -1,10 +1,20 @@
 // A shop clicked a link in the voicemail email (?s=<their code>) and looked at the page for a couple of seconds.
 // The page itself reports it, so mail scanners that only fetch the link don't count. Nothing about the visitor is kept.
 import { push } from "../_lib/push.js";
+import { ensureLooks } from "../_lib/cold.js";
 const PAGES = { answer: "the missed calls page", dashboard: "the sample dashboard" }, HALF = 1800000, QUIET = 12 * 3600000;
 const ok = () => new Response(null, { status: 204 });
 export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return ok(); }
+  const human = !/bot|crawl|spider|preview|scan|headless/i.test(request.headers.get("user-agent") || "");
+  // A shop looked at its own review-replies page (/replies/?b=...). Only pages that really exist count.
+  if (/^[a-z0-9-]{3,80}$/.test(b?.b || "")) {
+    if (human && env.REVIEWS_DB && env.ASSETS) try {
+      const r = await env.ASSETS.fetch(new URL(`/replies/p/${b.b}.json`, request.url)); if (!r.ok) return ok(); const shop = String((await r.json()).name || b.b).slice(0, 120), t = Date.now(); await ensureLooks(env.REVIEWS_DB);
+      await env.REVIEWS_DB.prepare("INSERT INTO page_looks (slug, shop, n, at) VALUES (?,?,1,?) ON CONFLICT(slug) DO UPDATE SET n=n+1, at=excluded.at WHERE page_looks.at < ?").bind(b.b, shop, t, t - HALF).run();
+    } catch (e) { console.log("seen", String(e)); }
+    return ok();
+  }
   if (!/^[a-z2-9]{6}$/.test(b?.s || "") || !PAGES[b.p] || !env.REVIEWS_DB || /bot|crawl|spider|preview|scan|headless/i.test(request.headers.get("user-agent") || "")) return ok();
   const now = Date.now();
   try {

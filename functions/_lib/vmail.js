@@ -2,10 +2,10 @@
 // picked up, that's what we fix. One email per shop, ever. It goes from Peter's address because Close's Send As
 // (sending as Robert) needs a bigger plan.
 //   vm_mode = off | test | live      vm_test = where test copies go
-// It looks at Robert's calls in Close every 5 minutes. A call counts when his note says voicemail (or mailbox full).
+// It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
 import { API, auth, ensureTables } from "./texting.js";
 
-const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
+const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
 const OPEN = new Set(["Potential", "Contacted"]);   // never anyone who's interested, said no, or is a client
 const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAIN: "America/Denver", PACIFIC: "America/Los_Angeles" };
@@ -20,12 +20,12 @@ export function letter(call, lead, contact) {
   const d = lead.description || "", tz = ZONES[(/^(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|, WA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
-  const shop = shopName(lead.name), who = first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
-  return { subject: clock ? `We called you at ${clock}` : `We called ${shop} today`, text: `Hi${who ? " " + who : ""},
+  const mine = call.user_id === PETER, shop = shopName(lead.name), who = first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
+  return { subject: clock ? `${mine ? "I" : "We"} called you at ${clock}` : `${mine ? "I" : "We"} called ${shop} today`, text: `Hi${who ? " " + who : ""},
 
-Robert on my team called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
+${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
 
-If he'd been a customer with ${trouble}, he'd have called the next guy.
+If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "he'd"} have called the next guy.
 
 We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer
 
@@ -46,7 +46,7 @@ const ensure = async db => { await ensureTables(db); await db.prepare("CREATE TA
 
 /** Calls from the last few hours that should get the email, and why the others don't. */
 export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {}) {
-  const calls = (await get(env, `/activity/call/?user_id=${ROBERT}&date_created__gt=${new Date(now - back).toISOString()}&_limit=100&_fields=id,lead_id,contact_id,note,duration,direction,disposition,date_created`)).data || [];
+  const calls = (await Promise.all([ROBERT, PETER].map(u => get(env, `/activity/call/?user_id=${u}&date_created__gt=${new Date(now - back).toISOString()}&_limit=100&_fields=id,user_id,lead_id,contact_id,note,duration,direction,disposition,date_created`)))).flatMap(r => r.data || []);
   const go = [], skip = [], seen = new Set();
   for (const c of calls.sort((a, b) => a.date_created < b.date_created ? 1 : -1)) {   // newest first: only his latest call to a shop counts
     if (!c.lead_id || seen.has(c.lead_id)) continue; seen.add(c.lead_id);

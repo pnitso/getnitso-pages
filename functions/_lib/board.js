@@ -6,14 +6,14 @@ import { isVoicemail } from "./vmail.js";
 import { instantly } from "./inbox.js";
 import { ensurePush } from "./push.js";
 
-const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ";
+export const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ";
 const NICO = "agent_e8fa6aea072c3fe82b9b0ce656", COLD = "aa23af62-77a0-462a-af20-9f92bb23739a", TZ = "America/Los_Angeles", DAY = 86400000, MINE = "+14254430398";
-const OURS = new Set(["lead_4UvzTgMQHnhcmCvZtokpspJAuymmseeHb2DfrluI6OE", "lead_YOFtFlhtJwrkUUspBw6d78TFouugAvRYc1ge34eHSmH", "lead_rr7Eow7HobAwNz69j4qBUw0mU1ax55byGRL8vFmjL8u"]);   // Peter and the test shop
+export const OURS = new Set(["lead_4UvzTgMQHnhcmCvZtokpspJAuymmseeHb2DfrluI6OE", "lead_YOFtFlhtJwrkUUspBw6d78TFouugAvRYc1ge34eHSmH", "lead_rr7Eow7HobAwNz69j4qBUw0mU1ax55byGRL8vFmjL8u"]);   // Peter and the test shop
 
-const ymd = ms => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+export const ymd = ms => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 /** Midnight in Seattle for a date, daylight saving or not. */
 export function midnight(day) { for (const h of [7, 8]) { const t = Date.parse(`${day}T0${h}:00:00Z`); if (ymd(t) === day && ymd(t - 1) !== day) return t; } return Date.parse(day + "T08:00:00Z"); }
-const time = ms => new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+export const time = ms => new Date(ms).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
 
 /** What happened on a call, going by the note. Close says "answered" even for voicemail, so that is never used. */
 export function outcome(c) {
@@ -43,10 +43,10 @@ export function game(calls, now = Date.now()) {
   for (let i = 1; i < 60; i++) { const t = midnight(today) + DAY / 2 - i * DAY, d = ymd(t), hit = (by[d] || 0) >= GOAL, wd = new Date(t).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }); if (hit) streak++; else if (!/Sat|Sun/.test(wd)) break; }
   return { day: today, n, goal: GOAL, streak, best: Math.max(0, ...Object.values(by)) };
 }
-const clean = (s, n) => String(s || "").replace(/\*\*/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, n);
-async function close(env, path) { const r = await fetch(API + path, { headers: auth(env) }); if (!r.ok) throw new Error(`Close ${r.status}`); return (await r.json()).data || []; }
+export const clean = (s, n) => String(s || "").replace(/\*\*/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, n);
+export async function close(env, path) { const r = await fetch(API + path, { headers: auth(env) }); if (!r.ok) throw new Error(`Close ${r.status}`); return (await r.json()).data || []; }
 
-async function names(env, ids) {
+export async function names(env, ids) {
   const db = env.REVIEWS_DB, out = {}, now = Date.now(); if (!ids.length) return out;
   await db.prepare("CREATE TABLE IF NOT EXISTS board_names (lead_id TEXT PRIMARY KEY, name TEXT, at INTEGER)").run();
   for (const r of (await db.prepare(`SELECT lead_id, name FROM board_names WHERE at > ? AND lead_id IN (SELECT value FROM json_each(?))`).bind(now - 7 * DAY, JSON.stringify(ids)).all()).results) out[r.lead_id] = r.name;

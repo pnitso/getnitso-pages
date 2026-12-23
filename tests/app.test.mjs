@@ -66,3 +66,10 @@ test("a shop looking at its own page counts once per visit; made-up pages don't"
   const hit = b => SN.onRequestPost({ env, request: new Request("http://x", { method: "POST", headers: { "user-agent": "iPhone" }, body: JSON.stringify({ b }) }) });
   await hit("bell-1"); await hit("bell-1"); await hit("nope-1"); assert.deepEqual(db.raw.prepare("SELECT shop, n FROM page_looks").all().map(r => ({ ...r })), [{ shop: "Bell Electric", n: 1 }]);
 });
+test("Robert's app: best news per shop, only shops he called, and never what a shop wrote to Peter", async () => {
+  const R = await import(F + "_lib/crew.js"), t = h => new Date(WED - h * 3600000).toISOString(), out = R.works(
+    [{ lead_id: "a", opened_at: WED - 3600000, opens: 5 }, { lead_id: "b", opened_at: WED - 7200000, opens: 1, clicked_at: WED - 3600000 }],
+    [{ direction: "incoming", lead_id: "a", user_id: "peter", date_created: t(1), subject: "Don't lie to me" }, { direction: "incoming", lead_id: "z", user_id: "peter", date_created: t(1) }, { direction: "outgoing", user_id: B.ROBERT, lead_id: "c", opens: [{ opened_at: t(2) }] }], new Set(["a", "b", "c"]), WED);
+  assert.deepEqual(out.map(o => [o.id, o.hot || null]), [["a", "Peter's on it"], ["b", "Call them again"], ["c", null]]); assert.ok(!JSON.stringify(out).includes("lie"));
+  assert.deepEqual(R.tally([...mk("2026-12-23", 3), ...mk("2026-12-23", 1, "Contacted Co-owner")]), { calls: 4, people: 1, owners: 1 });
+});

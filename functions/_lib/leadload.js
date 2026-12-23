@@ -3,7 +3,8 @@
 // Instantly only takes them while the campaign is still a draft; Peter is the only one who starts it.
 import { closeApi } from "./funnel.js";
 import { instantly } from "./inbox.js";
-import ROWS from "./leads-batch3.js";
+// The next batch goes in functions/_lib/leads-batchN.js and gets imported here as ROWS. Take the file out again once it has loaded: it holds owners' emails.
+const ROWS = [];
 
 const BIZ = "custom.cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz", POTENTIAL = "stat_2TpjqbPomjKLqZcZXZLJP9MviZpUrqgw10r7t6p53Oz";
 export const CAMPAIGN = "aa23af62-77a0-462a-af20-9f92bb23739a";

@@ -1,0 +1,39 @@
+// Loads a finished batch of shops into Close (every shop) and Instantly (only the ones with a checked email). Runs in the 5-minute job, a few at a time.
+// Setting in textback_settings: leadload_mode = off | live. Each shop is written down before it's created, so nothing is ever loaded twice.
+// Instantly only takes them while the campaign is still a draft; Peter is the only one who starts it.
+import { closeApi } from "./funnel.js";
+import { instantly } from "./inbox.js";
+import ROWS from "./leads-batch3.js";
+
+const BIZ = "custom.cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz", POTENTIAL = "stat_2TpjqbPomjKLqZcZXZLJP9MviZpUrqgw10r7t6p53Oz";
+export const CAMPAIGN = "aa23af62-77a0-462a-af20-9f92bb23739a";
+const PER_RUN = 12, MAX_TRIES = 4;
+
+export async function runLeadLoad(env, opts = {}) {
+  const db = env.REVIEWS_DB, o = { rows: ROWS, close: closeApi, api: instantly, now: Date.now(), ...opts };
+  if ((await db.prepare("SELECT v FROM textback_settings WHERE k='leadload_mode'").first())?.v !== "live") return { mode: "off" };
+  await db.prepare("CREATE TABLE IF NOT EXISTS lead_load (k TEXT PRIMARY KEY, state TEXT, lead_id TEXT, err TEXT, tries INTEGER DEFAULT 0, at INTEGER)").run();
+  const seen = Object.fromEntries(((await db.prepare("SELECT k, state, tries FROM lead_load").all()).results || []).map(r => [r.k, r])), out = { mode: "live", close: 0, failed: 0 };
+  const save = (k, state, id, err) => db.prepare("INSERT INTO lead_load (k,state,lead_id,err,tries,at) VALUES (?,?,?,?,1,?) ON CONFLICT(k) DO UPDATE SET state=excluded.state, lead_id=excluded.lead_id, err=excluded.err, tries=tries+1, at=excluded.at").bind(k, state, id || null, err ? String(err).slice(0, 200) : null, o.now);
+
+  const mail = o.rows.filter(r => r.i), ik = "instantly:" + mail.length;
+  if (mail.length && seen[ik]?.state !== "done" && (seen[ik]?.tries || 0) < MAX_TRIES) try {
+    const c = await o.api(env, "/campaigns/" + CAMPAIGN); if (c.status !== 0) throw new Error("campaign isn't a draft, status " + c.status);
+    const r = await o.api(env, "/leads/add", { campaign_id: CAMPAIGN, skip_if_in_campaign: true, skip_if_in_workspace: true, leads: mail.map(x => x.i) });
+    out.instantly = r.leads_uploaded ?? r.status ?? "sent"; await save(ik, "done", null, JSON.stringify({ ...r, created_leads: undefined })).run();
+  } catch (e) { out.error = String(e).slice(0, 160); await save(ik, "failed", null, e).run(); }
+
+  const next = o.rows.filter(r => { const s = seen[r.k]; return !s || (s.state !== "done" && s.tries < MAX_TRIES); }).slice(0, PER_RUN);
+  if (!next.length) return { ...out, finished: true };
+  await db.batch(next.map(r => save(r.k, "started")));
+  const ends = [];
+  for (const r of next) try {
+    // A second try looks first: the last one may have worked and only the answer got lost.
+    const had = seen[r.k] && (await o.close(env, `/lead/?query=${encodeURIComponent(`phone_number:"${r.phone}"`)}&_fields=id&_limit=1`)).data?.[0];
+    const id = had?.id || (await o.close(env, "/lead/", { name: r.name, url: r.url, description: r.desc, status_id: POTENTIAL, [BIZ]: "Reviews",
+      contacts: [{ name: r.contact, phones: [{ phone: r.phone, type: "office" }], emails: r.email ? [{ email: r.email, type: "office" }] : [] }] })).id;
+    ends.push(save(r.k, "done", id)); out.close++;
+  } catch (e) { ends.push(save(r.k, "failed", null, e)); out.failed++; out.error = String(e).slice(0, 160); }
+  await db.batch(ends);
+  return out;
+}

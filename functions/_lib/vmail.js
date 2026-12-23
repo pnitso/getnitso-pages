@@ -9,6 +9,10 @@ const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
 const OPEN = new Set(["Potential", "Contacted"]);   // never anyone who's interested, said no, or is a client
 const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAIN: "America/Denver", PACIFIC: "America/Los_Angeles" };
+// Website shops (Business line = Websites, the same tag that fills "Call today – Websites") get their own preview site instead of the missed calls offer.
+const LINE = "cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz", SITE_OPEN = new Set([...OPEN, "Opened Site (Warm)"]);
+export const isSite = l => [l["custom." + LINE], l.custom?.[LINE], l.custom?.["Business line"]].flat().includes("Websites") || !!siteLink(l);   // a lead with a preview link is a website shop even if the tag is missing
+export const siteLink = l => (/https:\/\/getnitso\.com\/[a-z0-9-]+\/site\//.exec(l.description || "") || [])[0] || null;
 const TROUBLE = [[/electric/i, "a dead panel"], [/plumb|drain|sewer/i, "a burst pipe"], [/hvac|heating|cooling|air cond|furnace/i, "no heat"], [/roof/i, "a leaking roof"]];
 const HUMAN = /\b(talked|spoke|spoken|owner|manager|rep|receptionist|not interested|hung up|said|ai support|callback request|request(ed)? callback)\b/i;
 
@@ -20,11 +24,27 @@ const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 export function letter(call, lead, contact, code) {
   const tag = code ? `?s=${code}` : "";
-  const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|, WA\b/.test(d) ? ZONES.PACIFIC : null);
+  const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|\bWA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
-  const mine = call.user_id === PETER, shop = shopName(lead.name), who = first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
-  return { subject: clock ? `${mine ? "I" : "We"} called you at ${clock}` : `${mine ? "I" : "We"} called ${shop} today`, text: `Hi${who ? " " + who : ""},
+  const mine = call.user_id === PETER, shop = shopName(lead.name), who = shopName(contact?.name) === shop ? "" : first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
+  const subject = clock ? `${mine ? "I" : "We"} called you at ${clock}` : `${mine ? "I" : "We"} called ${shop} today`;
+  if (isSite(lead)) return { subject, text: `Hi${who ? " " + who : ""},
+
+${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
+
+${mine ? "I" : "He"} called because we built you a website. Here it is, free to look at: ${siteLink(lead)}
+
+If you like it, it's $199 a month. No setup fee, no contract, and after 6 payments it's yours to keep.
+
+Anything you'd change?
+
+Peter
+Nitso AI
+(425) 732-8729
+
+704 228th Ave NE #1038, Sammamish, WA 98074. Reply "no thanks" and I won't email again.` };
+  return { subject, text: `Hi${who ? " " + who : ""},
 
 ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
 
@@ -56,8 +76,9 @@ export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {
     if (!isVoicemail(c)) continue;
     if (now - Date.parse(c.date_created) - (c.duration || 0) * 1000 < wait) { skip.push([c.lead_id, "too soon"]); continue; }
     if (await env.REVIEWS_DB.prepare("SELECT 1 FROM vm_emails WHERE lead_id=? AND mode='live'").bind(c.lead_id).first()) { skip.push([c.lead_id, "already emailed"]); continue; }
-    const lead = await get(env, `/lead/${c.lead_id}/?_fields=id,name,description,status_label,contacts`), why = s => skip.push([lead.name, s]);
-    if (!OPEN.has(lead.status_label)) { why("status is " + lead.status_label); continue; }
+    const lead = await get(env, `/lead/${c.lead_id}/?_fields=id,name,description,status_label,contacts,custom`), why = s => skip.push([lead.name, s]);
+    const site = isSite(lead); if (site && !siteLink(lead)) { why("no preview site on the lead"); continue; }
+    if (!(site ? SITE_OPEN : OPEN).has(lead.status_label)) { why("status is " + lead.status_label); continue; }
     if (/email not confirmed/i.test(lead.description || "")) { why("email not confirmed"); continue; }
     const contact = (lead.contacts || []).find(x => x.id === c.contact_id && x.emails?.length) || (lead.contacts || []).find(x => x.emails?.length), email = contact?.emails?.[0]?.email;
     if (!email) { why("no email"); continue; }

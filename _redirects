@@ -1,3 +1,9 @@
+/README.md /404 302
+/CLAUDE.md /404 302
+/.claude/* /404 302
+/tools/* /404 302
+/tests/* /404 302
+/_template/* /404 302
 /dashboard-preview/new  /dashboard-preview/fernhollow-electric/  302
 /dashboard-preview/new/  /dashboard-preview/fernhollow-electric/  302
 /answer-preview  /answer/  302

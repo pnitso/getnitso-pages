@@ -9,7 +9,6 @@ One-page summaries sent to prospects with their free preview site, served at get
 - The site picture is a live mock of the preview's top section (their hero photo, name, headline, button color), since the preview can't be embedded.
 - Only facts from the business's public Google listing. No prices on the page (price is for the call).
 - Pages are noindex and robots.txt blocks crawlers, so they don't show up on Google.
-- The bare getnitso.com goes to nitso.ai (see `_redirects`).
 
 ## Free preview form
 - getnitso.com/free-preview/ : the public form (for ads). getnitso.com/free-preview/thanks/ : the "being built" page.

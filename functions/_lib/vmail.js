@@ -20,7 +20,7 @@ const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 export function letter(call, lead, contact, code) {
   const tag = code ? `?s=${code}` : "";
-  const d = lead.description || "", tz = ZONES[(/^(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|, WA\b/.test(d) ? ZONES.PACIFIC : null);
+  const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|, WA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
   const mine = call.user_id === PETER, shop = shopName(lead.name), who = first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";

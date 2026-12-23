@@ -43,6 +43,7 @@ test("clicks: the email carries the shop's own code, one look counts once, scann
   const V = await import(F + "_lib/vmail.js"), SN = await import(F + "api/seen.js"), db = d1(), env = { REVIEWS_DB: db }, code = V.newCode();
   assert.match(code, /^[a-z2-9]{6}$/);
   const l = V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "CENTRAL · Electrician" }, null, code);
+  assert.match(V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "1 EASTERN · Electrician" }, null, code).subject, /at 10:28$/);
   assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`fernhollow-electric/?s=${code}`));
   await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, shop, at, code) VALUES ('a','Bell Electric',1,?)").run(code);
   await P.ensurePush(db); const c = createECDH("prime256v1"); c.generateKeys(); db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(randomBytes(16)));

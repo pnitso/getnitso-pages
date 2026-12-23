@@ -15,6 +15,7 @@
 // POST ?action=answer_sim {who, number?, turns?, text_fails?} -> an AI plays a caller against our front desk, in writing only
 // POST ?action=answer_texts {who, start?, plan?, turns?} -> an AI plays a shop owner texting us. Nothing is sent
 // POST ?action=answer_brain -> once: the chat agent that thinks up our text replies
+// POST ?action=answer_listen {call} -> transcript of one of our own Close calls
 // POST ?action=answer_vm {op: preview|sender|test, hours?, mail?} -> the "got your voicemail" emails: who would get one. Only test sends, and only to Peter
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
@@ -36,7 +37,7 @@ export async function onRequest({ request, env }) {
   if (!env.TEXTBACK_ADMIN_TOKEN || u.searchParams.get("token") !== env.TEXTBACK_ADMIN_TOKEN) {
     // Phone setup can also run on a single-use code placed in the database for one action. It dies after 5 minutes.
     const code = request.headers.get("x-run-code") || "";
-    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try|sim|texts|brain|vm)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
+    if (request.method !== "POST" || !/^answer_(setup|number|desk|voices|voice|call|try|sim|texts|brain|vm|listen)$/.test(action) || !/^[a-f0-9]{48}$/.test(code)) return json({ error: "no" }, 403);
     const used = await db.prepare("DELETE FROM textback_settings WHERE k=? AND CAST(v AS INTEGER) > ?").bind(`admin:${action}:${code}`, Date.now() - 300000).run();
     if (!used.meta?.changes) return json({ error: "no" }, 403);
   }
@@ -110,6 +111,16 @@ export async function onRequest({ request, env }) {
     if (request.method !== "POST") return json({ error: "POST only" }, 405);
     const hook = "https://getnitso.com/api/answer-hook";
     try {
+      if (action === "answer_listen") {   // what was said on one of our own calls, from Close's recording. Reads only.
+        const d = await body(); if (!/^acti_[A-Za-z0-9]{20,80}$/.test(d.call || "")) return json({ error: "call id" }, 400);
+        const basic = { Authorization: "Basic " + btoa(env.CLOSE_API_KEY + ":") }, c = await (await fetch(`https://api.close.com/api/v1/activity/call/${d.call}/?_fields=recording_url,duration,note`, { headers: basic })).json(); if (!c.recording_url) return json({ error: "no recording", c });
+        const u = new URL(c.recording_url); if (u.hostname !== "app.close.com" && u.hostname !== "api.close.com") return json({ error: "host" }, 400);
+        let r = await fetch(u, { headers: basic, redirect: "manual" }); const hop = r.status; if (r.status >= 300 && r.status < 400) r = await fetch(r.headers.get("location")); const type = r.headers.get("content-type"), buf = new Uint8Array(await r.arrayBuffer());
+        if (!r.ok || !/audio|octet/.test(type || "")) return json({ error: "recording", hop, status: r.status, type });
+        let bin = ""; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+        const t = await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin), language: "en" });
+        return json({ ok: true, duration: c.duration, note: c.note, text: t.text, parts: (t.segments || []).map(s => [Math.round(s.start), s.text]) });
+      }
       if (action === "answer_vm") {
         const d = await body(); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER, code TEXT UNIQUE, clicked_at INTEGER, clicks INTEGER, clicked_page TEXT)").run();
         if (d.op === "sender") return json({ ok: true, ...(await sender(env)) });

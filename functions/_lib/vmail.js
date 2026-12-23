@@ -28,6 +28,8 @@ If I'd been a customer with ${trouble}, I'd have called the next guy.
 
 We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer
 
+Every call shows up on your own live dashboard. Here's a sample one: https://getnitso.com/dashboard-preview/fernhollow-electric/
+
 Want to try it?
 
 Robert

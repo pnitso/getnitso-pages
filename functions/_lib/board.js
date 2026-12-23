@@ -4,6 +4,7 @@ import { API, auth, ensureTables, pretty } from "./texting.js";
 import { retell } from "./retell.js";
 import { isVoicemail } from "./vmail.js";
 import { instantly } from "./inbox.js";
+import { ensurePush } from "./push.js";
 
 const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ";
 const NICO = "agent_e8fa6aea072c3fe82b9b0ce656", COLD = "aa23af62-77a0-462a-af20-9f92bb23739a", TZ = "America/Los_Angeles", DAY = 86400000, MINE = "+14254430398";
@@ -28,6 +29,14 @@ export function outcome(c) {
   return ["person", no ? "Said no" : "Talked to someone"];
 }
 
+const GOAL = 10;
+/** Peter's own calls: today's coins, and how many workdays in a row he hit the goal. Today only counts once he gets there; weekends never break it. */
+export function game(calls, now = Date.now()) {
+  const by = {}; for (const c of calls) if (c.direction === "outbound" && c.lead_id && !OURS.has(c.lead_id) && outcome(c)[0] !== "miss") { const d = ymd(Date.parse(c.date_created)); by[d] = (by[d] || 0) + 1; }
+  const today = ymd(now), n = by[today] || 0; let streak = n >= GOAL ? 1 : 0;
+  for (let i = 1; i < 60; i++) { const t = midnight(today) + DAY / 2 - i * DAY, d = ymd(t), hit = (by[d] || 0) >= GOAL, wd = new Date(t).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }); if (hit) streak++; else if (!/Sat|Sun/.test(wd)) break; }
+  return { day: today, n, goal: GOAL, streak, best: Math.max(0, ...Object.values(by)) };
+}
 const clean = (s, n) => String(s || "").replace(/\*\*/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, n);
 async function close(env, path) { const r = await fetch(API + path, { headers: auth(env) }); if (!r.ok) throw new Error(`Close ${r.status}`); return (await r.json()).data || []; }
 
@@ -35,20 +44,20 @@ async function names(env, ids) {
   const db = env.REVIEWS_DB, out = {}, now = Date.now(); if (!ids.length) return out;
   await db.prepare("CREATE TABLE IF NOT EXISTS board_names (lead_id TEXT PRIMARY KEY, name TEXT, at INTEGER)").run();
   for (const r of (await db.prepare(`SELECT lead_id, name FROM board_names WHERE at > ? AND lead_id IN (SELECT value FROM json_each(?))`).bind(now - 7 * DAY, JSON.stringify(ids)).all()).results) out[r.lead_id] = r.name;
-  const need = ids.filter(i => !out[i]).slice(0, 25);   // the rest come with the next refresh
+  const need = ids.filter(i => !out[i]).slice(0, 15);   // the rest come with the next refresh
   await Promise.all(need.map(async i => { try { const r = await fetch(`${API}/lead/${i}/?_fields=id,display_name`, { headers: auth(env) }); if (r.ok) out[i] = (await r.json()).display_name; } catch {} }));
   const got = need.filter(i => out[i]); if (got.length) await db.batch(got.map(i => db.prepare("INSERT OR REPLACE INTO board_names VALUES (?,?,?)").bind(i, out[i], now)));
   return out;
 }
 
 export async function board(env, back = 0, now = Date.now()) {
-  const db = env.REVIEWS_DB; await ensureTables(db);
+  const db = env.REVIEWS_DB; await ensureTables(db); await ensurePush(db);
   const day = ymd(midnight(ymd(now)) - back * DAY + DAY / 2), from = midnight(day), to = Math.min(midnight(ymd(from + DAY * 1.5)), now + 60000), iso = x => new Date(x).toISOString();
   const span = `date_created__gt=${iso(from)}&date_created__lt=${iso(to)}&_limit=100`, bad = [];
   const safe = (what, p, d = []) => p.catch(e => { bad.push(what); console.log("board", what, String(e)); return d; });
   const all = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results);
   const F = "_fields=id,user_id,lead_id,note,duration,direction,remote_phone,date_created";
-  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll] = await Promise.all([
+  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, mine] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created`)),
@@ -63,6 +72,9 @@ export async function board(env, back = 0, now = Date.now()) {
     // Cold emails to reviews shops (Instantly). Zero until that campaign starts.
     safe("cold emails", instantly(env, `/campaigns/analytics/daily?campaign_id=${COLD}&start_date=${day}&end_date=${day}`).then(r => (Array.isArray(r) ? r : []).reduce((a, x) => a + (x.sent || 0), 0)), null),
     safe("cold emails", instantly(env, `/campaigns/analytics?id=${COLD}`).then(r => (Array.isArray(r) ? r : [])[0]?.emails_sent_count || 0), null),
+    safe("sales", all("SELECT * FROM wins WHERE at BETWEEN ? AND ? ORDER BY id DESC", from, to)),
+    safe("sales", all("SELECT * FROM wins WHERE at > ? ORDER BY id DESC LIMIT 10", now - 7 * DAY)),
+    back ? null : safe("your streak", Promise.all([0, 100, 200].map(k => close(env, `/activity/call/?user_id=${PETER}&date_created__gt=${iso(now - 30 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,note,direction,date_created`))).then(a => a.flat())),
   ]);
   const calls = [...rc, ...pc].filter(c => c.direction === "outbound" && !OURS.has(c.lead_id)), back2 = mail.filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id));
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
@@ -74,6 +86,8 @@ export async function board(env, back = 0, now = Date.now()) {
     day, back, label: new Date(from + DAY / 2).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric" }), bad: [...new Set(bad)],
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
     sent: { day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
+    game: mine ? game(mine, now) : null,
+    wins: wins.map(w => ({ time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],
     replies: [...back2.map(m => ({ at: Date.parse(m.date_created), shop: name(m), url: link(m.lead_id), said: clean(m.body_preview || m.subject, 260) })), ...cold.map(r => ({ at: r.at, shop: r.business || r.lead, url: null, said: clean(r.said, 260), answered: r.status === "sent" }))].sort((a, b) => b.at - a.at).map(r => ({ ...r, time: time(r.at) })),

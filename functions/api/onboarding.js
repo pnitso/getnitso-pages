@@ -4,6 +4,8 @@
 // note on the client's Close lead, and adds a Close task for Peter so he sees it.
 // Photos are uploaded separately to /api/onboarding-file after this returns an id.
 
+import { push } from "../_lib/push.js";
+
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, max);
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -31,7 +33,7 @@ async function findOrCreateLead(env, { phone, email, business, name }) {
   } catch { return null; }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let d;
   try { d = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
   if (clean(d.company_site, 200)) return json({ ok: true, id: 0 }); // honeypot
@@ -92,5 +94,6 @@ export async function onRequestPost({ request, env }) {
       fetch(`${api}/task/`, { method: "POST", headers: auth, body: JSON.stringify({ lead_id: lead, text: `Onboarding form in from ${business}: ${calls ? "set up missed-call answering" : master ? "set up Master Plan" : "build full site"}`, date: new Date().toISOString().slice(0, 10) }) }),
     ]);
   }
+  waitUntil(push(env, { title: "Setup form filled out", body: `${business}. ${calls ? "Missed calls" : master ? "Master Plan" : "Website"}. It's in Close.` }).catch(e => console.log("push", String(e))));
   return json({ ok: true, id });
 }

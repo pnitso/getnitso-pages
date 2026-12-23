@@ -13,7 +13,7 @@ export async function runLeadLoad(env, opts = {}) {
   const db = env.REVIEWS_DB, o = { rows: ROWS, close: closeApi, api: instantly, now: Date.now(), ...opts };
   if ((await db.prepare("SELECT v FROM textback_settings WHERE k='leadload_mode'").first())?.v !== "live") return { mode: "off" };
   await db.prepare("CREATE TABLE IF NOT EXISTS lead_load (k TEXT PRIMARY KEY, state TEXT, lead_id TEXT, err TEXT, tries INTEGER DEFAULT 0, at INTEGER)").run();
-  const seen = Object.fromEntries(((await db.prepare("SELECT k, state, tries FROM lead_load").all()).results || []).map(r => [r.k, r])), out = { mode: "live", close: 0, failed: 0 };
+  const seen = Object.fromEntries(((await db.prepare("SELECT k, state, tries, lead_id FROM lead_load").all()).results || []).map(r => [r.k, r])), out = { mode: "live", close: 0, failed: 0 };
   const save = (k, state, id, err) => db.prepare("INSERT INTO lead_load (k,state,lead_id,err,tries,at) VALUES (?,?,?,?,1,?) ON CONFLICT(k) DO UPDATE SET state=excluded.state, lead_id=excluded.lead_id, err=excluded.err, tries=tries+1, at=excluded.at").bind(k, state, id || null, err ? String(err).slice(0, 200) : null, o.now);
 
   const mail = o.rows.filter(r => r.i), ik = "instantly:" + mail.length;
@@ -23,8 +23,13 @@ export async function runLeadLoad(env, opts = {}) {
     out.instantly = r.leads_uploaded ?? r.status ?? "sent"; await save(ik, "done", null, JSON.stringify({ ...r, created_leads: undefined })).run();
   } catch (e) { out.error = String(e).slice(0, 160); await save(ik, "failed", null, e).run(); }
 
-  const next = o.rows.filter(r => { const s = seen[r.k]; return !s || (s.state !== "done" && s.tries < MAX_TRIES); }).slice(0, PER_RUN);
-  if (!next.length) return { ...out, finished: true };
+  // "done" shops went in before the time zones were numbered (Robert's list sorts by the description, Eastern first). They get the new line once, then they're "ok".
+  const old = o.rows.filter(r => seen[r.k]?.state === "done").slice(0, PER_RUN);
+  for (const r of old) try { await o.close(env, `/lead/${seen[r.k].lead_id}/`, { description: r.desc }, "PUT"); await save(r.k, "ok", seen[r.k].lead_id).run(); out.renamed = (out.renamed || 0) + 1; } catch (e) { out.error = String(e).slice(0, 160); }
+
+  const next = o.rows.filter(r => { const s = seen[r.k]; return !s || (!["done", "ok"].includes(s.state) && s.tries < MAX_TRIES); }).slice(0, PER_RUN);
+  if (!next.length && !old.length) return { ...out, finished: true };
+  if (!next.length) return out;
   await db.batch(next.map(r => save(r.k, "started")));
   const ends = [];
   for (const r of next) try {
@@ -32,7 +37,7 @@ export async function runLeadLoad(env, opts = {}) {
     const had = seen[r.k] && (await o.close(env, `/lead/?query=${encodeURIComponent(`phone_number:"${r.phone}"`)}&_fields=id&_limit=1`)).data?.[0];
     const id = had?.id || (await o.close(env, "/lead/", { name: r.name, url: r.url, description: r.desc, status_id: POTENTIAL, [BIZ]: "Reviews",
       contacts: [{ name: r.contact, phones: [{ phone: r.phone, type: "office" }], emails: r.email ? [{ email: r.email, type: "office" }] : [] }] })).id;
-    ends.push(save(r.k, "done", id)); out.close++;
+    ends.push(save(r.k, "ok", id)); out.close++;
   } catch (e) { ends.push(save(r.k, "failed", null, e)); out.failed++; out.error = String(e).slice(0, 160); }
   await db.batch(ends);
   return out;

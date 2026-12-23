@@ -1,0 +1,37 @@
+// Peter's own app: coins, sales from Stripe, phone alerts.
+import { test } from "node:test"; import assert from "node:assert/strict"; import { DatabaseSync } from "node:sqlite"; import { createECDH, createHmac, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
+const F = new URL("../functions/", import.meta.url).href;
+const B = await import(F + "_lib/board.js"), P = await import(F + "_lib/push.js"), H = await import(F + "api/stripe-hook.js"), X = await import(F + "_lib/texting.js");
+function d1() { const db = new DatabaseSync(":memory:"); const st = (q, a = []) => ({ bind: (...x) => st(q, x), first: async () => db.prepare(q).get(...a) ?? null, all: async () => ({ results: db.prepare(q).all(...a) }), run: async () => { const r = db.prepare(q).run(...a); return { meta: { changes: Number(r.changes) } }; } }); return { prepare: q => st(q), batch: async l => { for (const s of l) await s.run(); }, raw: db }; }
+const mk = (d, n, note = "voicemail") => Array.from({ length: n }, () => ({ direction: "outbound", lead_id: "l", note, date_created: d + "T20:00:00Z" })), WED = Date.parse("2026-12-23T21:00:00Z");
+test("coins: today counts only once he hits the goal, weekends don't break a streak, misdials don't count", () => {
+  const g = B.game([...mk("2026-12-23", 4), ...mk("2026-12-23", 3, "dialed by mistake"), ...mk("2026-12-22", 11), ...mk("2026-12-21", 10), ...mk("2026-12-18", 12)], WED);
+  assert.deepEqual([g.n, g.streak, g.best], [4, 3, 12]);
+  assert.equal(B.game([...mk("2026-12-23", 10), ...mk("2026-12-21", 10)], WED).streak, 1);
+});
+test("what a call was, going by Robert's note", () => {
+  const o = note => B.outcome({ direction: "outbound", note })[0];
+  assert.deepEqual(["voicemail", "vociemail", "Contacted Co-owner", "Owner not present\nTalked to someone", "Spoke to someone No owner", "Rep hungs up", ""].map(o), ["vm", "vm", "owner", "person", "person", "hung", "none"]);
+});
+const ev = (type, object, livemode = true) => ({ type, livemode, data: { object } });
+test("Stripe: a free trial, a payment, and the things that aren't sales", () => {
+  assert.equal(H.read(ev("checkout.session.completed", { id: "cs_1", amount_total: 0, payment_link: "plink_1UpIEDJjudMz6Unq7MJHgOtJ", customer_details: { name: "Joe" } })).plan, "Missed calls, $149 a month");
+  assert.equal(H.read(ev("invoice.paid", { id: "in_0", amount_paid: 0 })), null); assert.equal(H.read(ev("invoice.paid", { id: "in_1", amount_paid: 9900 }, false)), null); assert.equal(H.read(ev("customer.created", {})), null);
+});
+test("Stripe hook: wrong key refused, one payment rings once, and the alert can really be read by the phone", async () => {
+  const db = d1(), env = { REVIEWS_DB: db }; await X.ensureTables(db); await P.ensurePush(db);
+  db.raw.prepare("INSERT INTO textback_settings (k,v) VALUES ('stripe_hook_key','kk')").run();
+  const c = createECDH("prime256v1"); c.generateKeys(); const auth = randomBytes(16);
+  db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(auth));
+  const got = [], real = globalThis.fetch; globalThis.fetch = async (u, o) => { got.push(o); return new Response("", { status: 201 }); };
+  const hit = (k, b) => H.onRequestPost({ env, request: new Request("http://x/?k=" + k, { method: "POST", body: JSON.stringify(b) }) });
+  try {
+    assert.equal((await hit("no", {})).status, 403);
+    await hit("kk", ev("checkout.session.completed", { id: "cs_2", invoice: "in_1", amount_total: 19900, customer_details: { name: "Joe" } })); await hit("kk", ev("invoice.paid", { id: "in_1", amount_paid: 19900, customer_name: "Joe" }));
+  } finally { globalThis.fetch = real; }
+  assert.equal(got.length, 1); assert.match(got[0].headers.Authorization, /^vapid t=.+, k=.+/);
+  const m = Buffer.from(got[0].body), salt = m.subarray(0, 16), pub = m.subarray(21, 86), ct = m.subarray(86), h = (s, k, i, n) => Buffer.from(hkdfSync("sha256", k, s, i, n));
+  const ikm = h(auth, c.computeSecret(pub), Buffer.concat([Buffer.from("WebPush: info\0"), c.getPublicKey(), pub]), 32), d = createDecipheriv("aes-128-gcm", h(salt, ikm, "Content-Encoding: aes128gcm\0", 16), h(salt, ikm, "Content-Encoding: nonce\0", 12));
+  d.setAuthTag(ct.subarray(-16)); const t = Buffer.concat([d.update(ct.subarray(0, -16)), d.final()]).subarray(0, -1).toString(); assert.match(t, /\$199 paid/); assert.match(t, /Joe/);
+});
+test("only real push services are accepted", () => { const keys = { p256dh: P.b64u(new Uint8Array(65)), auth: P.b64u(new Uint8Array(16)) }; assert.ok(P.okSub({ endpoint: "https://web.push.apple.com/x", keys })); assert.ok(!P.okSub({ endpoint: "https://evil.com/x", keys })); });

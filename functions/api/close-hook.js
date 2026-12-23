@@ -1,13 +1,14 @@
 // Close webhook: a call to a client's Close number that nobody answered gets an instant text back,
 // and the shop owner gets a text with the caller's number. One text-back per caller per client per 12 hours.
 
-import { ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
+import { API, auth, ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
 import { stopForReply } from "../_lib/reviewtexts.js";
 import { ownerReply, callerReply } from "../_lib/answer.js";
 import { deskSms, LINE } from "../_lib/desktext.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
+const DEMO = "nitso-test";
 const ok = (b = { ok: true }) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
 
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -42,6 +43,14 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const vars = { business: client.business, caller: pretty(caller) };
   const who = c.lead_id ? { lead_id: c.lead_id, contact_id: c.contact_id } : await leadForPhone(env, caller, `Missed caller ${pretty(caller)} (${client.business})`, `Called ${client.business} and got the missed-call text-back.`);
+  // The demo shop shares Robert's line. Whoever calls it back is a shop he called, so they never get the demo's "we're on a job" text. Peter gets told who it was.
+  if (client.slug === DEMO) {
+    let shop = ""; try { if (c.lead_id) shop = (await (await fetch(`${API}/lead/${c.lead_id}/?_fields=name`, { headers: auth(env) })).json()).name || ""; } catch {}
+    const at = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" });
+    const r = client.owner_lead_id ? await sendSms(env, { from: to, to: client.owner_cell, lead_id: client.owner_lead_id, text: `${shop || "Someone"} called Robert's line back at ${at} and nobody picked up. We didn't text them. Call them: ${caller}` }) : { ok: false };
+    await db.prepare("UPDATE textback_log SET ok=?, detail=? WHERE call_id=?").bind(r.ok ? 1 : 0, "Robert's line: told Peter, no text to the caller", c.id).run();
+    return ok({ ok: r.ok, told: true });
+  }
   const r1 = await sendSms(env, { from: to, to: caller, text: fill(client.missed_text || DEFAULT_MISSED, vars), ...who });
 
   let r2 = { ok: false, detail: "no owner lead" };

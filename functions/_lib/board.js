@@ -29,6 +29,11 @@ export function outcome(c) {
   return ["person", no ? "Said no" : "Talked to someone"];
 }
 
+/** Who opened the voicemail email, from Close's own open tracking: lead -> when they last opened it. */
+export function opened(mail) {
+  const out = {}; for (const m of mail) if (m.direction === "outgoing" && m.lead_id && /called you at|^(we|i) called /i.test(m.subject || "")) for (const o of m.opens || []) { const t = Date.parse(o.opened_at || ""); if (t && !(out[m.lead_id] > t)) out[m.lead_id] = t; }
+  return out;
+}
 const GOAL = 10;
 /** Peter's own calls: today's coins, and how many workdays in a row he hit the goal. Today only counts once he gets there; weekends never break it. */
 export function game(calls, now = Date.now()) {
@@ -60,7 +65,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, mine] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
-    safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created`)),
+    safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created,opens`)),
     safe("lead changes", close(env, `/activity/status_change/lead/?${span}&_fields=lead_id,new_status_label,date_created`)),
     safe("Nico's calls", retell(env, "POST", "/v3/list-calls", { filter_criteria: { agent: [{ agent_id: NICO }], start_timestamp: { type: "range", op: "bt", value: [from, to] } }, limit: 100 }).then(j => Array.isArray(j) ? j : j.items || j.calls || [])),
     safe("voicemail emails", all("SELECT lead_id, shop, email, ok, at FROM vm_emails WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
@@ -79,19 +84,19 @@ export async function board(env, back = 0, now = Date.now()) {
   const calls = [...rc, ...pc].filter(c => c.direction === "outbound" && !OURS.has(c.lead_id)), back2 = mail.filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id));
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
   const link = id => id ? `https://app.close.com/lead/${id}/` : null, name = x => nm[x.lead_id] || pretty(x.remote_phone || "") || "Loading name";
-  const mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
-  const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map((x, i, l) => /[.!?:,]$/.test(x) || (l[i + 1] && !/^[A-Z]/.test(l[i + 1])) || /@\S+$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id) }; }).sort((a, b) => b.at - a.at);
+  const seen = opened(mail), mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
+  const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map((x, i, l) => /[.!?:,]$/.test(x) || (l[i + 1] && !/^[A-Z]/.test(l[i + 1])) || /@\S+$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id), opened: kind === "vm" && mailed.has(c.lead_id) && !!seen[c.lead_id] }; }).sort((a, b) => b.at - a.at);
   const R = list.filter(c => c.who === "Robert"), n = k => R.filter(c => k.includes(c.kind)).length;
   return {
     day, back, label: new Date(from + DAY / 2).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric" }), bad: [...new Set(bad)],
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
-    sent: { day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
+    sent: { opened: vm.filter(v => v.ok && seen[v.lead_id]).length, day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     game: mine ? game(mine, now) : null,
     wins: wins.map(w => ({ time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],
     replies: [...back2.map(m => ({ at: Date.parse(m.date_created), shop: name(m), url: link(m.lead_id), said: clean(m.body_preview || m.subject, 260) })), ...cold.map(r => ({ at: r.at, shop: r.business || r.lead, url: null, said: clean(r.said, 260), answered: r.status === "sent" }))].sort((a, b) => b.at - a.at).map(r => ({ ...r, time: time(r.at) })),
-    emails: vm.map(v => ({ time: time(v.at), shop: v.shop, url: link(v.lead_id), ok: !!v.ok })),
+    emails: vm.map(v => ({ time: time(v.at), shop: v.shop, url: link(v.lead_id), ok: !!v.ok, opened: v.ok && seen[v.lead_id] ? time(seen[v.lead_id]) : null })),
     nico: { calls: nico.filter(c => c.call_type !== "web_call").map(c => ({ at: c.start_timestamp, time: time(c.start_timestamp), from: c.from_number === MINE ? "You, testing" : pretty(c.from_number || "") || "Unknown number", secs: Math.round((c.duration_ms || 0) / 1000), about: clean(c.call_analysis?.call_summary, 240) })).sort((a, b) => b.at - a.at),
       texts: texts.map(t => ({ time: time(t.at), from: t.phone === MINE ? "You, testing" : pretty(t.phone), out: t.dir === "out", text: clean(t.text, 200) })) },
     signups: onb.map(o => ({ ...o, at: Date.parse(o.created_at.replace(" ", "T") + "Z") })).filter(o => o.at >= from && o.at < to).map(o => ({ time: time(o.at), shop: o.business_name, who: [o.first_name, o.last_name].filter(Boolean).join(" "), url: link(o.lead_id) })),

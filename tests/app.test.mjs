@@ -35,3 +35,7 @@ test("Stripe hook: wrong key refused, one payment rings once, and the alert can 
   d.setAuthTag(ct.subarray(-16)); const t = Buffer.concat([d.update(ct.subarray(0, -16)), d.final()]).subarray(0, -1).toString(); assert.match(t, /\$199 paid/); assert.match(t, /Joe/);
 });
 test("only real push services are accepted", () => { const keys = { p256dh: P.b64u(new Uint8Array(65)), auth: P.b64u(new Uint8Array(16)) }; assert.ok(P.okSub({ endpoint: "https://web.push.apple.com/x", keys })); assert.ok(!P.okSub({ endpoint: "https://evil.com/x", keys })); });
+test("opens: the latest one counts, and only on the voicemail email we sent", () => {
+  const o = B.opened([{ direction: "outgoing", lead_id: "a", subject: "We called you at 9:24", opens: [{ opened_at: "2026-12-23T15:00:00Z" }, { opened_at: "2026-12-23T16:00:00Z" }] }, { direction: "outgoing", lead_id: "b", subject: "Your Google review replies", opens: [{ opened_at: "2026-12-23T15:00:00Z" }] }, { direction: "outgoing", lead_id: "c", subject: "We called you at 9:26", opens: [] }]);
+  assert.deepEqual(o, { a: Date.parse("2026-12-23T16:00:00Z") });
+});

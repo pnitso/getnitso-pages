@@ -12,7 +12,7 @@ const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAI
 const TROUBLE = [[/electric/i, "a dead panel"], [/plumb|drain|sewer/i, "a burst pipe"], [/hvac|heating|cooling|air cond|furnace/i, "no heat"], [/roof/i, "a leaking roof"]];
 const HUMAN = /\b(talked|spoke|spoken|owner|manager|rep|receptionist|not interested|hung up|said|ai support|callback request|request(ed)? callback)\b/i;
 
-export const isVoicemail = c => c.direction === "outbound" && /\b(voice ?-?mail|vm|mail ?box)\b/i.test(c.note || "") && !HUMAN.test(c.note || "");
+export const isVoicemail = c => c.direction === "outbound" && /\b(v[a-z]{2,6}[ -]?m(ai|ia|a|i)l+s?|vm|mail ?box)\b/i.test(c.note || "") && !HUMAN.test(c.note || "");
 const shopName = n => String(n || "").replace(/,?\s*\b(llc|l\.l\.c\.|inc|inc\.|corp|corporation|co|company|ltd)\b\.?/gi, "").replace(/\s+/g, " ").replace(/[\s,.-]+$/, "").trim();
 const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|office|admin|info|team|@|\d/i.test(s)) return ""; return /^(mr|mrs|ms)\.?\s/i.test(s) ? s : s.split(/\s+/)[0]; };
 

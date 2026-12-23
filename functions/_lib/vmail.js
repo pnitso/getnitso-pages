@@ -42,7 +42,7 @@ Nitso AI
 
 async function get(env, path) { const r = await fetch(API + path, { headers: auth(env) }); const j = await r.json(); if (!r.ok) throw new Error(`Close ${path.slice(0, 40)} ${r.status}: ${JSON.stringify(j).slice(0, 200)}`); return j; }
 const setting = async (db, k) => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v ?? null;
-const ensure = async db => { await ensureTables(db); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL)").run(); };
+const ensure = async db => { await ensureTables(db); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER)").run(); };
 
 /** Calls from the last few hours that should get the email, and why the others don't. */
 export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {}) {

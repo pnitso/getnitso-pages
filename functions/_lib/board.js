@@ -29,9 +29,9 @@ export function outcome(c) {
   return ["person", no ? "Said no" : "Talked to someone"];
 }
 
-/** Who opened the voicemail email, from Close's own open tracking: lead -> when they last opened it. */
+/** Who opened the voicemail email, from Close's own open tracking: lead -> how many times, and when last. */
 export function opened(mail) {
-  const out = {}; for (const m of mail) if (m.direction === "outgoing" && m.lead_id && /called you at|^(we|i) called /i.test(m.subject || "")) for (const o of m.opens || []) { const t = Date.parse(o.opened_at || ""); if (t && !(out[m.lead_id] > t)) out[m.lead_id] = t; }
+  const out = {}; for (const m of mail) if (m.direction === "outgoing" && m.lead_id && /called you at|^(we|i) called /i.test(m.subject || "")) for (const o of m.opens || []) { const t = Date.parse(o.opened_at || ""); if (!t) continue; const e = out[m.lead_id] ||= { at: 0, n: 0 }; e.n++; e.at = Math.max(e.at, t); }
   return out;
 }
 const GOAL = 10;
@@ -62,7 +62,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const safe = (what, p, d = []) => p.catch(e => { bad.push(what); console.log("board", what, String(e)); return d; });
   const all = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results);
   const F = "_fields=id,user_id,lead_id,note,duration,direction,remote_phone,date_created";
-  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, mine] = await Promise.all([
+  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, mine, mails] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created,opens`)),
@@ -80,11 +80,15 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("sales", all("SELECT * FROM wins WHERE at BETWEEN ? AND ? ORDER BY id DESC", from, to)),
     safe("sales", all("SELECT * FROM wins WHERE at > ? ORDER BY id DESC LIMIT 10", now - 7 * DAY)),
     back ? null : safe("your streak", Promise.all([0, 100, 200].map(k => close(env, `/activity/call/?user_id=${PETER}&date_created__gt=${iso(now - 30 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,note,direction,date_created`))).then(a => a.flat())),
+    // Opens can come days after the email went out, so today's page looks back over the last few hundred and keeps what it learns.
+    back ? [] : safe("email opens", Promise.all([0, 100, 200].map(k => close(env, `/activity/email/?user_id=${PETER}&date_created__gt=${iso(now - 14 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,direction,subject,opens`))).then(a => a.flat())),
   ]);
   const calls = [...rc, ...pc].filter(c => c.direction === "outbound" && !OURS.has(c.lead_id)), back2 = mail.filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id));
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
   const link = id => id ? `https://app.close.com/lead/${id}/` : null, name = x => nm[x.lead_id] || pretty(x.remote_phone || "") || "Loading name";
-  const seen = opened(mail), mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
+  const ops = opened(mails), got = Object.entries(ops); if (got.length) await safe("email opens", db.batch(got.map(([id, o]) => db.prepare("UPDATE vm_emails SET opened_at=?, opens=? WHERE lead_id=? AND (opens IS NULL OR opens<?)").bind(o.at, o.n, id, o.n))));
+  const openers = back ? [] : await safe("email opens", all("SELECT lead_id, shop, email, opened_at, opens FROM vm_emails WHERE opened_at IS NOT NULL ORDER BY opened_at DESC LIMIT 60"));
+  const seen = Object.fromEntries((await safe("email opens", all("SELECT lead_id, opened_at FROM vm_emails WHERE opened_at IS NOT NULL"))).map(o => [o.lead_id, o.opened_at])), mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
   const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map((x, i, l) => /[.!?:,]$/.test(x) || (l[i + 1] && !/^[A-Z]/.test(l[i + 1])) || /@\S+$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id), opened: kind === "vm" && mailed.has(c.lead_id) && !!seen[c.lead_id] }; }).sort((a, b) => b.at - a.at);
   const R = list.filter(c => c.who === "Robert"), n = k => R.filter(c => k.includes(c.kind)).length;
   return {
@@ -92,6 +96,7 @@ export async function board(env, back = 0, now = Date.now()) {
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
     sent: { opened: vm.filter(v => v.ok && seen[v.lead_id]).length, day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     game: mine ? game(mine, now) : null,
+    openers: openers.map(o => ({ shop: o.shop, email: o.email, url: link(o.lead_id), times: o.opens || 1, time: time(o.opened_at), day: ymd(o.opened_at) === ymd(now) ? "today" : ymd(o.opened_at) === ymd(now - DAY) ? "yesterday" : new Date(o.opened_at).toLocaleDateString("en-US", { timeZone: TZ, month: "short", day: "numeric" }) })),
     wins: wins.map(w => ({ time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],

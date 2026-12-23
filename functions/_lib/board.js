@@ -20,10 +20,11 @@ export function outcome(c) {
   if (isVoicemail(c)) return ["vm", "Voicemail"];
   if (/mistake|wrong number/i.test(t)) return ["miss", "Not a real call"];
   if (/hung|hang/i.test(t)) return ["hung", "Hung up"];
-  const away = /owners?\b.{0,14}\b(not|out|away|busy|unavailable|isn|wasn)|not the owner|(to|for) (the )?owner|owner'?s? (email|number)/i.test(t);
-  if (/\b(co-?)?owner\b/i.test(t) && !away) return ["owner", "Owner"];
+  const away = /\bno (co-?)?owner|owners?\b.{0,14}\b(not|out|away|busy|unavailable|isn|wasn)|not the owner|(to|for) (the )?owner|owner'?s? (email|number)/i.test(t);
+  const no = /not interested|said no/i.test(t);
+  if (/\b(co-?)?owner\b/i.test(t) && !away) return ["owner", no ? "Owner said no" : "Talked to the owner"];
   if (/no answer|didn'?t (pick|answer)|disconnected|not in service|\bai\b|receptionist bot/i.test(t)) return ["miss", "Didn't reach anyone"];
-  return ["person", "Talked to someone"];
+  return ["person", no ? "Said no" : "Talked to someone"];
 }
 
 const clean = (s, n) => String(s || "").replace(/\*\*/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim().slice(0, n);
@@ -51,7 +52,7 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created`)),
     safe("lead changes", close(env, `/activity/status_change/lead/?${span}&_fields=lead_id,new_status_label,date_created`)),
-    safe("Nico's calls", retell(env, "POST", "/v2/list-calls", { filter_criteria: { agent_id: [NICO], start_timestamp: { lower_threshold: from, upper_threshold: to } }, limit: 100 }).then(j => Array.isArray(j) ? j : j.items || j.calls || [])),
+    safe("Nico's calls", retell(env, "POST", "/v3/list-calls", { filter_criteria: { agent: [{ agent_id: NICO }], start_timestamp: { type: "range", op: "bt", value: [from, to] } }, limit: 100 }).then(j => Array.isArray(j) ? j : j.items || j.calls || [])),
     safe("voicemail emails", all("SELECT lead_id, shop, email, ok, at FROM vm_emails WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
     safe("Nico's texts", all("SELECT phone, dir, text, kind, at FROM desk_texts WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
     safe("cold email replies", all("SELECT business, lead, said, status, at FROM inbox_replies WHERE at BETWEEN ? AND ? AND business NOT LIKE '%Test Shop%' ORDER BY at DESC", from, to)),
@@ -62,7 +63,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
   const link = id => id ? `https://app.close.com/lead/${id}/` : null, name = x => nm[x.lead_id] || pretty(x.remote_phone || "") || "Loading name";
   const mailed = new Set(vm.filter(v => v.ok).map(v => v.lead_id));
-  const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(c.note, 220), mailed: kind === "vm" && mailed.has(c.lead_id) }; }).sort((a, b) => b.at - a.at);
+  const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map(x => /[.!?:]$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id) }; }).sort((a, b) => b.at - a.at);
   const R = list.filter(c => c.who === "Robert"), n = k => R.filter(c => k.includes(c.kind)).length;
   return {
     day, back, label: new Date(from + DAY / 2).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric" }), bad,

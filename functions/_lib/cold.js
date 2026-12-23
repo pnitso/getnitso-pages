@@ -12,10 +12,10 @@ export function funnel(steps, rows) {
     day += s.delay_unit === "days" || !s.delay_unit ? Number(s.delay) || 0 : 0; return o;
   });
 }
-/** How many shops are loaded. Instantly has no count before a campaign starts, so we count once and keep it for 6 hours. */
+/** How many shops are loaded. Instantly has no count before a campaign starts, so we count and keep it for 10 minutes. */
 async function loaded(env, id, api, now) {
   const db = env.REVIEWS_DB, k = "camp_leads:" + id, had = (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v?.split("|");
-  if (had && now - Number(had[1]) < 6 * 3600000) return Number(had[0]);
+  if (had && now - Number(had[1]) < 10 * 60000) return Number(had[0]);
   let n = 0, after; for (let i = 0; i < 12; i++) { const r = await api(env, "/leads/list", { campaign: id, limit: 100, ...(after ? { starting_after: after } : {}) }); n += (r.items || []).length; after = r.next_starting_after; if (!after || (r.items || []).length < 100) break; }
   await db.prepare("INSERT INTO textback_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, `${n}|${now}`).run(); return n;
 }

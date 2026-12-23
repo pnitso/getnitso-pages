@@ -94,6 +94,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       fetch(`${api}/task/`, { method: "POST", headers: auth, body: JSON.stringify({ lead_id: lead, text: `Onboarding form in from ${business}: ${calls ? "set up missed-call answering" : master ? "set up Master Plan" : "build full site"}`, date: new Date().toISOString().slice(0, 10) }) }),
     ]);
   }
-  waitUntil(push(env, { title: "Setup form filled out", body: `${business}. ${calls ? "Missed calls" : master ? "Master Plan" : "Website"}. It's in Close.` }).catch(e => console.log("push", String(e))));
+  const buzz = push(env, { title: "Setup form filled out", body: `${business}. ${calls ? "Missed calls" : master ? "Master Plan" : "Website"}. It's in Close.` }).catch(e => console.log("push", String(e)));   // an alert that fails must never fail his form
+  if (waitUntil) waitUntil(buzz);
   return json({ ok: true, id });
 }

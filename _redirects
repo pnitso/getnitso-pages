@@ -2,10 +2,6 @@
 /el-rey-vip/ /el-rey-the-office/ 302
 /README.md /404 302
 /CLAUDE.md /404 302
-/.claude/* /404 302
-/tools/* /404 302
-/tests/* /404 302
-/_template/* /404 302
 /dashboard-preview/new  /dashboard-preview/fernhollow-electric/  302
 /dashboard-preview/new/  /dashboard-preview/fernhollow-electric/  302
 /answer-preview  /answer/  302
@@ -61,19 +57,31 @@
 /tools-v2/free-preview/thanks /free-preview/thanks/ 301
 /tools-v2/free-preview/thanks/ /free-preview/thanks/ 301
 
-# preview short links (written by tools/preview-redirects.sh, keep last)
+/vets-electric-co/v2 /vets-electric-co/site/ 302
+/vets-electric-co/v2/ /vets-electric-co/site/ 302
+# preview short links, then the * rules (both written by tools/preview-redirects.sh, so add other rules above this line)
+/a-well-grounded-electrician /a-well-grounded-electrician/site/ 302
+/a-well-grounded-electrician/ /a-well-grounded-electrician/site/ 302
 /accurate-mechanical /accurate-mechanical/site/ 302
 /accurate-mechanical/ /accurate-mechanical/site/ 302
+/amj-plumbing /amj-plumbing/site/ 302
+/amj-plumbing/ /amj-plumbing/site/ 302
 /ape-roofing-llc /ape-roofing-llc/site/ 302
 /ape-roofing-llc/ /ape-roofing-llc/site/ 302
 /bbr-attic-insulation-and-roofing-services-co-wa /bbr-attic-insulation-and-roofing-services-co-wa/site/ 302
 /bbr-attic-insulation-and-roofing-services-co-wa/ /bbr-attic-insulation-and-roofing-services-co-wa/site/ 302
 /cams-plumbing-services /cams-plumbing-services/site/ 302
 /cams-plumbing-services/ /cams-plumbing-services/site/ 302
+/cascade-electrical-agents /cascade-electrical-agents/site/ 302
+/cascade-electrical-agents/ /cascade-electrical-agents/site/ 302
+/current-power-and-electric /current-power-and-electric/site/ 302
+/current-power-and-electric/ /current-power-and-electric/site/ 302
 /direct-plumbing-and-rooter /direct-plumbing-and-rooter/site/ 302
 /direct-plumbing-and-rooter/ /direct-plumbing-and-rooter/site/ 302
 /electric-solutions-seattle /electric-solutions-seattle/site/ 302
 /electric-solutions-seattle/ /electric-solutions-seattle/site/ 302
+/fords-plumbing /fords-plumbing/site/ 302
+/fords-plumbing/ /fords-plumbing/site/ 302
 /franich-plumbing /franich-plumbing/site/ 302
 /franich-plumbing/ /franich-plumbing/site/ 302
 /gary-fox-plumbing-and-heating /gary-fox-plumbing-and-heating/site/ 302
@@ -84,8 +92,12 @@
 /joanis-mechanical/ /joanis-mechanical/site/ 302
 /jungs-plumbing /jungs-plumbing/site/ 302
 /jungs-plumbing/ /jungs-plumbing/site/ 302
+/lumen-electric /lumen-electric/site/ 302
+/lumen-electric/ /lumen-electric/site/ 302
 /masterflow-plumbing-seattle /masterflow-plumbing-seattle/site/ 302
 /masterflow-plumbing-seattle/ /masterflow-plumbing-seattle/site/ 302
+/mr-simmons-plumbing /mr-simmons-plumbing/site/ 302
+/mr-simmons-plumbing/ /mr-simmons-plumbing/site/ 302
 /nautilus-backflow-services /nautilus-backflow-services/site/ 302
 /nautilus-backflow-services/ /nautilus-backflow-services/site/ 302
 /nova-electrician-seattle /nova-electrician-seattle/site/ 302
@@ -96,6 +108,8 @@
 /prime-valley-plumbing-seattle/ /prime-valley-plumbing-seattle/site/ 302
 /r-b-white-electric-inc /r-b-white-electric-inc/site/ 302
 /r-b-white-electric-inc/ /r-b-white-electric-inc/site/ 302
+/rad-wire-electric /rad-wire-electric/site/ 302
+/rad-wire-electric/ /rad-wire-electric/site/ 302
 /reign-city-electric /reign-city-electric/site/ 302
 /reign-city-electric/ /reign-city-electric/site/ 302
 /seattle-electric-pros /seattle-electric-pros/site/ 302
@@ -118,6 +132,8 @@
 /sparky-electricians-seattle/ /sparky-electricians-seattle/site/ 302
 /splash-plumbing-llc /splash-plumbing-llc/site/ 302
 /splash-plumbing-llc/ /splash-plumbing-llc/site/ 302
+/stanford-construction /stanford-construction/site/ 302
+/stanford-construction/ /stanford-construction/site/ 302
 /star-power-electric-seattle /star-power-electric-seattle/site/ 302
 /star-power-electric-seattle/ /star-power-electric-seattle/site/ 302
 /total-power /total-power/site/ 302
@@ -132,5 +148,7 @@
 /white-electrician-seattle/ /white-electrician-seattle/site/ 302
 /wright-electric-inc /wright-electric-inc/site/ 302
 /wright-electric-inc/ /wright-electric-inc/site/ 302
-/vets-electric-co/v2 /vets-electric-co/site/ 302
-/vets-electric-co/v2/ /vets-electric-co/site/ 302
+/.claude/* /404 302
+/tools/* /404 302
+/tests/* /404 302
+/_template/* /404 302

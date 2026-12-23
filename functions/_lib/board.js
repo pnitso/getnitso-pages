@@ -3,9 +3,10 @@
 import { API, auth, ensureTables, pretty } from "./texting.js";
 import { retell } from "./retell.js";
 import { isVoicemail } from "./vmail.js";
+import { instantly } from "./inbox.js";
 
 const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ";
-const NICO = "agent_e8fa6aea072c3fe82b9b0ce656", TZ = "America/Los_Angeles", DAY = 86400000, MINE = "+14254430398";
+const NICO = "agent_e8fa6aea072c3fe82b9b0ce656", COLD = "aa23af62-77a0-462a-af20-9f92bb23739a", TZ = "America/Los_Angeles", DAY = 86400000, MINE = "+14254430398";
 const OURS = new Set(["lead_4UvzTgMQHnhcmCvZtokpspJAuymmseeHb2DfrluI6OE", "lead_YOFtFlhtJwrkUUspBw6d78TFouugAvRYc1ge34eHSmH", "lead_rr7Eow7HobAwNz69j4qBUw0mU1ax55byGRL8vFmjL8u"]);   // Peter and the test shop
 
 const ymd = ms => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
@@ -47,7 +48,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const safe = (what, p, d = []) => p.catch(e => { bad.push(what); console.log("board", what, String(e)); return d; });
   const all = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results);
   const F = "_fields=id,user_id,lead_id,note,duration,direction,remote_phone,date_created";
-  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients] = await Promise.all([
+  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created`)),
@@ -58,6 +59,10 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("cold email replies", all("SELECT business, lead, said, status, at FROM inbox_replies WHERE at BETWEEN ? AND ? AND business NOT LIKE '%Test Shop%' ORDER BY at DESC", from, to)),
     safe("sign-ups", all("SELECT business_name, first_name, last_name, lead_id, created_at FROM onboarding WHERE upper(business_name) <> 'TEST' ORDER BY id DESC LIMIT 20")),
     safe("clients", all("SELECT c.business, d.token, d.joined, d.trial_end, d.price FROM dash d JOIN textback_clients c ON c.id=d.client_id WHERE d.sample=0 ORDER BY d.joined DESC")),
+    safe("the email total", all("SELECT COUNT(*) n FROM vm_emails WHERE ok=1").then(r => r[0].n), null),
+    // Cold emails to reviews shops (Instantly). Zero until that campaign starts.
+    safe("cold emails", instantly(env, `/campaigns/analytics/daily?campaign_id=${COLD}&start_date=${day}&end_date=${day}`).then(r => (Array.isArray(r) ? r : []).reduce((a, x) => a + (x.sent || 0), 0)), null),
+    safe("cold emails", instantly(env, `/campaigns/analytics?id=${COLD}`).then(r => (Array.isArray(r) ? r : [])[0]?.emails_sent_count || 0), null),
   ]);
   const calls = [...rc, ...pc].filter(c => c.direction === "outbound" && !OURS.has(c.lead_id)), back2 = mail.filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id));
   const hot = moved.filter(m => m.new_status_label === "Interested" && !OURS.has(m.lead_id)), nm = await safe("shop names", names(env, [...new Set([...calls, ...back2, ...hot].map(x => x.lead_id).filter(Boolean))]), {});
@@ -66,8 +71,9 @@ export async function board(env, back = 0, now = Date.now()) {
   const list = calls.map(c => { const [kind, label] = outcome(c), at = Date.parse(c.date_created); return { at, time: time(at), who: c.user_id === PETER ? "You" : "Robert", shop: name(c), url: link(c.lead_id), secs: c.duration || 0, kind, label, note: kind === "vm" ? "" : clean(String(c.note || "").split(/\n+/).map(x => x.trim()).filter(x => x && !/^talked to someone$/i.test(x)).map((x, i, l) => /[.!?:,]$/.test(x) || (l[i + 1] && !/^[A-Z]/.test(l[i + 1])) || /@\S+$/.test(x) ? x : x + ".").join(" "), 240), mailed: kind === "vm" && mailed.has(c.lead_id) }; }).sort((a, b) => b.at - a.at);
   const R = list.filter(c => c.who === "Robert"), n = k => R.filter(c => k.includes(c.kind)).length;
   return {
-    day, back, label: new Date(from + DAY / 2).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric" }), bad,
+    day, back, label: new Date(from + DAY / 2).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "short", day: "numeric" }), bad: [...new Set(bad)],
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
+    sent: { day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],
     replies: [...back2.map(m => ({ at: Date.parse(m.date_created), shop: name(m), url: link(m.lead_id), said: clean(m.body_preview || m.subject, 260) })), ...cold.map(r => ({ at: r.at, shop: r.business || r.lead, url: null, said: clean(r.said, 260), answered: r.status === "sent" }))].sort((a, b) => b.at - a.at).map(r => ({ ...r, time: time(r.at) })),

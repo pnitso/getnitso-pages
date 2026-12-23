@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0C0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>El Rey and The Office VIP</title>
+<meta property="og:title" content="El Rey and The Office VIP">
+<meta property="og:description" content="Who's pouring tonight, happy hour, new drinks and your VIP card.">
+<meta property="og:image" content="https://getnitso.com/el-rey-vip/img/icon.png">
+<link rel="icon" href="img/lion.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+html,body{margin:0;background:#0C0908;-webkit-text-size-adjust:100%}
+#app{--d:0px;width:390px;margin:0 auto;position:relative}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,a:active{opacity:.8}
+:focus-visible{outline:2px solid #F5EBDA;outline-offset:2px}
+.phone .nav{position:fixed!important;width:390px}
+@media (min-width:481px){body{min-height:100vh;display:grid;place-items:center}#app{margin:24px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<template id="t-tonight"><div style="position: relative; width: 390px; height: calc(844px - var(--d)); box-sizing: border-box; overflow: hidden; background: #0C0908; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; clip-path: inset(50%)">Tonight</h1>
+
+<section style="position: absolute; left: 0; top: 0; width: 390px; height: calc(384px - var(--d) / 2); overflow: hidden">
+<img src="img/elrey.jpg" alt="Red cocktail with mint on El Rey's bar" style="position: absolute; left: 0; top: calc(-96px - var(--d) / 4); width: 390px; height: 522px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,8,.88) 0%, rgba(12,9,8,.5) 22%, rgba(12,9,8,0) 38%, rgba(12,9,8,0) 48%, rgba(12,9,8,.94) 86%)"></div>
+<div style="position: absolute; left: 20px; top: 18px; display: flex; align-items: center; gap: 10px"><img src="img/lion.png" alt="" style="width: 54px; height: auto"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 34px; line-height: 1; color: #EDBB58">El Rey</p></div>
+<p style="position: absolute; right: 20px; top: 26px; margin: 0; font-size: 15px; font-weight: 600">Open until 11 pm</p>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -.01em">Saul is pouring</h2>
+<a href="#happy" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid #E0A83E; font-size: 17px; font-weight: 600; color: #F5EBDA; text-decoration: none"><span>Happy hour 3 to 6</span><span style="color: #EDBB58">Margaritas 80 pesos</span></a>
+</div>
+</section>
+
+<section style="position: absolute; left: 0; top: calc(386px - var(--d) / 2); width: 390px; height: calc(384px - var(--d) / 2); overflow: hidden">
+<img src="img/office.jpg" alt="Martini on The Office's marble bar" style="position: absolute; left: 0; top: calc(-40px - var(--d) / 4); width: 390px; height: 522px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,22,62,.72) 0%, rgba(20,22,62,.08) 32%, rgba(20,22,62,.12) 46%, rgba(17,19,54,.97) 84%)"></div>
+<p style="position: absolute; left: 20px; top: 16px; margin: 0; font-family: Allura, cursive; font-size: 40px; line-height: 1; color: #EDBB58">The Office</p>
+<p style="position: absolute; right: 20px; top: 24px; margin: 0; font-size: 15px; font-weight: 600">Open until midnight</p>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -.01em">Jen and Isabel</h2>
+<a href="#happy" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid #E0A83E; font-size: 17px; font-weight: 600; color: #F5EBDA; text-decoration: none"><span>Happy hour 4 to 7</span><span style="color: #EDBB58">Margaritas 120 pesos</span></a>
+</div>
+</section>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 0 10px 12px; display: grid; grid-template-columns: 1fr 1.45fr .75fr 1fr 1.05fr; white-space: nowrap; background: #0C0908">
+<a href="#tonight" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #EDBB58; font-size: 14px; font-weight: 700; text-decoration: none">Tonight</a>
+<a href="#happy" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Happy hour</a>
+<a href="#new" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">New</a>
+<a href="#events" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Events</a>
+<a href="#card" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">My card</a>
+</nav>
+</div></template>
+<template id="t-happy"><div style="position: relative; width: 390px; min-height: 844px; height: 844px; box-sizing: border-box; overflow: hidden; background: %{ground}%; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 300px; overflow: hidden">
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%">
+<img src="img/hour.jpg" alt="Amber cocktail in a hobnail glass at El Rey" style="position: absolute; left: -61px; top: 0; width: 512px; height: 300px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(82,9,27,0) 45%, #52091B 98%)"></div>
+</sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%">
+<img src="img/office.jpg" alt="Martini on The Office's marble bar" style="position: absolute; left: 0; top: -118px; width: 390px; height: 522px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,30,78,.1) 40%, #1B1E4E 98%)"></div>
+</sc-if>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 218px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 58px; line-height: .95; letter-spacing: -.02em">%{time}%</h1>
+<p style="margin: 10px 0 0; font-size: 17px; font-weight: 600; color: #EDBB58">%{days}%</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #E0A83E">
+<button type="button" onClick="%{pickRey}%" aria-pressed="%{rey}%" style="min-height: 48px; border: 0; font: 700 16px 'Hanken Grotesk', sans-serif; cursor: pointer; background: %{reyBg}%; color: %{reyFg}%">El Rey</button>
+<button type="button" onClick="%{pickOffice}%" aria-pressed="%{office}%" style="min-height: 48px; border: 0; font: 700 16px 'Hanken Grotesk', sans-serif; cursor: pointer; background: %{officeBg}%; color: %{officeFg}%">The Office</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="%{items}%" as="d" hint-placeholder-count="5">
+<li style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid rgba(245,235,218,.2)">
+<div><p style="margin: 0; font-size: 18px; line-height: 1.25; font-weight: 600">%{d.name}%</p><p style="margin: 2px 0 0; font-size: 15px; line-height: 1.3; color: #DCCDB8">%{d.note}%</p></div>
+<p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 25px; line-height: 1; color: #EDBB58">%{d.price}%</p>
+</li>
+</sc-for>
+</ul>
+</div>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 0 10px 12px; display: grid; grid-template-columns: 1fr 1.45fr .75fr 1fr 1.05fr; white-space: nowrap; background: #0C0908">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Tonight</a>
+<a href="#happy" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #EDBB58; font-size: 14px; font-weight: 700; text-decoration: none">Happy hour</a>
+<a href="#new" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">New</a>
+<a href="#events" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Events</a>
+<a href="#card" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">My card</a>
+</nav>
+</div></template>
+<template id="t-new"><div style="position: relative; width: 390px; height: calc(844px - var(--d)); box-sizing: border-box; overflow: hidden; background: #0C0908; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: calc(560px - var(--d)); overflow: hidden">
+<img src="img/negroni.jpg" alt="Negroni Navidad" style="position: absolute; left: 0; top: 0; width: 390px; height: calc(560px - var(--d)); object-fit: cover; object-position: 18% 50%; opacity: %{o0}%; transition: opacity .25s ease-out">
+<img src="img/terrys.jpg" alt="Terry's Nightcap" style="position: absolute; left: 0; top: 0; width: 390px; height: calc(560px - var(--d)); object-fit: cover; object-position: 42% 50%; opacity: %{o1}%; transition: opacity .25s ease-out">
+<img src="img/mistletoe.jpg" alt="Mistletoe Fizz" style="position: absolute; left: 0; top: 0; width: 390px; height: calc(560px - var(--d)); object-fit: cover; object-position: 38% 50%; opacity: %{o2}%; transition: opacity .25s ease-out">
+<img src="img/cranberry.jpg" alt="Spicy Cranberry Margarita" style="position: absolute; left: 0; top: 0; width: 390px; height: calc(560px - var(--d)); object-fit: cover; object-position: 30% 50%; opacity: %{o3}%; transition: opacity .25s ease-out">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,8,.6) 0%, rgba(12,9,8,0) 24%, rgba(12,9,8,0) 56%, #0C0908 99%)"></div>
+</div>
+<p style="position: absolute; left: 20px; top: 26px; margin: 0; font-size: 17px; font-weight: 600">New at El Rey</p>
+<img src="img/lion.png" alt="" style="position: absolute; right: 20px; top: 20px; width: 54px; height: auto">
+
+<div style="position: absolute; left: 20px; right: 20px; top: calc(428px - var(--d)); height: 160px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px">
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 52px; line-height: .98; letter-spacing: -.02em">%{name}%</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: #DCCDB8">%{note}%</p>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: calc(606px - var(--d)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="%{pick0}%" aria-label="Negroni Navidad" aria-pressed="%{on0}%" style="height: 76px; padding: 0; border: 2px solid %{line0}%; background: #1A1210; overflow: hidden; cursor: pointer"><img src="img/negroni.jpg" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 18% 50%"></button>
+<button type="button" onClick="%{pick1}%" aria-label="Terry's Nightcap" aria-pressed="%{on1}%" style="height: 76px; padding: 0; border: 2px solid %{line1}%; background: #1A1210; overflow: hidden; cursor: pointer"><img src="img/terrys.jpg" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%"></button>
+<button type="button" onClick="%{pick2}%" aria-label="Mistletoe Fizz" aria-pressed="%{on2}%" style="height: 76px; padding: 0; border: 2px solid %{line2}%; background: #1A1210; overflow: hidden; cursor: pointer"><img src="img/mistletoe.jpg" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%"></button>
+<button type="button" onClick="%{pick3}%" aria-label="Spicy Cranberry Margarita" aria-pressed="%{on3}%" style="height: 76px; padding: 0; border: 2px solid %{line3}%; background: #1A1210; overflow: hidden; cursor: pointer"><img src="img/cranberry.jpg" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%"></button>
+</div>
+
+<button type="button" onClick="%{vote}%" aria-pressed="%{voted}%" style="position: absolute; left: 20px; right: 20px; top: calc(698px - var(--d)); height: 56px; border: 1px solid #E0A83E; font: 700 18px 'Hanken Grotesk', sans-serif; cursor: pointer; background: %{voteBg}%; color: %{voteFg}%">%{voteLabel}%</button>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 0 10px 12px; display: grid; grid-template-columns: 1fr 1.45fr .75fr 1fr 1.05fr; white-space: nowrap; background: #0C0908">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Tonight</a>
+<a href="#happy" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Happy hour</a>
+<a href="#new" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #EDBB58; font-size: 14px; font-weight: 700; text-decoration: none">New</a>
+<a href="#events" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Events</a>
+<a href="#card" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">My card</a>
+</nav>
+</div></template>
+<template id="t-events"><div style="position: relative; width: 390px; min-height: 844px; height: 844px; box-sizing: border-box; overflow: hidden; background: #0C0908; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif">
+<section style="position: absolute; left: 0; top: 0; width: 390px; height: 330px; overflow: hidden">
+<img src="img/cranberry.jpg" alt="Christmas cocktail with cranberries at El Rey" style="position: absolute; left: 0; top: -30px; width: 390px; height: 385px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,9,8,.25) 0%, rgba(12,9,8,.1) 30%, rgba(12,9,8,.93) 78%, #0C0908 100%)"></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 14px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 17px; font-weight: 600; color: #EDBB58">Thursday, Dec 24, 6 pm at El Rey</p>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 46px; line-height: .98; letter-spacing: -.02em">Christmas Eve dinner</h1>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<p style="margin: 0; font-size: 17px">795 pesos per person</p>
+<a href="https://wa.me/523221152881" style="display: flex; align-items: center; min-height: 46px; padding: 0 22px; background: #E0A83E; color: #1A0A06; font-size: 16px; font-weight: 700; text-decoration: none">Reserve</a>
+</div>
+</div>
+</section>
+
+<ul style="position: absolute; left: 20px; right: 20px; top: 340px; list-style: none; margin: 0; padding: 0">
+<li style="display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; min-height: 64px; border-top: 1px solid rgba(245,235,218,.2)"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 34px; line-height: 1; color: #EDBB58">26</p><div><p style="margin: 0; font-size: 18px; font-weight: 600">Classic Country Duets</p><p style="margin: 1px 0 0; font-size: 15px; color: #C9BCA8">Saturday, 5 pm</p></div></li>
+<li style="display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; min-height: 64px; border-top: 1px solid rgba(245,235,218,.2)"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 34px; line-height: 1; color: #EDBB58">28</p><div><p style="margin: 0; font-size: 18px; font-weight: 600">Monday Night Football</p><p style="margin: 1px 0 0; font-size: 15px; color: #C9BCA8">Four sliders and a bucket of beer</p></div><p style="margin: 0; font-size: 17px; font-weight: 600">$400</p></li>
+<li style="display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; min-height: 64px; border-top: 1px solid rgba(245,235,218,.2)"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 34px; line-height: 1; color: #EDBB58">30</p><div><p style="margin: 0; font-size: 18px; font-weight: 600">Wednesday Supper Club</p><p style="margin: 1px 0 0; font-size: 15px; color: #C9BCA8">New menu every week, 6:30 pm</p></div><p style="margin: 0; font-size: 17px; font-weight: 600">$699</p></li>
+<li style="display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; min-height: 64px; border-top: 1px solid rgba(245,235,218,.2)"><p style="margin: 0; font-family: 'Bodoni Moda', serif; font-size: 34px; line-height: 1; color: #EDBB58">31</p><div><p style="margin: 0; font-size: 18px; font-weight: 600">New Year's Eve dinner</p><p style="margin: 1px 0 0; font-size: 15px; color: #C9BCA8">Four courses, 7:30 pm</p></div><p style="margin: 0; font-size: 17px; font-weight: 600">$995</p></li>
+</ul>
+
+<section style="position: absolute; left: 0; bottom: 74px; width: 390px; height: 152px; overflow: hidden">
+<img src="img/ribs.jpg" alt="Slow smoked ribs at El Rey" style="position: absolute; left: 0; top: -58px; width: 390px; height: 231px; object-fit: cover">
+<div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,9,8,.9) 0%, rgba(12,9,8,.72) 46%, rgba(12,9,8,.05) 88%)"></div>
+<div style="position: absolute; left: 20px; top: 0; bottom: 0; width: 210px; display: flex; flex-direction: column; justify-content: center; gap: 8px">
+<h2 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 31px; line-height: 1">Two for one</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.4">Ribs every Thursday<br>Brisket every Friday</p>
+</div>
+</section>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 0 10px 12px; display: grid; grid-template-columns: 1fr 1.45fr .75fr 1fr 1.05fr; white-space: nowrap; background: #0C0908">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Tonight</a>
+<a href="#happy" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Happy hour</a>
+<a href="#new" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">New</a>
+<a href="#events" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #EDBB58; font-size: 14px; font-weight: 700; text-decoration: none">Events</a>
+<a href="#card" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">My card</a>
+</nav>
+</div></template>
+<template id="t-card"><div style="position: relative; width: 390px; height: calc(844px - var(--d)); box-sizing: border-box; overflow: hidden; background: #52091B; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: calc(430px - var(--d)); overflow: hidden">
+<img src="img/chandelier.jpg" alt="El Rey's crystal chandelier" style="position: absolute; left: 0; top: -70px; width: 390px; height: 619px; object-fit: cover">
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+<sc-for list="%{bands}%" as="p" hint-placeholder-count="5">
+<div role="img" aria-label="%{p.label}%" style="border-right: 6px solid #52091B; background: %{p.shade}%; transition: background .5s ease-out"></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(82,9,27,0), #52091B 96%)"></div>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: calc(440px - var(--d)); display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: -.02em">%{headline}%</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: #EBD9C6">Each visit to El Rey or The Office lights another section. Light all five and the mezcal is on us. Your bartender confirms every visit.</p>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; bottom: 98px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; font-size: 16px"><span style="font-weight: 600">Peter Nitso</span><span style="color: #EDBB58">%{tally}%</span></div>
+<button type="button" onClick="%{checkIn}%" style="height: 60px; border: 0; background: #E0A83E; color: #1A0A06; font: 700 19px 'Hanken Grotesk', sans-serif; cursor: pointer">%{action}%</button>
+</div>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 74px; box-sizing: border-box; padding: 0 10px 12px; display: grid; grid-template-columns: 1fr 1.45fr .75fr 1fr 1.05fr; white-space: nowrap; background: #0C0908">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Tonight</a>
+<a href="#happy" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Happy hour</a>
+<a href="#new" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">New</a>
+<a href="#events" style="display: flex; align-items: center; justify-content: center; color: #C9BCA8; font-size: 14px; font-weight: 500; text-decoration: none">Events</a>
+<a href="#card" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #EDBB58; font-size: 14px; font-weight: 700; text-decoration: none">My card</a>
+</nav>
+</div></template>
+<template id="t-lawrence"><div style="width: 390px; min-height: 844px; height: 844px; box-sizing: border-box; overflow: hidden; padding: 30px 20px 26px; background: #0C0908; color: #F5EBDA; font-family: 'Hanken Grotesk', sans-serif; display: flex; flex-direction: column; gap: 16px">
+<div>
+<h1 style="margin: 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 38px; line-height: 1; letter-spacing: -.02em">Message your VIPs</h1>
+<p style="margin: 10px 0 0; font-size: 16px; color: #C9BCA8">Only Lawrence sees this screen. Preview: nothing really sends yet.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 16px; font-weight: 600">Send from</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #E0A83E">
+<sc-for list="%{bars}%" as="b" hint-placeholder-count="2">
+<button type="button" onClick="%{b.pick}%" aria-pressed="%{b.on}%" style="min-height: 52px; border: 0; font: 700 17px 'Hanken Grotesk', sans-serif; cursor: pointer; background: %{b.bg}%; color: %{b.fg}%">%{b.label}%</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="%{kinds}%" as="k" hint-placeholder-count="3">
+<button type="button" onClick="%{k.pick}%" aria-pressed="%{k.on}%" style="min-height: 52px; padding: 0 4px; border: 1px solid %{k.line}%; font: 600 16px 'Hanken Grotesk', sans-serif; cursor: pointer; background: transparent; color: %{k.fg}%">%{k.label}%</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="detail" style="font-size: 16px; font-weight: 600">%{ask}%</label>
+<input id="detail" type="text" value="%{detail}%" onChange="%{type}%" placeholder="%{hint}%" style="width: 100%; box-sizing: border-box; height: 54px; padding: 0 14px; border: 0; border-radius: 0; background: #F5EBDA; color: #1A0A06; font: 500 18px 'Hanken Grotesk', sans-serif">
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 16px; font-weight: 600">On their phone</p>
+<div style="border-radius: 20px; overflow: hidden; background: #2A2220">
+<sc-if value="%{isOffice}%" hint-placeholder-val="%{ true }%"><img src="img/office.jpg" alt="" style="display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 46%"></sc-if>
+<sc-if value="%{isRey}%" hint-placeholder-val="%{ false }%"><img src="img/elrey.jpg" alt="" style="display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 56%"></sc-if>
+<div style="padding: 13px 16px 15px">
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span style="font-weight: 700">%{bar}%</span><span style="color: #C9BCA8">now</span></div>
+<p style="margin: 3px 0 0; font-size: 17px; line-height: 1.35; min-height: 46px">%{message}%</p>
+</div>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 15px; text-align: center; color: #C9BCA8">%{count}%</p>
+<button type="button" onClick="%{send}%" style="height: 62px; border: 0; font: 700 20px 'Hanken Grotesk', sans-serif; cursor: pointer; background: %{sendBg}%; color: %{sendFg}%">%{sendLabel}%</button>
+</div>
+</div></template>
+<script>
+class DCLogic{constructor(){this.props={}}setState(u){const n=typeof u==='function'?u(this.state):u;this.state={...this.state,...n};draw()}}
+const C={};
+C.tonight=(()=>{class Component extends DCLogic {
+renderVals() { return {}; }
+}
+
+return Component})();
+C.happy=(()=>{class Component extends DCLogic {
+state = { bar: 'rey' };
+renderVals() {
+const rey = this.state.bar === 'rey';
+const on = ['#E0A83E', '#1A0A06'], off = ['transparent', '#F5EBDA'];
+return {
+rey, office: !rey,
+ground: rey ? '#52091B' : '#1B1E4E',
+time: rey ? '3 to 6 pm' : '4 to 7 pm',
+days: rey ? 'Monday to Saturday, prices in pesos' : 'Every day, prices in pesos',
+reyBg: (rey ? on : off)[0], reyFg: (rey ? on : off)[1],
+officeBg: (rey ? off : on)[0], officeFg: (rey ? off : on)[1],
+pickRey: () => this.setState({ bar: 'rey' }),
+pickOffice: () => this.setState({ bar: 'office' }),
+items: rey ? [
+{ name: 'Two Cadillac margaritas', note: 'Two for one', price: '$240' },
+{ name: 'Lime margarita', note: 'Add a flavor for $30', price: '$80' },
+{ name: 'House spirit and mixer', note: 'Your pick of mixer', price: '$80' },
+{ name: 'Two beers', note: 'Corona or Pacífico', price: '$80' },
+{ name: 'House wine', note: 'Red or white', price: '$80' }
+] : [
+{ name: 'Beer and a tequila shot', note: 'Corona, Pacífico or Victoria', price: '$120' },
+{ name: 'Lime margarita', note: 'Add a flavor for $30', price: '$120' },
+{ name: 'Well liquor and mixer', note: 'Your pick of mixer', price: '$120' },
+{ name: 'Two glasses of house wine', note: 'Red or white, no splitting', price: '$180' }
+]
+};
+}
+}
+
+return Component})();
+C.new=(()=>{class Component extends DCLogic {
+state = { i: 0, vote: null };
+renderVals() {
+const d = [
+{ name: 'Negroni Navidad', note: 'Apple and smoked cinnamon.' },
+{ name: 'Terry\'s Nightcap', note: 'Chocolate and espresso.' },
+{ name: 'Mistletoe Fizz', note: 'Pomegranate and fresh mint.' },
+{ name: 'Spicy Cranberry Margarita', note: 'Cranberry and a little Christmas spice.' }
+];
+const s = this.state, c = d[s.i], v = s.vote === s.i;
+return {
+name: c.name, note: c.note, voted: v,
+...Object.fromEntries(d.flatMap((x, i) => [['o' + i, i === s.i ? 1 : 0], ['on' + i, i === s.i], ['line' + i, i === s.i ? '#E0A83E' : 'transparent'], ['pick' + i, () => this.setState({ i })]])),
+voteLabel: v ? 'Your favorite' : 'Vote for ' + (s.i === 3 ? 'the margarita' : c.name),
+voteBg: v ? '#E0A83E' : 'transparent', voteFg: v ? '#1A0A06' : '#F5EBDA',
+vote: () => this.setState({ vote: v ? null : s.i })
+};
+}
+}
+
+return Component})();
+C.events=(()=>{class Component extends DCLogic {
+renderVals() { return {}; }
+}
+
+return Component})();
+C.card=(()=>{class Component extends DCLogic {
+state = { visits: 3, waiting: false };
+componentWillUnmount() { clearTimeout(this.timer); }
+renderVals() {
+const n = this.state.visits, left = 5 - n;
+return {
+bands: [0, 1, 2, 3, 4].map((i) => ({ shade: i < n ? 'rgba(82,9,27,0)' : 'rgba(58,5,18,.9)', label: i < n ? 'Visit counted' : 'Visit to go' })),
+tally: n + ' of 5 visits',
+headline: left === 0 ? 'The mezcal is on us' : left === 1 ? 'One more visit' : 'Two more visits'.replace('Two', ['', '', 'Two', 'Three', 'Four', 'Five'][left]),
+action: this.state.waiting ? 'Waiting for your bartender' : left === 0 ? 'Start again' : 'I\'m here, check me in',
+checkIn: () => {
+if (this.state.waiting) return;
+if (n >= 5) { this.setState({ visits: 0 }); return; }
+this.setState({ waiting: true });
+this.timer = setTimeout(() => this.setState((s) => ({ visits: s.visits + 1, waiting: false })), 1400);
+}
+};
+}
+}
+
+return Component})();
+C.lawrence=(()=>{class Component extends DCLogic {
+state = { kind: 0, bar: 0, detail: '', step: 'write' };
+renderVals() {
+const s = this.state, d = s.detail.trim();
+const bars = ['The Office', 'El Rey'];
+const asks = ['Tonight\'s offer', 'Name of the drink', 'What and when'];
+const hints = ['Type the offer', 'Type the drink', 'Type the event and time'];
+const messages = [
+'We have room at the bar tonight. Come in for ' + (d || '[your offer]') + '.',
+'New behind the bar: ' + (d || '[your drink]') + '. VIPs get the first taste.',
+(d || '[your event]') + '. Come early for a good seat.'
+];
+return {
+bars: bars.map((label, i) => ({ label, on: s.bar === i, bg: s.bar === i ? '#E0A83E' : 'transparent', fg: s.bar === i ? '#1A0A06' : '#F5EBDA', pick: () => this.setState({ bar: i, step: 'write' }) })),
+kinds: ['Slow night', 'New drink', 'Event'].map((label, i) => ({ label, on: s.kind === i, line: s.kind === i ? '#E0A83E' : '#54463F', fg: s.kind === i ? '#EDBB58' : '#DCCDB8', pick: () => this.setState({ kind: i, detail: '', step: 'write' }) })),
+isOffice: s.bar === 0, isRey: s.bar === 1,
+bar: bars[s.bar], message: messages[s.kind],
+ask: asks[s.kind], hint: hints[s.kind], detail: s.detail,
+type: (e) => this.setState({ detail: e.target.value, step: 'write' }),
+count: s.step === 'sent' ? '1 message left this week' : s.step === 'sure' ? 'This goes to every VIP right away.' : !d ? 'Fill in the box above to send.' : '2 messages left this week',
+sendLabel: s.step === 'sent' ? 'Sent' : s.step === 'sure' ? 'Yes, send it now' : 'Send to all VIPs',
+sendBg: s.step === 'sent' ? '#2F6B4A' : !d ? '#4A3B2A' : '#E0A83E',
+sendFg: s.step === 'sent' ? '#FFFFFF' : !d ? '#D8C7AE' : '#1A0A06',
+send: () => { if (d && s.step !== 'sent') this.setState({ step: s.step === 'sure' ? 'sent' : 'sure' }); }
+};
+}
+}
+
+return Component})();
+
+const app=document.getElementById('app'),live={};let cur='';
+const get=(p,s)=>p.trim().split('.').reduce((o,k)=>o==null?o:o[k],s);
+const fill=(t,s)=>t.replace(/%\{(.+?)\}%/g,(_,p)=>{const v=get(p,s);return v==null?'':v});
+function build(n,s){
+  if(n.nodeType===3)return[document.createTextNode(fill(n.data,s))];
+  if(n.nodeType!==1)return[];
+  const tag=n.localName;
+  if(tag==='sc-for'){const as=n.getAttribute('as');return get(n.getAttribute('list').slice(2,-2),s).flatMap(v=>kids(n,{...s,[as]:v}))}
+  if(tag==='sc-if')return get(n.getAttribute('value').slice(2,-2),s)?kids(n,s):[];
+  const e=n.cloneNode(false);
+  for(const a of [...n.attributes]){
+    if(a.name==='onclick'||a.name==='onchange'){e.removeAttribute(a.name);e[a.name==='onclick'?'onclick':'oninput']=get(a.value.slice(2,-2),s)}
+    else if(a.value.includes('%{')){const v=fill(a.value,s);e.setAttribute(a.name,v);if(a.name==='value')e.value=v}
+  }
+  e.append(...kids(n,s));return[e]
+}
+const kids=(n,s)=>[...n.childNodes].flatMap(c=>build(c,s));
+function morph(o,n){
+  if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
+  if(o.nodeType===3){if(o.data!==n.data)o.data=n.data;return}
+  for(const a of [...n.attributes])if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+  o.onclick=n.onclick;o.oninput=n.oninput;
+  if(o.localName==='input'&&o.value!==n.value)o.value=n.value;
+  const a=[...o.childNodes],b=[...n.childNodes];
+  b.forEach((c,i)=>a[i]?morph(a[i],c):o.append(c));a.slice(b.length).forEach(c=>c.remove())
+}
+function draw(){
+  const next=build(document.getElementById('t-'+cur).content.firstElementChild,live[cur].renderVals())[0];
+  app.firstElementChild&&app.dataset.s===cur?morph(app.firstElementChild,next):app.replaceChildren(next);app.dataset.s=cur
+}
+function go(){const k=location.hash.slice(1);cur=C[k]?k:'tonight';live[cur]=live[cur]||new C[cur]();draw();scrollTo(0,0)}
+let w=0;function fit(){const W=document.documentElement.clientWidth;if(W===w)return;w=W;const phone=W<=480,z=phone?W/390:1;
+  document.body.classList.toggle('phone',phone);app.style.zoom=z;
+  app.style.setProperty('--d',(phone?Math.max(-120,Math.min(190,844-innerHeight/z)):0)+'px')}
+addEventListener('resize',fit);addEventListener('hashchange',go);fit();go();
+</script>
+</body>
+</html>

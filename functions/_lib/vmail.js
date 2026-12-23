@@ -79,6 +79,8 @@ export async function sendMail(env, { lead_id, contact_id, to, subject, text, fr
 export async function runVm(env, { now = Date.now() } = {}) {
   const db = env.REVIEWS_DB; await ensure(db);
   const mode = (await setting(db, "vm_mode")) || "off"; if (mode !== "live") return { mode };
+  // Close only lets us send as Robert once he has allowed it (Settings > Send As). Until then nothing goes out and nothing is marked as sent.
+  if (!((await get(env, "/send_as/")).data || []).some(s => s.allowing_user_id === ROBERT)) return { mode, waiting: "Robert has to allow Send As in Close" };
   const n = (await db.prepare("SELECT COUNT(*) n FROM vm_emails WHERE mode='live' AND at>?").bind(now - 24 * HOUR).first()).n;
   const { go, skip, looked } = await due(env, { now }), account = await setting(db, "vm_account"); let sent = 0;
   for (const g of go.slice(0, Math.max(0, MAX_DAY - n))) {

@@ -1,10 +1,11 @@
-// Robert calls a shop and gets voicemail. Ten minutes later the shop gets one short email from him: we called, nobody
-// picked up, that's what we fix. One email per shop, ever.
+// Robert calls a shop and gets voicemail. Ten minutes later the shop gets one short email from Peter: we called, nobody
+// picked up, that's what we fix. One email per shop, ever. It goes from Peter's address because Close's Send As
+// (sending as Robert) needs a bigger plan.
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's calls in Close every 5 minutes. A call counts when his note says voicemail (or mailbox full).
 import { API, auth, ensureTables } from "./texting.js";
 
-const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", FROM = "robert@nitso.ai";
+const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
 const OPEN = new Set(["Potential", "Contacted"]);   // never anyone who's interested, said no, or is a client
 const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAIN: "America/Denver", PACIFIC: "America/Los_Angeles" };
@@ -20,11 +21,11 @@ export function letter(call, lead, contact) {
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
   const shop = shopName(lead.name), who = first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
-  return { subject: clock ? `Called you at ${clock}` : `Called ${shop} today`, text: `Hi${who ? " " + who : ""},
+  return { subject: clock ? `We called you at ${clock}` : `We called ${shop} today`, text: `Hi${who ? " " + who : ""},
 
-I called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
+Robert on my team called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
 
-If I'd been a customer with ${trouble}, I'd have called the next guy.
+If he'd been a customer with ${trouble}, he'd have called the next guy.
 
 We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer
 
@@ -32,9 +33,9 @@ Every call shows up on your own live dashboard. Here's a sample one: https://get
 
 Want to try it?
 
-Robert
+Peter
 Nitso AI
-(425) 799-4814
+(425) 732-8729
 
 704 228th Ave NE #1038, Sammamish, WA 98074. Reply "no thanks" and I won't email again.` };
 }
@@ -71,7 +72,7 @@ export async function sender(env) {
   return out;
 }
 
-export async function sendMail(env, { lead_id, contact_id, to, subject, text, from = FROM, name = "Robert, Nitso AI", account }) {
+export async function sendMail(env, { lead_id, contact_id, to, subject, text, from = FROM, name = "Peter Nitso", account = ACCOUNT }) {
   const r = await fetch(`${API}/activity/email/`, { method: "POST", headers: auth(env), body: JSON.stringify({ lead_id, contact_id, direction: "outgoing", status: "outbox", sender: `"${name}" <${from}>`, to: [to], subject, body_text: text, ...(account ? { email_account_id: account } : {}) }) });
   return { ok: r.ok, detail: (await r.text()).slice(0, 400) };
 }
@@ -79,14 +80,12 @@ export async function sendMail(env, { lead_id, contact_id, to, subject, text, fr
 export async function runVm(env, { now = Date.now() } = {}) {
   const db = env.REVIEWS_DB; await ensure(db);
   const mode = (await setting(db, "vm_mode")) || "off"; if (mode !== "live") return { mode };
-  // Close only lets us send as Robert once he has allowed it (Settings > Send As). Until then nothing goes out and nothing is marked as sent.
-  if (!((await get(env, "/send_as/")).data || []).some(s => s.allowing_user_id === ROBERT)) return { mode, waiting: "Robert has to allow Send As in Close" };
   const n = (await db.prepare("SELECT COUNT(*) n FROM vm_emails WHERE mode='live' AND at>?").bind(now - 24 * HOUR).first()).n;
-  const { go, skip, looked } = await due(env, { now }), account = await setting(db, "vm_account"); let sent = 0;
+  const { go, skip, looked } = await due(env, { now }); let sent = 0;
   for (const g of go.slice(0, Math.max(0, MAX_DAY - n))) {
     // Written down first, so no shop can ever get it twice.
     if (!(await db.prepare("INSERT OR IGNORE INTO vm_emails (lead_id, call_id, shop, email, subject, mode, at) VALUES (?,?,?,?,?,'live',?)").bind(g.lead.id, g.call.id, g.lead.name, g.email, g.subject, now).run()).meta?.changes) continue;
-    const r = await sendMail(env, { lead_id: g.lead.id, contact_id: g.contact.id, to: g.email, subject: g.subject, text: g.text, account }).catch(e => ({ ok: false, detail: String(e) }));
+    const r = await sendMail(env, { lead_id: g.lead.id, contact_id: g.contact.id, to: g.email, subject: g.subject, text: g.text }).catch(e => ({ ok: false, detail: String(e) }));
     await db.prepare("UPDATE vm_emails SET ok=?, detail=? WHERE lead_id=?").bind(r.ok ? 1 : 0, r.ok ? null : r.detail, g.lead.id).run(); if (r.ok) sent++;
   }
   return { mode, looked, sent, skipped: skip.length };

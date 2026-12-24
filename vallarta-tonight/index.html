@@ -316,7 +316,8 @@ button:active,a:active{transform:scale(.98)}
 <div><p style="margin: 0; font-size: 18px; color: #3F6870">Open until</p><p style="margin: 3px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700">%{closes}%</p></div>
 </div>
 <div><p style="margin: 0; font-size: 18px; color: #3F6870">Tonight</p><p style="margin: 3px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700">%{tonight}%</p></div>
-<a href="%{go}%" target="_blank" rel="noopener" style="height: 66px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Take me there</a>
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%"><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Rey+Bar+%26+Supper+Club+Puerto+Vallarta" target="_blank" rel="noopener" style="height: 66px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Take me there</a></sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%"><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Office+PV+Puerto+Vallarta" target="_blank" rel="noopener" style="height: 66px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Take me there</a></sc-if>
 <sc-if value="%{rey}%" hint-placeholder-val="%{ true }%">
 <div><h2 style="margin: 0 0 12px; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1">New this month</h2>
 <ul style="list-style: none; margin: 0 -20px; padding: 0 20px 4px; display: flex; gap: 12px; overflow-x: auto">
@@ -504,8 +505,7 @@ renderVals() {
 const rey = globalThis.__place !== 'office';
 return {
 rey, office: !rey, busy: 'Filling up', team: rey ? 'Saul and Bri' : 'Jen and Isabel', closes: rey ? '11 pm' : 'Midnight', tonight: rey ? 'Drinks from 80 pesos till 6' : 'Beer and tequila, 120 pesos till 7', pillAt: rey ? 'bottom: 20px' : 'top: 16px',
-level: 'M18 38.5q7-3.6 14 0t14 0L32 57Z',
-go: rey ? 'https://www.google.com/maps/search/?api=1&query=El+Rey+Bar+%26+Supper+Club+Puerto+Vallarta' : 'https://www.google.com/maps/search/?api=1&query=The+Office+PV+Puerto+Vallarta'
+level: 'M18 38.5q7-3.6 14 0t14 0L32 57Z'
 };
 }
 }

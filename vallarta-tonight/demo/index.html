@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>Vallarta Tonight</title>
+<meta name="description" content="No empty stools. A demo for bars and restaurants in Puerto Vallarta.">
+<meta property="og:title" content="Vallarta Tonight">
+<meta property="og:description" content="No empty stools. A demo for bars and restaurants in Puerto Vallarta.">
+<meta property="og:url" content="https://vallartatonight.com/demo/">
+<meta property="og:image" content="https://vallartatonight.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+<link rel="apple-touch-icon" href="../img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Bodoni+Moda:wght@500;700&family=Figtree:wght@400;500;600;700&family=Sansita:wght@700;800;900&display=swap">
+<style>
+html,body{margin:0;background:#FFFFFF;-webkit-text-size-adjust:100%}
+#wrap{--d:0px;--m:1;width:390px;margin:0 auto;position:relative;color:#0B3A45;font-family:Figtree,system-ui,sans-serif}
+#bar{height:52px;box-sizing:border-box;padding:0 14px 0 16px;display:flex;align-items:center;gap:10px;background:#FFFFFF;border-bottom:1px solid #D3E9EA}
+#bar a{display:flex;align-items:center;gap:6px;color:#0B3A45;text-decoration:none;font:800 22px/1 Sansita,sans-serif}#bar b{color:#DE1F68;font-weight:800}
+#demo{margin-left:auto;padding:5px 11px;border-radius:99px;background:#FFE3A8;font-size:15px;font-weight:700}
+#lang{min-width:50px;height:42px;padding:0 10px;border:2px solid #0B7A83;border-radius:14px;background:#FFFFFF;color:#0B3A45;font:700 18px Figtree,sans-serif;cursor:pointer}
+button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,a:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #FFB627;outline-offset:2px}
+.phone .nav{position:fixed!important;width:390px;z-index:5}
+.pad{padding-bottom:80px}
+@media (min-width:481px){html,body{background:#3CCFCB}#wrap{margin:24px auto;border-radius:28px;overflow:clip;background:#FFFFFF}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header id="bar"><a href="#pitch" aria-label="Vallarta Tonight"><svg width="27" height="36" viewBox="0 -20 78 103" fill="none" aria-hidden="true" style="flex: none"><path d="M7 25h50L32 58Z" fill="#FFFFFF"></path><path d="M10.5 28.5q10.7-4.5 21.5 0t21.5 0L32 57Z" fill="#DE1F68"></path><path d="M37 46 50 -8" stroke="#0B3A45" stroke-width="3.6" stroke-linecap="round"></path><g transform="rotate(14 50 -2)"><path d="M50-14 73 6q-3.800 6-7.700 0-3.800 6-7.700 0-3.800 6-7.700 0-3.800 6-7.700 0-3.800 6-7.700 0-3.800 6-7.700 0Z" fill="#FFB627" stroke="#0B3A45" stroke-width="3.200" stroke-linejoin="round"></path><path d="M50-10 43 3M50-10 57 3M50-10v14" stroke="#C4821F" stroke-width="2" stroke-linecap="round"></path></g><path d="M7 25h50L32 58ZM32 58v20M18 79h28" stroke="#0B3A45" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"></path></svg><span>Vallarta <b>Tonight</b></span></a><span id="demo">Demo</span><button id="lang" type="button"></button></header>
+<main id="app"></main>
+</div>
+<template id="t-pitch"><div style="width: 390px; height: max(612px, calc(792px - var(--d))); box-sizing: border-box; padding: 14px 20px 14px; display: flex; flex-direction: column; gap: 12px; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+
+
+<div style="min-height: 148px; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="%{now}%" hint-placeholder-val="%{ true }%">
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 41px; line-height: 1; letter-spacing: -.01em">Your bartender quits. Who keeps your regulars?</h1>
+</sc-if>
+<sc-if value="%{without}%" hint-placeholder-val="%{ false }%">
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 41px; line-height: 1; letter-spacing: -.01em">They leave with her.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.45; color: #3F6870">She knew their names, their drinks and their numbers. You didn't.</p>
+</sc-if>
+<sc-if value="%{withIt}%" hint-placeholder-val="%{ false }%">
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 41px; line-height: 1; letter-spacing: -.01em">She leaves. They stay.</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.45; color: #3F6870">They scan a card on your bar to join, so the list is yours.</p>
+</sc-if>
+</div>
+
+<div role="img" aria-label="%{scene}%" style="position: relative; flex: 1 1 0; min-height: 0; max-height: 446px; width: 350px; border-radius: 26px; overflow: hidden; background: #D6F6F6">
+<div style="position: absolute; left: 0; bottom: min(0px, max(-42px, calc(100% - 446px))); width: 350px; height: 446px"><svg width="350" height="446" viewBox="0 0 350 446" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<path d="M0 0h350v150H0Z" fill="#D6F6F6"></path><circle cx="288" cy="66" r="27" fill="#FFB627"></circle>
+<path d="M0 132q50-34 110-14t120-6 120 14v14H0Z" fill="#7CCB8C"></path><path d="M0 134h350v66H0Z" fill="#3CCFCB"></path>
+<path d="M276 158q8-7 16 0t16 0M306 178q8-7 16 0t16 0" stroke="#FFFFFF" stroke-width="3.500" stroke-linecap="round"></path>
+<path d="M0 192q88-14 176 0t174-4v258H0Z" fill="#FFE3A8"></path>
+<path d="M12 60h10v190H12ZM250 60h10v190h-10Z" fill="#A8682F"></path>
+<g transform="translate(22 72) scale(.88)"><path d="M0 1.5H258" stroke="#0B3A45" stroke-width="2"></path><path d="M2.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM23.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM11.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM11.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM23.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM19.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM5.7 12.3h3.5v10.5h-3.5ZM33.8 12.3h3.5v10.5h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M45.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM66.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM54.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM54.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM66.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM62.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM48.7 12.3h3.5v10.5h-3.5ZM76.8 12.3h3.5v10.5h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M88.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM109.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM97.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM97.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM109.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM105.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM91.7 12.3h3.5v10.5h-3.5ZM119.8 12.3h3.5v10.5h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M131.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM152.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM140.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM140.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM152.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM148.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM134.7 12.3h3.5v10.5h-3.5ZM162.8 12.3h3.5v10.5h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path><path d="M174.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM195.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM183.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM183.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM195.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM191.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM177.7 12.3h3.5v10.5h-3.5ZM205.8 12.3h3.5v10.5h-3.5Z" fill="#FF7A3D" fill-rule="evenodd"></path><path d="M217.0 1.5h39.0V33.8q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0q-3.9 11.7 -7.8 0ZM238.0 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM226.4 23.4a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM226.4 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM238.0 11.8a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0ZM234.0 17.6l2.5 -2.5 2.5 2.5 -2.5 2.5ZM220.7 12.3h3.5v10.5h-3.5ZM248.8 12.3h3.5v10.5h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path></g>
+<path d="M-14 74 40 26Q134-14 228 26L286 74q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0q-7.500 13-15 0Z" fill="#E9A93A"></path><path d="M40 34 22 66M76 18 60 66M112 10l-6 56M150 10l6 56M188 18l16 48M224 34l20 32" stroke="#C4821F" stroke-width="3.500" stroke-linecap="round"></path>
+<g transform="translate(314 150) scale(0.86 0.86)"><path d="M-4 4C-6 50 6 92-6 150h14C16 92 4 50 5 4Z" fill="#A8682F"></path><path d="M0 0C14 -24 44 -26 60 2C44 -10 14 -8 0 0Z" fill="#2FA35B"></path><path d="M0 0C-14 -24 -44 -26 -60 2C-44 -10 -14 -8 0 0Z" fill="#2FA35B"></path><path d="M0 0C10 -10 34 0 44 32C34 16 10 6 0 0Z" fill="#1F8548"></path><path d="M0 0C-10 -10 -34 0 -44 32C-34 16 -10 6 0 0Z" fill="#1F8548"></path><path d="M0 0C4 -22 18 -44 38 -44C18 -28 4 -6 0 0Z" fill="#46BD72"></path><path d="M0 0C-4 -22 -18 -44 -38 -44C-18 -28 -4 -6 0 0Z" fill="#46BD72"></path><circle cx="-5" cy="6" r="5" fill="#7A4517"></circle><circle cx="6" cy="8" r="5" fill="#7A4517"></circle></g></svg>
+<div style="position: absolute; left: 106px; top: 78px; transform: %{herMove}%; transition: transform 1.3s ease-in">
+<svg width="64" height="162" viewBox="0 0 64 162" fill="none" aria-hidden="true" style="display: block"><path d="M19 106h11v50H19ZM34 106h11v50H34Z" fill="#0B7A83"></path><path d="M15 154h15v7H15ZM34 154h15v7H34Z" fill="#3A2016"></path><path d="M25 38h14v14H25Z" fill="#C98A5C"></path><path d="M8 112C6 92 3 82 4 70c1-14 12-22 21-22q7 7 14 0c9 0 20 8 21 22 1 12-2 22-4 42Z" fill="#FFFFFF"></path><path d="M23 50v14M41 50v14" stroke="#DE1F68" stroke-width="4"></path><path d="M18 64h28l3 50H15Z" fill="#DE1F68"></path><path d="M24 84h16v10a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4Z" fill="#B3134F"></path><circle cx="32" cy="26" r="18" fill="#D99A6C"></circle><path d="M12 30C10 12 20 4 32 4s22 8 20 26c-4-10-10-14-20-14s-16 4-20 14Z" fill="#3A2016"></path><circle cx="25.500" cy="26" r="2.300" fill="#3A2016"></circle><circle cx="38.500" cy="26" r="2.300" fill="#3A2016"></circle><circle cx="48" cy="12" r="8" fill="#DE1F68"></circle><circle cx="48" cy="12" r="3" fill="#FFB627"></circle><path d="M26 33q6 5 12 0" stroke="#3A2016" stroke-width="2.500" stroke-linecap="round"></path></svg>
+</div>
+<div style="position: absolute; left: 0; top: 172px; width: 262px; height: 74px; background: #0B7A83; border-top: 12px solid #C97B35; box-sizing: border-box"></div>
+<sc-for list="%{people}%" as="p" hint-placeholder-count="8">
+<div style="position: absolute; left: %{p.x}%; top: %{p.y}%; width: 56px; height: 104px">
+<svg width="56" height="104" viewBox="0 0 56 104" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M12 66h32" stroke="#0B3A45" stroke-width="7" stroke-linecap="round"></path><path d="m18 68-5 34M38 68l5 34M15 88h26" stroke="#0B3A45" stroke-width="3.5" stroke-linecap="round"></path></svg>
+<div style="position: absolute; left: 0; top: 0; transform: %{p.move}%; transition: transform 1.1s ease-in %{p.wait}%"><svg width="56" height="68" viewBox="0 0 56 68" aria-hidden="true" style="display: block"><path d="M5 66V52c0-13 10-20 23-20s23 7 23 20v14Z" fill="%{p.shirt}%" stroke="#FFFFFF" stroke-width="2"></path><circle cx="28" cy="18" r="14" fill="%{p.hair}%"></circle></svg></div>
+</div>
+</sc-for></div>
+</div>
+
+<div style="margin-top: auto">
+<sc-if value="%{now}%" hint-placeholder-val="%{ true }%"><button type="button" onClick="%{quit}%" style="width: 100%; height: 62px; border: 0; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font: 700 21px Figtree, sans-serif; cursor: pointer">She quits</button></sc-if>
+<sc-if value="%{without}%" hint-placeholder-val="%{ false }%"><button type="button" onClick="%{again}%" style="width: 100%; height: 62px; border: 0; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font: 700 21px Figtree, sans-serif; cursor: pointer">Now with Vallarta Tonight</button></sc-if>
+<sc-if value="%{withIt}%" hint-placeholder-val="%{ false }%"><div style="display: grid; grid-template-columns: 1fr auto; gap: 10px"><a href="#tonight" style="height: 64px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 21px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Show me how</a><button type="button" onClick="%{reset}%" style="height: 64px; padding: 0 20px; border: 1px solid #9CC4C8; border-radius: 18px; background: #FFFFFF; color: #0B3A45; font: 600 18px Figtree, sans-serif; cursor: pointer">Replay</button></div></sc-if>
+</div>
+</div></template>
+<template id="t-tonight"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+
+<svg width="390" height="40" viewBox="0 0 390 40" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M0 1.5H390.59999999999997" stroke="#0B3A45" stroke-width="2"></path><path d="M2.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM23.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM23.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM19.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM5.7 11.4h3.5v10.6h-3.5ZM34.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M45.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM66.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM66.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM62.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM49.1 11.4h3.5v10.6h-3.5ZM77.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M88.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM110.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM110.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM106.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM92.5 11.4h3.5v10.6h-3.5ZM120.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M132.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM153.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM153.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM149.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM135.9 11.4h3.5v10.6h-3.5ZM164.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path><path d="M175.6 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM196.8 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM196.8 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM192.9 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM179.3 11.4h3.5v10.6h-3.5ZM207.7 11.4h3.5v10.6h-3.5Z" fill="#FF7A3D" fill-rule="evenodd"></path><path d="M219.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM240.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM240.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM236.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM222.7 11.4h3.5v10.6h-3.5ZM251.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M262.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM283.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM283.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM279.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM266.1 11.4h3.5v10.6h-3.5ZM294.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M305.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM327.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM327.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM323.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM309.5 11.4h3.5v10.6h-3.5ZM337.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M349.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM370.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM370.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM366.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM352.9 11.4h3.5v10.6h-3.5ZM381.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path></svg>
+<sc-if value="%{home}%" hint-placeholder-val="%{ true }%">
+<div style="position: relative; padding: 54px 20px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div>
+<p style="margin: 0; font-size: 18px; font-weight: 600; color: #3F6870">La Muestra, Tuesday</p>
+<h1 style="margin: 4px 0 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 47px; line-height: 1; letter-spacing: -.01em">Slow tonight?</h1>
+</div>
+<div style="padding: 22px 20px 20px; border-radius: 26px; background: #3CCFCB; color: #0B3A45; display: flex; flex-direction: column; gap: 18px">
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+<sc-for list="%{stools}%" as="s" hint-placeholder-count="14"><svg width="100%" height="54" viewBox="0 0 36 44"><path d="M4 42V30c0-8 6-12 14-12s14 4 14 12v12Z" fill="%{s.c}%"></path><circle cx="18" cy="10" r="8" fill="%{s.c}%"></circle></svg></sc-for>
+</div>
+<p style="margin: 0; font-size: 21px; font-weight: 600">4 regulars in. 10 empty stools.</p>
+<button type="button" onClick="%{start}%" style="height: 68px; border: 0; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font: 700 22px Figtree, sans-serif; cursor: pointer">Fill the stools</button>
+</div>
+<a href="#voice" style="flex: none; height: 62px; box-sizing: border-box; border: 2px solid #0B7A83; border-radius: 18px; background: #FFFFFF; color: #0B3A45; font-size: 20px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 12px"><svg width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="#DE1F68" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5v6a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5Z" fill="#DE1F68"></path><path d="M2.500 12v1a9.500 9.500 0 0 0 19 0v-1M12 22.500V26"></path></svg>Update by voice note</a>
+<div style="padding: 18px 20px; border-radius: 26px; border: 1px solid #D3E9EA; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><p style="margin: 0; font-size: 18px; font-weight: 600; color: #3F6870">Last Tuesday's offer</p><span style="padding: 5px 12px; border-radius: 999px; background: #DDF6F4; color: #0B3A45; font-size: 16px; font-weight: 600">Example</span></div>
+<div style="display: flex; align-items: center; gap: 14px"><span style="font-family: Sansita, sans-serif; font-weight: 800; font-size: 69px; line-height: .9; letter-spacing: -.01em">11</span><span style="font-size: 20px; line-height: 1.3; font-weight: 600">people walked in<br>from one message</span></div>
+<div aria-hidden="true" style="height: 14px; border-radius: 7px; background: #DDF6F4; overflow: hidden"><div style="width: 26%; height: 14px; border-radius: 7px; background: #0B7A83"></div></div>
+<p style="margin: 0; font-size: 18px; color: #3F6870">Sent to 42. Counted at the bar.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="%{write}%" hint-placeholder-val="%{ false }%">
+<div style="position: relative; padding: 42px 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.01em">Pick an offer</h1><button type="button" onClick="%{back}%" style="height: 44px; padding: 0 4px; border: 0; background: transparent; color: #0B7A83; font: 700 19px Figtree, sans-serif; cursor: pointer">Back</button></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="%{offers}%" as="o" hint-placeholder-count="3">
+<button type="button" onClick="%{o.pick}%" aria-pressed="%{o.on}%" style="height: 50px; padding: 0 18px; border: 2px solid %{o.line}%; border-radius: 18px; background: %{o.bg}%; color: %{o.fg}%; font: 700 19px Figtree, sans-serif; text-align: left; cursor: pointer">%{o.name}%</button>
+</sc-for>
+</div>
+<div style="padding: 12px 18px 14px; border-radius: 26px; background: #DDF6F4; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><p style="margin: 0; font-size: 18px; font-weight: 700">AI wrote it for you</p>
+<div style="display: grid; grid-template-columns: 52px 52px; border-radius: 14px; overflow: hidden; background: #FFFFFF"><button type="button" onClick="%{toEn}%" aria-pressed="%{en}%" aria-label="English" style="height: 44px; border: 0; background: %{enBg}%; color: %{enFg}%; font: 700 17px Figtree, sans-serif; cursor: pointer">EN</button><button type="button" onClick="%{toEs}%" aria-pressed="%{es}%" aria-label="Spanish" style="height: 44px; border: 0; background: %{esBg}%; color: %{esFg}%; font: 700 17px Figtree, sans-serif; cursor: pointer">ES</button></div></div>
+<p style="margin: 0; min-height: 78px; font-size: 19px; line-height: 1.36; font-weight: 500">%{message}%</p>
+</div>
+<button type="button" onClick="%{send}%" style="position: sticky; bottom: 92px; margin-top: 4px; flex: none; height: 66px; border: 0; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font: 700 22px Figtree, sans-serif; cursor: pointer">WhatsApp 42 regulars</button>
+<p style="margin: 0; font-size: 18px; line-height: 1.4; color: #3F6870">Each regular gets it in their own language.</p>
+
+</div>
+</sc-if>
+
+<sc-if value="%{sent}%" hint-placeholder-val="%{ false }%">
+<div style="position: relative; padding: 58px 20px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 47px; line-height: 1; letter-spacing: -.01em">Sent. Now watch the door.</h1>
+<div style="border-radius: 26px; background: #3CCFCB; color: #0B3A45; padding: 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 22px">
+<div><span style="padding: 5px 12px; border-radius: 999px; background: #0B3A45; color: #FFFFFF; font-size: 16px; font-weight: 600">Example, nothing was sent</span></div>
+<p role="status" style="margin: 0; display: flex; align-items: center; gap: 16px"><span style="font-family: Sansita, sans-serif; font-weight: 800; font-size: 129px; line-height: .85; letter-spacing: -.01em; color: #0B3A45">%{count}%</span><span style="font-size: 23px; line-height: 1.25; font-weight: 600">walked in<br>with your offer</span></p>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+<sc-for list="%{stools}%" as="s" hint-placeholder-count="14"><svg width="100%" height="54" viewBox="0 0 36 44"><path d="M4 42V30c0-8 6-12 14-12s14 4 14 12v12Z" fill="%{s.c}%"></path><circle cx="18" cy="10" r="8" fill="%{s.c}%"></circle></svg></sc-for>
+</div>
+<p style="margin: 0; font-size: 19px; line-height: 1.45; color: #0B3A45">They show the message, your bartender taps once. No guessing if it worked.</p>
+</div>
+<button type="button" onClick="%{back}%" style="flex: none; height: 64px; border: 1px solid #9CC4C8; border-radius: 18px; background: #FFFFFF; color: #0B3A45; font: 700 20px Figtree, sans-serif; cursor: pointer">Done</button>
+</div>
+</sc-if>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 0 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #D3E9EA; background: #FFFFFF">
+<a href="#tonight" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #0B7A83; font-size: 19px; font-weight: 700; text-decoration: none">Tonight</a>
+<a href="#regulars" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">Regulars</a>
+<a href="#page" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">My page</a>
+</nav>
+</div></template>
+<template id="t-voice"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+<svg width="390" height="40" viewBox="0 0 390 40" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M0 1.5H390.59999999999997" stroke="#0B3A45" stroke-width="2"></path><path d="M2.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM23.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM23.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM19.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM5.7 11.4h3.5v10.6h-3.5ZM34.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M45.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM66.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM66.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM62.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM49.1 11.4h3.5v10.6h-3.5ZM77.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M88.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM110.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM110.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM106.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM92.5 11.4h3.5v10.6h-3.5ZM120.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M132.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM153.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM153.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM149.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM135.9 11.4h3.5v10.6h-3.5ZM164.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path><path d="M175.6 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM196.8 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM196.8 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM192.9 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM179.3 11.4h3.5v10.6h-3.5ZM207.7 11.4h3.5v10.6h-3.5Z" fill="#FF7A3D" fill-rule="evenodd"></path><path d="M219.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM240.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM240.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM236.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM222.7 11.4h3.5v10.6h-3.5ZM251.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M262.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM283.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM283.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM279.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM266.1 11.4h3.5v10.6h-3.5ZM294.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M305.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM327.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM327.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM323.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM309.5 11.4h3.5v10.6h-3.5ZM337.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M349.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM370.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM370.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM366.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM352.9 11.4h3.5v10.6h-3.5ZM381.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path></svg>
+<div style="position: relative; padding: 44px 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.01em">Just talk</h1><a href="#tonight" style="height: 44px; padding: 0 4px; display: flex; align-items: center; color: #0B7A83; font-size: 19px; font-weight: 700; text-decoration: none">Back</a></div>
+<div style="padding: 10px 16px 10px; border-radius: 26px 26px 8px 26px; background: #DDF6F4; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="%{play}%" aria-label="Play the voice note" style="flex: none; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: #DE1F68; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="%{icon}%" fill="#FFFFFF"></path></svg></button>
+<div aria-hidden="true" style="flex: 1; height: 46px; display: flex; align-items: center; justify-content: space-between"><sc-for list="%{wave}%" as="w" hint-placeholder-count="24"><span style="width: 5px; height: %{w.h}%; border-radius: 3px; background: %{w.c}%"></span></sc-for></div>
+</div>
+<p style="margin: 0; min-height: 78px; font-size: 20px; line-height: 1.3; font-weight: 600; color: %{sayInk}%">%{say}%</p>
+</div>
+<section aria-label="Your page" style="padding: 8px 18px 6px; border-radius: 26px; background: #0B6F78; color: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><p style="margin: 0 0 2px; font-family: 'Bodoni Moda', serif; font-weight: 500; font-size: 32px; line-height: 1.1; color: #FFD25E; white-space: nowrap">La Muestra</p><p role="status" style="margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap">%{tag}%</p></div>
+<dl style="margin: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; border-bottom: 1px solid rgba(255,255,255,.28)"><dt style="font-size: 18px">Tonight</dt><dd style="margin: 0; padding: 4px 10px; border-radius: 10px; background: %{dealBg}%; color: %{dealFg}%; font-size: 19px; line-height: 1.2; font-weight: 700; text-align: right; transition: background .9s ease-out, color .9s ease-out">%{deal}%</dd></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px; border-bottom: 1px solid rgba(255,255,255,.28)"><dt style="font-size: 18px">Behind the bar</dt><dd style="margin: 0; padding: 4px 10px; border-radius: 10px; background: %{whoBg}%; color: %{whoFg}%; font-size: 19px; line-height: 1.2; font-weight: 700; text-align: right; transition: background .9s ease-out, color .9s ease-out">%{who}%</dd></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 38px"><dt style="font-size: 18px">Live music</dt><dd style="margin: 0; padding: 4px 10px; border-radius: 10px; background: %{musicBg}%; color: %{musicFg}%; font-size: 19px; line-height: 1.2; font-weight: 700; text-align: right; transition: background .9s ease-out, color .9s ease-out">%{music}%</dd></div>
+</dl>
+</section>
+<sc-if value="%{done}%" hint-placeholder-val="%{ false }%">
+<a href="#map" onClick="%{toMap}%" style="height: 62px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 21px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Done. See it on the map</a>
+<p style="margin: 0; font-size: 18px; line-height: 1.35; color: #3F6870">It clears itself tomorrow.</p>
+</sc-if>
+</div>
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 0 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #D3E9EA; background: #FFFFFF">
+<a href="#tonight" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #0B7A83; font-size: 19px; font-weight: 700; text-decoration: none">Tonight</a>
+<a href="#regulars" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">Regulars</a>
+<a href="#page" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">My page</a>
+</nav>
+</div></template>
+<template id="t-regulars"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+<svg width="390" height="40" viewBox="0 0 390 40" fill="none" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M0 1.5H390.59999999999997" stroke="#0B3A45" stroke-width="2"></path><path d="M2.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM23.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM11.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM23.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM19.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM5.7 11.4h3.5v10.6h-3.5ZM34.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M45.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM66.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM55.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM66.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM62.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM49.1 11.4h3.5v10.6h-3.5ZM77.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M88.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM110.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM98.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM110.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM106.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM92.5 11.4h3.5v10.6h-3.5ZM120.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M132.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM153.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM142.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM153.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM149.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM135.9 11.4h3.5v10.6h-3.5ZM164.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path><path d="M175.6 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM196.8 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM185.5 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM196.8 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM192.9 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM179.3 11.4h3.5v10.6h-3.5ZM207.7 11.4h3.5v10.6h-3.5Z" fill="#FF7A3D" fill-rule="evenodd"></path><path d="M219.0 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM240.2 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM228.9 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM240.2 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM236.3 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM222.7 11.4h3.5v10.6h-3.5ZM251.1 11.4h3.5v10.6h-3.5Z" fill="#DE1F68" fill-rule="evenodd"></path><path d="M262.4 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM283.6 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM272.3 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM283.6 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM279.7 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM266.1 11.4h3.5v10.6h-3.5ZM294.5 11.4h3.5v10.6h-3.5Z" fill="#FFB627" fill-rule="evenodd"></path><path d="M305.8 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM327.0 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM315.7 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM327.0 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM323.1 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM309.5 11.4h3.5v10.6h-3.5ZM337.9 11.4h3.5v10.6h-3.5Z" fill="#0B7A83" fill-rule="evenodd"></path><path d="M349.2 1.5h39.4V31.7q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0q-3.9 11.8 -7.9 0ZM370.4 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 22.4a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM359.1 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM370.4 11.1a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM366.5 16.7l2.4 -2.4 2.4 2.4 -2.4 2.4ZM352.9 11.4h3.5v10.6h-3.5ZM381.3 11.4h3.5v10.6h-3.5Z" fill="#2FA35B" fill-rule="evenodd"></path></svg>
+<div style="position: relative; padding: 54px 20px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 47px; line-height: 1; letter-spacing: -.01em">42 regulars</h1>
+<p style="margin: 8px 0 0; font-size: 19px; line-height: 1.4; color: #3F6870">They scan the card on your bar. You keep the list.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 5px; border-radius: 18px; background: #DDF6F4">
+<button type="button" onClick="%{showAll}%" aria-pressed="%{all}%" style="height: 54px; border: 0; border-radius: 14px; background: %{allBg}%; color: %{allFg}%; font: 700 19px Figtree, sans-serif; cursor: pointer">Everyone</button>
+<button type="button" onClick="%{showGone}%" aria-pressed="%{gone}%" style="height: 54px; border: 0; border-radius: 14px; background: %{goneBg}%; color: %{goneFg}%; font: 700 19px Figtree, sans-serif; cursor: pointer">Gone quiet</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="%{people}%" as="p" hint-placeholder-count="6">
+<li style="display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 79px; border-bottom: 1px solid #D3E9EA">
+<span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 50%; background: %{p.disc}%; color: %{p.ink}%; display: flex; align-items: center; justify-content: center; font-family: Sansita, sans-serif; font-weight: 800; font-size: 26px">%{p.initial}%</span>
+<div><p style="margin: 0; font-size: 21px; line-height: 1.2; font-weight: 700">%{p.name}%</p><p style="margin: 3px 0 0; font-size: 18px; line-height: 1.25; color: #3F6870">%{p.drink}%</p></div>
+<sc-if value="%{p.quiet}%" hint-placeholder-val="%{ false }%"><button type="button" onClick="%{p.invite}%" aria-pressed="%{p.sent}%" style="height: 52px; min-width: 96px; padding: 0 16px; border: 0; border-radius: 18px; background: %{p.btn}%; color: %{p.btnInk}%; font: 700 18px Figtree, sans-serif; cursor: pointer">%{p.label}%</button></sc-if>
+<sc-if value="%{p.here}%" hint-placeholder-val="%{ true }%"><p style="margin: 0; font-size: 18px; font-weight: 600; text-align: right">%{p.last}%</p></sc-if>
+</li>
+</sc-for>
+</ul>
+<sc-if value="%{gone}%" hint-placeholder-val="%{ false }%">
+<p style="margin: 0; font-size: 19px; line-height: 1.45; color: #3F6870">Not seen in a month. You pay for one drink, only if they show up.</p>
+</sc-if>
+</div>
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 0 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #D3E9EA; background: #FFFFFF">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">Tonight</a>
+<a href="#regulars" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #0B7A83; font-size: 19px; font-weight: 700; text-decoration: none">Regulars</a>
+<a href="#page" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">My page</a>
+</nav>
+</div></template>
+<template id="t-page"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+
+<section aria-label="What your guests see" style="position: relative; width: 390px; min-height: 336px; box-sizing: border-box; padding: 14px 20px 18px; background: %{ground}%; color: #FFFFFF; display: flex; flex-direction: column; transition: background .3s ease-out">
+<div style="height: 100px; margin-bottom: 10px; display: flex; align-items: center">
+<sc-if value="%{logo}%" hint-placeholder-val="%{ false }%"><div role="img" aria-label="%{name}%" style="box-sizing: border-box; width: %{tileW}%; height: 100px; border-radius: 18px; background-color: %{tile}%; background-image: %{logoCss}%; background-size: contain; background-repeat: no-repeat; background-position: %{logoPos}%; background-origin: content-box; padding: %{pad}%"></div></sc-if>
+<sc-if value="%{noLogo}%" hint-placeholder-val="%{ true }%"><p style="margin: 0; font-family: %{face}%; font-weight: %{weight}%; font-size: %{size}%; line-height: 1; color: %{accent}%; overflow-wrap: anywhere">%{name}%</p></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,.28); border-bottom: 1px solid rgba(255,255,255,.28)">
+<div><p style="margin: 0; font-size: 18px">Behind the bar</p><p style="margin: 4px 0 0; height: 28px; font-size: 22px; line-height: 28px; font-weight: 700">%{team}%</p></div>
+<div><p style="margin: 0; font-size: 18px">How busy</p><div style="margin-top: 4px; height: 28px; display: flex; align-items: center; gap: 8px"><svg width="28" height="30" viewBox="4 20 56 64" fill="none" aria-hidden="true"><path d="M18 38.500q7-3.600 14 0t14 0L32 57Z" fill="%{accent}%"></path><path d="M7 25h50L32 58ZM32 58v20M18 79h28" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></path></svg><span style="font-size: 22px; line-height: 28px; font-weight: 700">Filling up</span></div></div>
+</div>
+<p style="margin: 9px 0 10px; line-height: 1.25; font-size: 20px; font-weight: 600">%{tonight}%</p>
+<button type="button" onClick="%{checkIn}%" aria-pressed="%{inside}%" style="margin-top: auto; height: 62px; border: 2px solid %{accent}%; border-radius: 18px; background: %{btnBg}%; color: %{btnFg}%; font: 700 22px Figtree, sans-serif; cursor: pointer">%{btnText}%</button>
+</section>
+
+<section aria-label="Change the look" style="position: relative; box-sizing: border-box; padding: 18px 20px 18px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1; letter-spacing: -.01em">Put your name on it</h1>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px">
+<label style="display: contents"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Bar name</span><input type="text" value="%{typed}%" onChange="%{type}%" maxlength="22" placeholder="Bar name" style="min-width: 0; height: 58px; box-sizing: border-box; padding: 0 16px; border: 2px solid #6FA3A9; border-radius: 18px; background: #FFFFFF; color: #0B3A45; font: 600 20px Figtree, sans-serif"></label>
+<sc-if value="%{logo}%" hint-placeholder-val="%{ false }%"><button type="button" onClick="%{noMore}%" style="height: 58px; padding: 0 16px; border: 2px solid #6FA3A9; border-radius: 18px; background: #FFFFFF; color: #0B3A45; font: 700 18px Figtree, sans-serif; cursor: pointer">Remove logo</button></sc-if>
+<sc-if value="%{noLogo}%" hint-placeholder-val="%{ true }%"><label style="position: relative; height: 58px; box-sizing: border-box; padding: 0 16px; border: 2px solid #6FA3A9; border-radius: 18px; background: #FFFFFF; font-size: 18px; font-weight: 700; display: flex; align-items: center; cursor: pointer; overflow: hidden">Add logo<input type="file" accept="image/*" onChange="%{addLogo}%" aria-label="Add your logo" style="position: absolute; inset: 0; opacity: 0; cursor: pointer"></label></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="%{faces}%" as="f" hint-placeholder-count="3">
+<button type="button" onClick="%{f.pick}%" aria-pressed="%{f.on}%" style="height: 58px; border: 2px solid %{f.line}%; border-radius: 18px; background: %{f.bg}%; color: %{f.fg}%; font-family: %{f.face}%; font-weight: %{f.weight}%; font-size: %{f.size}%; line-height: 1; cursor: pointer">%{f.name}%</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+<sc-for list="%{colors}%" as="c" hint-placeholder-count="5">
+<button type="button" onClick="%{c.pick}%" aria-label="%{c.name}%" aria-pressed="%{c.on}%" style="height: 60px; padding: 0; border: 4px solid %{c.ring}%; border-radius: 18px; background: #FFFFFF; cursor: pointer; overflow: hidden; display: grid; grid-template-columns: 2fr 1fr"><span style="height: 52px; background: %{c.ground}%"></span><span style="height: 52px; background: %{c.accent}%"></span></button>
+</sc-for>
+</div>
+<a href="#map" onClick="%{toMap}%" style="height: 60px; flex: none; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 20px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">See my bar on the map</a>
+</section>
+
+<nav aria-label="Main" class="nav" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; box-sizing: border-box; padding: 0 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #D3E9EA; background: #FFFFFF">
+<a href="#tonight" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">Tonight</a>
+<a href="#regulars" style="display: flex; align-items: center; justify-content: center; color: #0B3A45; font-size: 19px; font-weight: 600; text-decoration: none">Regulars</a>
+<a href="#page" aria-current="page" style="display: flex; align-items: center; justify-content: center; color: #0B7A83; font-size: 19px; font-weight: 700; text-decoration: none">My page</a>
+</nav>
+</div></template>
+<template id="t-map"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: calc(470px * var(--m)); background: #3CCFCB; overflow: hidden">
+<svg width="390" height="470" preserveAspectRatio="none" viewBox="0 0 390 470" fill="none" role="img" aria-label="Simple map of the Vallarta coast with the bay on the left" style="position: absolute; left: 0; top: 0; height: 100%">
+<path d="M214 0C216 60 196 96 168 128c-28 30-40 52-36 88 4 42 26 62 24 104-2 44-34 66-46 150h280V0Z" fill="#CFEFC9"></path><path d="M352 0c-18 60 14 110-8 168s14 98-4 160 8 92-6 142h56V0Z" fill="#A3DB9F"></path>
+<path d="M214 0C216 60 196 96 168 128c-28 30-40 52-36 88 4 42 26 62 24 104-2 44-34 66-46 150" stroke="#FFE3A8" stroke-width="20"></path><path d="M202 0C204 58 186 90 159 121c-29 31-42 56-38 95 4 42 26 62 24 104-2 44-34 66-46 150" stroke="#FFFFFF" stroke-width="4"></path>
+<path d="M246 0c-4 56-50 84-56 136-4 48-14 74-6 122 6 38 18 66 8 112-6 30-20 58-24 100M322 0c-6 70-52 130-60 190s8 120-8 180-14 70-18 100M206 122l184-20M186 214l204-14M198 306l192 6M178 398l212 18" stroke="#FFFFFF" stroke-width="6"></path>
+
+</svg>
+<svg width="100" height="70" viewBox="16 262 100 70" fill="none" aria-hidden="true" style="position: absolute; left: 14px; top: calc(270px * var(--m))"><path transform="translate(66 284)" d="M-14 34C-8 24-5 16-5 6-14 1-34 2-46-18-30-25-9-20 0-8 9-20 30-25 46-18 34 2 14 1 5 6 5 16 8 24 14 34Z" fill="#0B3A45"></path><path d="M22 320q12-9 24 0t24 0 24 0" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path></svg>
+<h1 data-raw style="position: absolute; left: 20px; top: 20px; margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 39px; line-height: .95; letter-spacing: -.01em">Vallarta<br>Tonight</h1>
+<sc-for list="%{pins}%" as="p" hint-placeholder-count="8">
+<button type="button" onClick="%{p.pick}%" aria-label="%{p.name}%" aria-pressed="%{p.on}%" style="position: absolute; left: %{p.x}%; top: calc(%{p.y}% * var(--m)); width: 52px; height: 52px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><sc-if value="%{p.yours}%" hint-placeholder-val="%{ false }%"><span style="width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; background: %{p.fill}%; border: 3px dashed #DE1F68; color: %{p.plus}%; font-size: 26px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center">+</span></sc-if>
+<sc-if value="%{p.bar}%" hint-placeholder-val="%{ true }%"><span style="width: 52px; height: 52px; box-sizing: border-box; border-radius: 50%; border: %{p.ring}%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="36" height="38" viewBox="4 20 56 64" fill="none" aria-hidden="true"><path d="%{p.level}%" fill="#DE1F68"></path><path d="M7 25h50L32 58ZM32 58v20M18 79h28" stroke="#0B3A45" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"></path></svg></span></sc-if></button>
+</sc-for>
+<p style="position: absolute; left: 20px; top: 112px; margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600">Fuller glass,<br>busier bar</p>
+</div>
+
+<div style="position: relative; margin-top: calc(470px * var(--m)); min-height: 318px; box-sizing: border-box; padding: 14px 20px 18px; border-radius: 0; background: #FFFFFF; color: #0B3A45; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: 1.05fr 1.55fr .9fr; padding: 5px; border-radius: 18px; background: #DDF6F4">
+<sc-for list="%{areas}%" as="a" hint-placeholder-count="3">
+<button type="button" onClick="%{a.pick}%" aria-pressed="%{a.on}%" style="height: 50px; padding: 0; border: 0; border-radius: 14px; background: %{a.bg}%; color: %{a.fg}%; font: 700 17px Figtree, sans-serif; white-space: nowrap; cursor: pointer">%{a.name}%</button>
+</sc-for>
+</div>
+<sc-if value="%{photo}%" hint-placeholder-val="%{ true }%">
+<a href="#bar" onClick="%{see}%" style="position: relative; display: block; height: 236px; border-radius: 26px; overflow: hidden; color: #FFFFFF; text-decoration: none; background: #1B0E08">
+<sc-if value="%{isRey}%" hint-placeholder-val="%{ true }%"><img src="../img/rey-bar.jpg" alt="A red cocktail with mint on El Rey's wooden bar" style="position: absolute; left: 0; top: -128px; width: 350px; height: 469px; object-fit: cover"></sc-if>
+<sc-if value="%{isOffice}%" hint-placeholder-val="%{ false }%"><img src="../img/office-bar.jpg" alt="A martini on The Office's marble bar" style="position: absolute; left: 0; top: -138px; width: 350px; height: 468px; object-fit: cover"></sc-if>
+<span style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,4,.1) 0%, rgba(10,6,4,.12) 34%, rgba(10,6,4,.88) 94%)"></span>
+<span style="position: absolute; right: 14px; top: 14px; height: 42px; padding: 0 16px; border-radius: 21px; background: #FFFFFF; color: #0B3A45; font-size: 18px; font-weight: 700; display: flex; align-items: center">%{busy}%</span>
+<span style="position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px"><span style="display: flex; flex-direction: column; gap: 5px"><span data-raw style="font-family: Sansita, sans-serif; font-weight: 800; font-size: 36px; line-height: 1">%{name}%</span><span style="font-size: 19px; line-height: 1.25; font-weight: 600">%{tonight}%</span></span><span style="flex: none; width: 58px; height: 58px; border-radius: 50%; background: #DE1F68; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 9 9-9 9"></path></svg></span></span>
+</a>
+</sc-if>
+<sc-if value="%{plain}%" hint-placeholder-val="%{ true }%">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: -.01em">%{name}%</h2><p style="margin: 0; font-size: 19px; font-weight: 700; color: #0B7A83; white-space: nowrap">%{busy}%</p></div>
+<p style="margin: 0; font-size: 21px; line-height: 1.35; font-weight: 500">%{tonight}%</p>
+<sc-if value="%{offer}%" hint-placeholder-val="%{ true }%"><button type="button" onClick="%{claim}%" aria-pressed="%{claimed}%" style="margin-top: auto; height: 68px; border: 0; border-radius: 18px; background: %{claimBg}%; color: %{claimFg}%; font: 700 21px Figtree, sans-serif; cursor: pointer">%{claimText}%</button></sc-if>
+<p style="margin: %{noteTop}% 0 0; font-size: 18px; line-height: 1.35; color: #3F6870">%{claimNote}%</p>
+</div>
+</sc-if>
+<sc-if value="%{yours}%" hint-placeholder-val="%{ false }%">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 35px; line-height: 1; letter-spacing: -.01em">%{mine}%</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.4; font-weight: 500">Visitors scan one code and see who's open, who's busy and what's on.</p>
+<a href="https://wa.me/14254430398" style="margin-top: auto; height: 68px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 21px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">WhatsApp Peter to get on it</a>
+</div>
+</sc-if>
+</div>
+</div></template>
+<template id="t-bar"><div style="position: relative; width: 390px; min-height: calc(792px - var(--d)); box-sizing: border-box; display: flow-root; overflow: clip; background: #FFFFFF; color: #0B3A45; font-family: Figtree, system-ui, sans-serif">
+<div style="position: relative; height: 348px; overflow: hidden; background: #1B0E08">
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%"><img src="../img/rey-bar.jpg" alt="A red cocktail with mint on El Rey's wooden bar" style="position: absolute; left: 0; top: -150px; width: 390px; height: 523px; object-fit: cover"></sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%"><img src="../img/office-bar.jpg" alt="A martini on The Office's marble bar" style="position: absolute; left: 0; top: -96px; width: 390px; height: 522px; object-fit: cover"></sc-if>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,6,4,.35) 0%, rgba(10,6,4,0) 26%, rgba(10,6,4,.1) 48%, rgba(10,6,4,.82) 100%)"></div>
+<a href="#map" style="position: absolute; left: 16px; top: 16px; height: 48px; padding: 0 18px 0 12px; border-radius: 24px; background: #FFFFFF; color: #0B3A45; font-size: 19px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px"><svg width="20" height="20" viewBox="0 0 26 26" fill="none" stroke="#DE1F68" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 4-9 9 9 9"></path></svg>Map</a>
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%"><h1 style="position: absolute; left: 20px; bottom: 18px; margin: 0"><img src="../img/rey-logo.png" alt="El Rey Bar and Supper Club" style="display: block; width: 140px; height: auto"></h1></sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%"><h1 data-raw style="position: absolute; left: 20px; bottom: 16px; margin: 0; font-family: Allura, cursive; font-weight: 400; font-size: 62px; line-height: 1; color: #FFFFFF">The Office</h1></sc-if>
+<p style="position: absolute; right: 16px; %{pillAt}%; margin: 0; height: 48px; padding: 0 18px 0 12px; border-radius: 24px; background: #FFFFFF; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 8px"><svg width="26" height="29" viewBox="4 20 56 64" fill="none" aria-hidden="true"><path d="%{level}%" fill="#DE1F68"></path><path d="M7 25h50L32 58ZM32 58v20M18 79h28" stroke="#0B3A45" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></path></svg><span>%{busy}%</span></p>
+</div>
+<div style="padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px">
+<div><p style="margin: 0; font-size: 18px; color: #3F6870">Behind the bar</p><p style="margin: 3px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700">%{team}%</p></div>
+<div><p style="margin: 0; font-size: 18px; color: #3F6870">Open until</p><p style="margin: 3px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700">%{closes}%</p></div>
+</div>
+<div><p style="margin: 0; font-size: 18px; color: #3F6870">Tonight</p><p style="margin: 3px 0 0; font-size: 22px; line-height: 1.2; font-weight: 700">%{tonight}%</p></div>
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%"><a href="https://www.google.com/maps/search/?api=1&amp;query=El+Rey+Bar+%26+Supper+Club+Puerto+Vallarta" target="_blank" rel="noopener" style="height: 66px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Take me there</a></sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%"><a href="https://www.google.com/maps/search/?api=1&amp;query=The+Office+PV+Puerto+Vallarta" target="_blank" rel="noopener" style="height: 66px; border-radius: 18px; background: #DE1F68; color: #FFFFFF; font-size: 22px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">Take me there</a></sc-if>
+<sc-if value="%{rey}%" hint-placeholder-val="%{ true }%">
+<div><h2 style="margin: 0 0 12px; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1">New this month</h2>
+<ul style="list-style: none; margin: 0 -20px; padding: 0 20px 4px; display: flex; gap: 12px; overflow-x: auto">
+<li style="flex: none; width: 168px"><img src="../img/rey-negroni.jpg" alt="Negroni Navidad" style="display: block; width: 168px; height: 210px; border-radius: 22px; object-fit: cover; object-position: 22% 50%"><p style="margin: 8px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700">Negroni Navidad</p></li>
+<li style="flex: none; width: 168px"><img src="../img/rey-mistletoe.jpg" alt="Mistletoe Fizz" style="display: block; width: 168px; height: 210px; border-radius: 22px; object-fit: cover; object-position: 38% 50%"><p style="margin: 8px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700">Mistletoe Fizz</p></li>
+<li style="flex: none; width: 168px"><img src="../img/rey-terrys.jpg" alt="Terry's Nightcap" style="display: block; width: 168px; height: 210px; border-radius: 22px; object-fit: cover; object-position: 42% 50%"><p style="margin: 8px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700">Terry's Nightcap</p></li>
+<li style="flex: none; width: 168px"><img src="../img/rey-cranberry.jpg" alt="Spicy Cranberry Margarita" style="display: block; width: 168px; height: 210px; border-radius: 22px; object-fit: cover; object-position: 30% 50%"><p style="margin: 8px 0 0; font-size: 19px; line-height: 1.2; font-weight: 700">Spicy Cranberry Margarita</p></li>
+</ul></div>
+<div style="position: relative; height: 208px; border-radius: 26px; overflow: hidden; color: #FFFFFF">
+<img src="../img/rey-hour.jpg" alt="Amber cocktail in a tall ribbed glass at El Rey" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,18,22,0) 24%, rgba(8,18,22,.86) 92%)"></div>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 15px"><h2 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Happy hour, 3 to 6</h2><p style="margin: 6px 0 0; font-size: 20px; line-height: 1.25; font-weight: 600">Drinks from 80 pesos</p></div>
+</div>
+
+<div style="position: relative; height: 208px; border-radius: 26px; overflow: hidden; color: #FFFFFF">
+<img src="../img/rey-ribs.jpg" alt="Smoked ribs at El Rey" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,18,22,0) 24%, rgba(8,18,22,.86) 92%)"></div>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 15px"><h2 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Ribs, two for one</h2><p style="margin: 6px 0 0; font-size: 20px; line-height: 1.25; font-weight: 600">Every Thursday</p></div>
+</div>
+
+</sc-if>
+<sc-if value="%{office}%" hint-placeholder-val="%{ false }%">
+<div style="position: relative; height: 236px; border-radius: 26px; overflow: hidden; color: #FFFFFF">
+<img src="../img/office-bar.jpg" alt="Lit bottle shelves behind the bar at The Office" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%">
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,18,22,0) 24%, rgba(8,18,22,.86) 92%)"></div>
+<div style="position: absolute; left: 18px; right: 18px; bottom: 15px"><h2 style="margin: 0; font-family: Sansita, sans-serif; font-weight: 800; font-size: 32px; line-height: 1">Happy hour, 4 to 7</h2><p style="margin: 6px 0 0; font-size: 20px; line-height: 1.25; font-weight: 600">Beer and a tequila shot<br>120 pesos</p></div>
+</div>
+
+</sc-if>
+</div>
+</div></template>
+<script>
+class DCLogic{constructor(){this.props={}}setState(u){const n=typeof u==='function'?u(this.state):u;this.state={...this.state,...n};draw()}}
+let lang='en';try{lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('vtLang')||(/^es/i.test(navigator.language)?'es':'en')}catch(e){}
+if(lang!=='es')lang='en';globalThis.__lang=lang;
+const ES={"Your bartender quits. Who keeps your regulars?": "Se va tu bartender. ¿Y tus clientes?", "They leave with her.": "Se van con ella.", "She knew their names, their drinks and their numbers. You didn't.": "Ella sabía sus nombres, sus tragos y sus teléfonos. Tú no.", "She leaves. They stay.": "Ella se va. Ellos se quedan.", "They scan a card on your bar to join, so the list is yours.": "Escanean un código en tu barra. La lista es tuya.", "She quits": "Ella renuncia", "Now with Vallarta Tonight": "Ahora con Vallarta Tonight", "Show me how": "Enséñame cómo", "Replay": "Repetir", "A bar with a bartender and eight regulars": "Un bar con su bartender y ocho clientes", "The bartender has left and all eight regulars are still at the bar": "La bartender se fue y los ocho clientes siguen en el bar", "The bartender has left and the stools are empty": "La bartender se fue y los bancos están vacíos", "La Muestra, Tuesday": "La Muestra, martes", "Slow tonight?": "¿Noche floja?", "4 regulars in. 10 empty stools.": "4 clientes. 10 bancos vacíos.", "Fill the stools": "Llenar los bancos", "Last Tuesday's offer": "Oferta del martes pasado", "Example": "Ejemplo", "Example, nothing was sent": "Ejemplo, no se envió nada", "people walked in": "personas llegaron", "from one message": "por un solo mensaje", "Sent to 42. Counted at the bar.": "Enviado a 42. Contados en la barra.", "Back": "Volver", "Pick an offer": "Elige una oferta", "2x1 margaritas till 9": "Margaritas 2x1 hasta las 9", "Free mezcal with dinner": "Mezcal gratis con la cena", "Live music at 8, first beer free": "Música a las 8, 1ra cerveza gratis", "AI wrote it for you": "La IA lo escribió por ti", "Each regular gets it in their own language.": "Cada cliente lo recibe en su idioma.", "WhatsApp 42 regulars": "Mandar WhatsApp a 42", "Sent. Now watch the door.": "Enviado. Ahora mira la puerta.", "walked in": "llegaron", "with your offer": "con tu oferta", "They show the message, your bartender taps once. No guessing if it worked.": "Enseñan el mensaje y tu bartender lo marca con un toque. Así sabes si funcionó.", "Done": "Listo", "English": "Inglés", "Spanish": "Español", "Just talk": "Solo habla", "Update by voice note": "Actualizar con nota de voz", "Play the voice note": "Escuchar la nota de voz", "Tap play and watch. This sample has no sound.": "Dale play y mira. Este ejemplo no tiene sonido.", "Your page": "Tu página", "Live music": "Música en vivo", "Nothing yet": "Nada aún", "Band at 8": "Banda a las 8", "Done. See it on the map": "Listo. Verlo en el mapa", "It clears itself tomorrow.": "Mañana se borra solo.", "Live in EN + ES": "Publicada EN + ES", "Tonight: live band at 8, 2x1 margaritas till 9": "Hoy: banda a las 8, margaritas 2x1 hasta las 9", "Just updated: live band at 8, 2x1 margaritas till 9.": "Recién actualizado: banda a las 8 y margaritas 2x1 hasta las 9.", "Map": "Mapa", "Open until": "Abierto hasta", "11 pm": "las 11 pm", "Midnight": "Medianoche", "Saul and Bri": "Saul y Bri", "Jen and Isabel": "Jen e Isabel", "Take me there": "Llévame ahí", "Happy hour, 3 to 6": "Hora feliz, de 3 a 6", "Drinks from 80 pesos": "Tragos desde 80 pesos", "New this month": "Nuevos este mes", "Spicy Cranberry Margarita": "Margarita picante de arándano", "Ribs, two for one": "Costillas 2x1", "Every Thursday": "Todos los jueves", "Happy hour, 4 to 7": "Hora feliz, de 4 a 7", "Beer and a tequila shot": "Cerveza y shot de tequila", "Drinks from 80 pesos till 6": "Tragos desde 80 pesos hasta las 6", "Beer and tequila, 120 pesos till 7": "Cerveza y tequila, 120 pesos hasta las 7", "Main": "Principal", "Tonight": "Hoy", "Regulars": "Clientes", "My page": "Mi página", "42 regulars": "42 clientes", "They scan the card on your bar. You keep the list.": "Escanean el código de tu barra. La lista es tuya.", "Everyone": "Todos", "Gone quiet": "Ya no vienen", "Here now": "Está aquí", "Last night": "Anoche", "Sunday": "Domingo", "Saturday": "Sábado", "Friday": "Viernes", "Paloma, no salt": "Paloma sin sal", "Mezcal, neat": "Mezcal derecho", "Cold Pacífico": "Pacífico bien fría", "Dry martini": "Martini seco", "House red": "Tinto de la casa", "Send a drink": "Invitar trago", "Sent": "Enviado", "Not seen in a month. You pay for one drink, only if they show up.": "Un mes sin venir. Solo pagas el trago si regresan.", "What your guests see": "Lo que ven tus clientes", "Change the look": "Cambiar el diseño", "Behind the bar": "En la barra", "Your team": "Tu equipo", "How busy": "Ambiente", "Filling up": "Animado", "Quiet": "Tranquilo", "Packed": "Lleno", "Tonight: 2x1 margaritas till 9": "Hoy: margaritas 2x1 hasta las 9", "I'm here": "Ya llegué", "You're checked in": "¡Listo, ya llegaste!", "Put your name on it": "Ponle tu nombre", "Bar name": "Nombre del bar", "Your bar": "Tu bar", "Add logo": "Subir logo", "Add your logo": "Subir tu logo", "Remove logo": "Quitar logo", "Bay": "Bahía", "Bougainvillea": "Bugambilia", "Terracotta": "Terracota", "Palm": "Palma", "Classic": "Clásica", "Script": "Cursiva", "Bold": "Gruesa", "See my bar on the map": "Ver mi bar en el mapa", "Simple map of the Vallarta coast with the bay on the left": "Mapa sencillo de la costa de Vallarta con la bahía a la izquierda", "Fuller glass,": "Copa llena,", "busier bar": "bar lleno", "2x1 margaritas till 9. Bar seats open.": "Margaritas 2x1 hasta las 9. Hay lugar en la barra.", "Live trio at 8. Standing room only.": "Trío en vivo a las 8. Solo de pie.", "Oysters and cold beer. Plenty of room.": "Ostiones y cerveza fría. Hay mucho lugar.", "Two-for-one until 9 pm. Lázaro Cárdenas 247.": "2x1 hasta las 9 pm. Lázaro Cárdenas 247.", "Jazz and martinis from 6 pm. Púlpito 142.": "Jazz y martinis desde las 6 pm. Púlpito 142.", "Not signed up yet, so we can't show how busy it is.": "Todavía no está inscrito, así que no podemos mostrar qué tan lleno está.", "Drinks at the top of the lighthouse from 5:30 pm. No cover.": "Bebidas arriba del faro desde las 5:30 pm. Sin cover.", "Get a free welcome drink": "Quiero mi trago gratis", "Show this at the bar": "Enseña esto en la barra", "No app to install.": "Sin instalar nada.", "Full house, so no free drinks tonight.": "Casa llena. Hoy no hay tragos gratis.", "Your bar goes here": "Aquí va tu bar", "Visitors scan one code and see who's open, who's busy and what's on.": "Los turistas escanean un código y ven qué está abierto, qué está lleno y qué hay hoy.", "WhatsApp Peter to get on it": "WhatsApp a Peter"};
+const tr=s=>{if(lang==='en')return s;const k=s.trim().replace(/\s+/g,' ');if(!k)return s;let v=ES[k];if(v==null){const m=k.match(/^Good for tonight at (.+)\.$/);if(m)v='Válido hoy en '+(m[1])+'.'}return v==null?s:s.replace(s.trim(),()=>v)};
+const C={};
+C.pitch=(()=>{class Component extends DCLogic {
+state = { step: 'now', gone: false };
+componentWillUnmount() { clearTimeout(this.t); }
+renderVals() {
+const { step, gone } = this.state, kept = step === 'with';
+const seats = [[8, 196], [72, 196], [136, 196], [200, 196], [30, 296], [94, 296], [158, 296], [222, 296]];
+const blues = ['#1AA6A6', '#17979D', '#0A5F67', '#0B7A83', '#17979D', '#0A5F67', '#0B7A83', '#17979D'];
+const hair = ['#5B3A22', '#B8743A', '#E9EDEF', '#8A5A2E', '#E3E7ED', '#5B3A22', '#E9EDEF', '#0B3A45'];
+return {
+now: step === 'now', without: step === 'without', withIt: kept,
+scene: step === 'now' ? 'A bar with a bartender and eight regulars' : kept ? 'The bartender has left and all eight regulars are still at the bar' : 'The bartender has left and the stools are empty',
+herMove: gone ? 'translateX(270px)' : 'translateX(0px)',
+people: seats.map(([x, y], i) => ({ x: x + 'px', y: y + 'px', hair: hair[i], shirt: kept ? '#DE1F68' : blues[i], move: gone && !kept ? 'translateX(' + (370 - x) + 'px)' : 'translateX(0px)', wait: gone && !kept ? (0.25 + (7 - i) * 0.07).toFixed(2) + 's' : '0s' })),
+quit: () => this.setState({ step: 'without', gone: true }),
+again: () => { this.setState({ step: 'with', gone: false }); clearTimeout(this.t); this.t = setTimeout(() => this.setState({ gone: true }), 1500); },
+reset: () => { clearTimeout(this.t); this.setState({ step: 'now', gone: false }); }
+};
+}
+}
+
+return Component})();
+C.tonight=(()=>{class Component extends DCLogic {
+state = { view: 'home', offer: 0, lang: globalThis.__lang || 'en', count: 0 };
+componentWillUnmount() { clearInterval(this.t); }
+renderVals() {
+const s = this.state;
+const list = [
+{ name: '2x1 margaritas till 9', en: "Quiet one tonight, so the good stools are open. 2x1 margaritas till 9. Show this at the bar.", es: 'Hoy hay lugar en la barra. Margaritas 2x1 hasta las 9. Enseña este mensaje al llegar.' },
+{ name: 'Free mezcal with dinner', en: "Come eat with us tonight and the mezcal is on the house. Show this at the bar.", es: 'Ven a cenar hoy y el mezcal va por la casa. Enseña este mensaje en la barra.' },
+{ name: 'Live music at 8, first beer free', en: "Live music at 8 tonight, and we saved the noise for you. Show this at the bar for your first beer on us.", es: 'Hoy hay música en vivo a las 8. Enseña este mensaje en la barra y la primera cerveza va por la casa.' }
+];
+const on = ['#0B7A83', '#FFFFFF'], off = ['#FFFFFF', '#0B3A45'], inNow = 4 + (s.view === 'sent' ? s.count : 0);
+return {
+home: s.view === 'home', write: s.view === 'write', sent: s.view === 'sent', count: s.count,
+stools: Array.from({ length: 14 }, (_, i) => ({ c: i < 4 ? '#FFFFFF' : i < inNow ? '#DE1F68' : '#8FE4E1' })),
+offers: list.map((o, i) => ({ name: o.name, on: i === s.offer, bg: i === s.offer ? '#0B3A45' : '#FFFFFF', fg: i === s.offer ? '#FFFFFF' : '#0B3A45', line: i === s.offer ? '#0B3A45' : '#9CC4C8', pick: () => this.setState({ offer: i }) })),
+message: list[s.offer][s.lang], en: s.lang === 'en', es: s.lang === 'es',
+enBg: (s.lang === 'en' ? on : off)[0], enFg: (s.lang === 'en' ? on : off)[1], esBg: (s.lang === 'es' ? on : off)[0], esFg: (s.lang === 'es' ? on : off)[1],
+toEn: () => this.setState({ lang: 'en' }), toEs: () => this.setState({ lang: 'es' }),
+start: () => this.setState({ view: 'write' }),
+back: () => { clearInterval(this.t); this.setState({ view: 'home', count: 0 }); },
+send: () => { clearInterval(this.t); this.setState({ view: 'sent', count: 0 }); this.t = setInterval(() => this.setState((p) => { if (p.count >= 7) { clearInterval(this.t); return null; } return { count: p.count + 1 }; }), 900); }
+};
+}
+}
+
+return Component})();
+C.voice=(()=>{class Component extends DCLogic {
+state = { n: 0, on: false };
+componentWillUnmount() { clearInterval(this.t); }
+renderVals() {
+const es = globalThis.__lang === 'es', s = this.state;
+const words = (es ? 'Margaritas dos por uno hasta las nueve, Ana está en la barra, y banda en vivo a las ocho.' : "Two for one margaritas till nine, Ana's on the bar, and a live band at eight.").split(' ');
+const steps = 18, total = steps + 3, n = Math.min(s.n, total), shown = Math.min(words.length, Math.ceil(n / steps * words.length));
+const marks = [7, 11, 18];
+const hit = (i) => n > marks[i], fresh = (i) => n === marks[i] + 1 || n === marks[i] + 2;
+const val = (k, i, before, after) => ({ [k]: hit(i) ? after : before, [k + 'Bg']: fresh(i) ? '#FFD25E' : 'rgba(255,210,94,0)', [k + 'Fg']: fresh(i) ? '#0B3A45' : hit(i) ? '#FFFFFF' : '#A9D6D9' });
+const heights = [14, 24, 34, 20, 30, 42, 26, 16, 32, 44, 28, 18, 36, 24, 40, 22, 30, 14, 26, 38, 20, 32, 16, 24];
+if (n >= total) globalThis.__voice = true;
+return {
+...val('deal', 0, 'Nothing yet', '2x1 margaritas till 9'), ...val('who', 1, 'Nothing yet', 'Ana'), ...val('music', 2, 'Nothing yet', 'Band at 8'),
+say: n ? '\u201C' + words.slice(0, shown).join(' ') + (shown >= words.length ? '\u201D' : '') : 'Tap play and watch. This sample has no sound.', sayInk: n ? '#0B3A45' : '#3F6870',
+wave: heights.map((h, i) => ({ h: h + 'px', c: i / heights.length < n / steps ? '#DE1F68' : '#8CC9CC' })),
+icon: s.on ? 'M7 5h5v18H7ZM16 5h5v18h-5Z' : 'M9 4.5v19L24 14Z', done: n >= total, tag: n >= total ? 'Live in EN + ES' : 'Your page',
+toMap: () => { globalThis.__showBar = true; },
+play: () => {
+clearInterval(this.t);
+if (s.on) { this.setState({ on: false }); return; }
+if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ n: total, on: false }); return; }
+this.setState({ n: n >= total ? 0 : n, on: true });
+this.t = setInterval(() => this.setState((p) => { if (p.n + 1 >= total) clearInterval(this.t); return { n: p.n + 1, on: p.n + 1 < total }; }), 340);
+}
+};
+}
+}
+
+return Component})();
+C.regulars=(()=>{class Component extends DCLogic {
+state = { tab: 'all', sent: {} };
+renderVals() {
+const { tab, sent } = this.state, all = tab === 'all';
+const everyone = [['Diane', 'Paloma, no salt', 'Here now'], ['Rodrigo', 'Mezcal, neat', 'Here now'], ['Walt', 'Cold Pacífico', 'Last night'], ['Lupita', 'Dry martini', 'Sunday'], ['Greg', 'Old fashioned', 'Saturday'], ['Marisol', 'House red', 'Friday']];
+const quiet = [['Frank', 'Whiskey sour', ''], ['Susan', 'Margarita', ''], ['Héctor', 'Raicilla', '']];
+return {
+all, gone: !all,
+allBg: all ? '#0B7A83' : 'transparent', allFg: all ? '#FFFFFF' : '#0B3A45', goneBg: all ? 'transparent' : '#0B7A83', goneFg: all ? '#0B3A45' : '#FFFFFF',
+showAll: () => this.setState({ tab: 'all' }), showGone: () => this.setState({ tab: 'gone' }),
+people: (all ? everyone : quiet).map(([name, drink, last]) => ({ name, drink, last, initial: name[0], here: all, quiet: !all, sent: !!sent[name],
+disc: last === 'Here now' ? '#FFB627' : '#DDF6F4', ink: '#0B3A45', btn: sent[name] ? '#DDF6F4' : '#DE1F68', btnInk: sent[name] ? '#0B3A45' : '#FFFFFF', label: sent[name] ? 'Sent' : 'Send a drink',
+invite: () => this.setState((p) => ({ sent: { ...p.sent, [name]: true } })) }))
+};
+}
+}
+
+return Component})();
+C.page=(()=>{class Component extends DCLogic {
+state = { typed: 'La Muestra', color: 0, face: 0, inside: false, logo: '', solid: false };
+renderVals() {
+const s = this.state, name = s.typed.trim() || 'Your bar';
+const colors = [['Bay', '#0B6F78', '#FFD25E'], ['Bougainvillea', '#B3134F', '#FFE08A'], ['Terracotta', '#A63C1C', '#FFE3A8'], ['Palm', '#1C6B3C', '#FFD25E'], ['Midnight', '#14213D', '#FFC72C']];
+const faces = [['Classic', "'Bodoni Moda', serif", 500, 1, '21px'], ['Script', 'Allura, cursive', 400, 1.2, '29px'], ['Bold', 'Sansita, sans-serif', 900, .92, '21px']];
+const c = colors[s.color], f = faces[s.face], base = name.length > 15 ? 44 : name.length > 11 ? 52 : 64;
+return {
+team: globalThis.__voice ? 'Ana' : 'Your team', tonight: globalThis.__voice ? 'Tonight: live band at 8, 2x1 margaritas till 9' : 'Tonight: 2x1 margaritas till 9',
+name, typed: s.typed, logo: s.logo, noLogo: !s.logo, logoCss: s.logo ? 'url("' + s.logo + '")' : 'none', tile: s.solid ? '#FFFFFF' : 'transparent', tileW: s.solid ? '210px' : '350px', pad: s.solid ? '12px' : '0px', logoPos: s.solid ? 'center' : 'left center',
+noMore: () => this.setState({ logo: '' }), toMap: () => { globalThis.__myBar = true; const n = s.typed.trim(); globalThis.__barName = n === 'La Muestra' ? '' : n; },
+ground: c[1], accent: c[2], face: f[1], weight: f[2], size: Math.round(base * f[3]) + 'px',
+inside: s.inside, btnText: s.inside ? "You're checked in" : "I'm here", btnBg: s.inside ? 'transparent' : c[2], btnFg: s.inside ? '#FFFFFF' : '#0B3A45',
+checkIn: () => this.setState({ inside: !s.inside }),
+type: (e) => this.setState({ typed: e.target.value }),
+addLogo: (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 40; const x = k.getContext('2d'); x.drawImage(im, 0, 0, 40, 40); const d = x.getImageData(0, 0, 40, 40).data; let seen = 0, light = 0, clear = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 60) { clear++; continue; } seen++; light += (d[i] + d[i + 1] + d[i + 2]) / 3; } this.setState({ logo: r.result, solid: clear < 80 || light / Math.max(seen, 1) < 120 }); }; im.src = r.result; }; r.readAsDataURL(file); },
+colors: colors.map(([n, g, a], i) => ({ name: n, ground: g, accent: a, on: i === s.color, ring: i === s.color ? '#0B7A83' : '#FFFFFF', pick: () => this.setState({ color: i }) })),
+faces: faces.map(([n, face, weight, , size], i) => ({ name: n, face, weight, size, on: i === s.face, bg: i === s.face ? '#0B3A45' : '#FFFFFF', fg: i === s.face ? '#FFFFFF' : '#0B3A45', line: i === s.face ? '#0B3A45' : '#9CC4C8', pick: () => this.setState({ face: i }) }))
+};
+}
+}
+
+return Component})();
+C.map=(()=>{class Component extends DCLogic {
+state = { bar: globalThis.__myBar ? 3 : 1, claimed: {} };
+renderVals() {
+const s = this.state, words = ['Quiet', 'Filling up', 'Packed'];
+const bars = [
+{ name: 'La Muestra', area: 0, x: 206, y: 150, busy: 1, tonight: globalThis.__voice ? 'Just updated: live band at 8, 2x1 margaritas till 9.' : '2x1 margaritas till 9. Bar seats open.' },
+{ name: 'El Rey', area: 0, x: 292, y: 132, busy: 1, photo: 'rey', tonight: 'Drinks from 80 pesos till 6' },
+{ name: 'The Office', area: 0, x: 300, y: 222, busy: 1, photo: 'office', tonight: 'Beer and tequila, 120 pesos till 7' },
+{ name: 'Your bar', area: 0, x: 220, y: 232, yours: true },
+{ name: 'Mr. Flamingo', area: 1, x: 176, y: 346, fact: true, tonight: 'Two-for-one until 9 pm. Lázaro Cárdenas 247.' },
+{ name: 'Garbo Piano Bar', area: 1, x: 236, y: 388, fact: true, tonight: 'Jazz and martinis from 6 pm. Púlpito 142.' },
+{ name: 'El Faro', area: 2, x: 270, y: 44, fact: true, tonight: 'Drinks at the top of the lighthouse from 5:30 pm. No cover.' }
+];
+const b = bars[s.bar], done = !!s.claimed[s.bar];
+return {
+real: !b.yours, mine: globalThis.__barName || 'Your bar goes here', photo: !!b.photo, plain: !b.yours && !b.photo, isRey: b.photo === 'rey', isOffice: b.photo === 'office', see: () => { globalThis.__place = b.photo; }, yours: !!b.yours, name: b.name, tonight: b.tonight, busy: b.yours || b.fact ? '' : words[b.busy],
+pins: bars.map((p, i) => ({ name: p.name, x: p.x + 'px', y: p.y + 'px', on: i === s.bar, yours: !!p.yours, bar: !p.yours, ring: i === s.bar ? '4px solid #DE1F68' : '0 solid #FFFFFF', fill: i === s.bar ? '#DE1F68' : '#FFFFFF', plus: i === s.bar ? '#FFFFFF' : '#DE1F68', line: i === s.bar ? '#0B3A45' : '#FFFFFF', level: ['M24.8 47.5q3.6-2.6 7.2 0t7.2 0L32 57Z', 'M18 38.5q7-3.6 14 0t14 0L32 57Z', 'M10.5 28.5q10.7-4.5 21.5 0t21.5 0L32 57Z'][p.busy] || '', pick: () => { globalThis.__barName = ''; this.setState({ bar: i }); } })),
+areas: ['Versalles', 'Zona Romántica', 'Marina'].map((name, i) => ({ name, on: b.area === i, bg: b.area === i ? '#0B7A83' : 'transparent', fg: b.area === i ? '#FFFFFF' : '#0B3A45', pick: () => this.setState({ bar: i === 0 ? 1 : bars.findIndex((x) => x.area === i) }) })),
+claimed: done, claimText: done ? 'Show this at the bar' : 'Get a free welcome drink', claimBg: done ? '#0B3A45' : '#DE1F68', claimFg: '#FFFFFF',
+offer: !b.yours && !b.fact && b.busy < 2, noteTop: !b.yours && !b.fact && b.busy < 2 ? '0' : 'auto', claimNote: b.fact ? "Not signed up yet, so we can't show how busy it is." : b.busy === 2 ? 'Full house, so no free drinks tonight.' : done ? 'Good for tonight at ' + b.name + '.' : 'No app to install.',
+claim: () => this.setState({ claimed: { ...s.claimed, [s.bar]: true } })
+};
+}
+}
+
+return Component})();
+C.bar=(()=>{class Component extends DCLogic {
+renderVals() {
+const rey = globalThis.__place !== 'office';
+return {
+rey, office: !rey, busy: 'Filling up', team: rey ? 'Saul and Bri' : 'Jen and Isabel', closes: rey ? '11 pm' : 'Midnight', tonight: rey ? 'Drinks from 80 pesos till 6' : 'Beer and tequila, 120 pesos till 7', pillAt: rey ? 'bottom: 20px' : 'top: 16px',
+level: 'M18 38.5q7-3.6 14 0t14 0L32 57Z'
+};
+}
+}
+
+return Component})();
+
+const app=document.getElementById('app'),live={};let cur='';
+const get=(p,s)=>p.trim().split('.').reduce((o,k)=>o==null?o:o[k],s);
+const fill=(t,s)=>t.replace(/%\{(.+?)\}%/g,(_,p)=>{const v=get(p,s);return v==null?'':v});
+function build(n,s){
+  if(n.nodeType===3)return[document.createTextNode((n.parentElement&&n.parentElement.closest('[data-raw]')?x=>x:tr)(fill(n.data,s)))];
+  if(n.nodeType!==1)return[];
+  const tag=n.localName;
+  if(tag==='sc-for'){const as=n.getAttribute('as');return get(n.getAttribute('list').slice(2,-2),s).flatMap(v=>kids(n,{...s,[as]:v}))}
+  if(tag==='sc-if')return get(n.getAttribute('value').slice(2,-2),s)?kids(n,s):[];
+  const e=n.cloneNode(false);
+  for(const a of [...n.attributes]){
+    if(a.name==='onclick'||a.name==='onchange'){e.removeAttribute(a.name);e[a.name==='onclick'?'onclick':'oninput']=get(a.value.slice(2,-2),s)}
+    else if(a.name==='aria-label'||a.name==='alt'||a.name==='placeholder')e.setAttribute(a.name,tr(fill(a.value,s)));
+    else if(a.value.includes('%{')){const v=fill(a.value,s);e.setAttribute(a.name,v);if(a.name==='value')e.value=v}
+  }
+  e.append(...kids(n,s));return[e]
+}
+const kids=(n,s)=>[...n.childNodes].flatMap(c=>build(c,s));
+function morph(o,n){
+  if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
+  if(o.nodeType===3){if(o.data!==n.data)o.data=n.data;return}
+  for(const a of [...n.attributes])if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value);
+  o.onclick=n.onclick;o.oninput=n.oninput;
+  if(o.localName==='input'&&o.value!==n.value)o.value=n.value;
+  const a=[...o.childNodes],b=[...n.childNodes];
+  b.forEach((c,i)=>a[i]?morph(a[i],c):o.append(c));a.slice(b.length).forEach(c=>c.remove())
+}
+
+const wrap=document.getElementById('wrap'),lb=document.getElementById('lang');
+lb.onclick=()=>{lang=lang==='en'?'es':'en';globalThis.__lang=lang;try{localStorage.setItem('vtLang',lang)}catch(e){}if(live.tonight)live.tonight.state.lang=lang;draw()};
+function draw(){
+  if(!cur)return;document.documentElement.lang=lang;lb.textContent=lang==='en'?'ES':'EN';lb.setAttribute('aria-label',lang==='en'?'Cambiar a español':'Switch to English');
+  const x=build(document.getElementById('t-'+cur).content.firstElementChild,live[cur].renderVals())[0];
+  app.firstElementChild&&app.dataset.s===cur?morph(app.firstElementChild,x):app.replaceChildren(x);app.dataset.s=cur;app.className=x.querySelector('.nav')?'pad':''
+}
+function go(){const k=location.hash.slice(1);cur=C[k]?k:'pitch';if(cur==='map'&&globalThis.__myBar&&live.map)live.map.state.bar=3;if(cur!=='voice'&&live.voice){clearInterval(live.voice.t);live.voice.state.on=false}if(cur==='map'&&globalThis.__showBar&&live.map)live.map.state.bar=0;globalThis.__showBar=false;globalThis.__myBar&&setTimeout(()=>globalThis.__myBar=false);live[cur]=live[cur]||new C[cur]();draw();scrollTo(0,0)}
+let w=0;function fit(){const W=document.documentElement.clientWidth;if(W===w)return;w=W;const phone=W<=480,z=phone?W/390:1,h=phone?document.documentElement.clientHeight/z:844;
+  document.body.classList.toggle('phone',phone);wrap.style.zoom=z;wrap.style.setProperty('--d',Math.max(-90,844-h)+'px');wrap.style.setProperty('--m',Math.min(1,Math.max(.6,(h-52-342)/470)).toFixed(3))}
+addEventListener('resize',fit);addEventListener('hashchange',go);fit();go();
+</script>
+</body>
+</html>

@@ -88,3 +88,9 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 `/d/<token>` is each client's private dashboard (functions/d, functions/_lib/dash.js). It reads answered calls, quote requests and review texts from D1, plus work we log with the admin action `dash_log`. `dash_client` creates a client's link. `/d/sample-trial` and `/d/sample-month4` are made-up shops that refresh daily. The page itself is built by buildlive.py from the sample dashboard's styles into functions/_lib/dashpage.js.
 
 After adding a prospect preview site, run `sh tools/preview-redirects.sh` so the short link (`/<shop>/`) opens it too.
+
+## VALLARTA TONIGHT (vallartatonight.com)
+Peter's bar guide for Puerto Vallarta. Never put "Nitso" on it. Files are in `vallarta-tonight/`; a Cloudflare Worker named `vallarta-tonight` serves them on vallartatonight.com with its own robots.txt.
+- Public pages (22, English and Spanish) are generated. Edit `tools/vallarta/bars.py` (bars, hours, happy hours) or `pages.py` (wording), then run `python3 tools/vallarta/build.py`. Don't edit the built HTML.
+- Real bars only. An hour goes in when the bar says it or two listings agree; otherwise leave it blank. Update `CHECKED` and `LASTMOD` in `build.py` when hours are rechecked.
+- `vallarta-tonight/demo/` is the hand-kept sales demo. It stays noindex. Old links like `vallartatonight.com/#bar` forward to it.

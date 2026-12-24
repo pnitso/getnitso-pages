@@ -1,5 +1,6 @@
 // Vallarta Tonight: bars sign up on vallartatonight.com/for-bars/, Peter gets a phone alert, and his private page
 // getnitso.com/vt/<key> lists them plus one-tap WhatsApp messages to bars already on the site. Nothing here sends a message by itself.
+import { FACTS } from "./vtbars.js";
 export async function ensureVt(db) {
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS vt_signups (id INTEGER PRIMARY KEY AUTOINCREMENT, bar TEXT NOT NULL, person TEXT NOT NULL, phone TEXT NOT NULL, note TEXT, ref TEXT, lang TEXT, at INTEGER NOT NULL, UNIQUE(bar, phone))"),
@@ -30,9 +31,11 @@ export const BARS = [
   ["Centro", [["americana", "Americana Sports Bar & Grill", "3221081833", "en"], ["murphys", "Murphy’s Irish Pub", "3221130373"]]],
   ["Zona Romántica", [["access", "All Access Sports Bar", "3223652008", "en"], ["elixir", "Elixir", "3221519308"], ["daddy", "Nacho Daddy", "3226885566", "en"], ["players", "Players Sports Bar", "3222221800", "en"], ["playa", "Bar La Playa", "3221002272"], ["garbo", "Garbo Piano Bar", "3222235753"]]],
 ];
-export const message = (id, name, lang) => lang === "en"
-  ? `Hi, I'm Peter, I live in Versalles. I made a free guide to Vallarta's bars for tourists and ${name} is already on it. Could you check your hours and happy hour? It takes a minute and costs nothing: https://vallartatonight.com/for-bars/?bar=${id}`
-  : `Hola, soy Peter, vivo aquí en Versalles. Hice una guía gratis de los bares de Vallarta para turistas y ${name} ya aparece. ¿Me ayudas a confirmar tus horarios y happy hour? Toma un minuto y no cuesta nada: https://vallartatonight.com/es/para-bares/?bar=${id}`;
+const say = (id, l) => { const f = FACTS[l][id]; return f ? [f[2], f[3] && `happy hour ${f[3]}`].filter(Boolean).join(", ") : ""; };
+/** Peter reads it and presses send himself. They can just answer; the link is for anyone who'd rather type it in. */
+export const message = (id, name, lang) => { const now = say(id, lang === "en" ? "en" : "es"); return lang === "en"
+  ? `Hi, I'm Peter. I live in Versalles (my number is from the US). I made a free bar guide for visitors and ${name} is on it. ${now ? `Is this right: ${now}?` : "What are your hours, and do you have a happy hour?"} Just reply here and I'll update it, or do it yourself: https://vallartatonight.com/for-bars/?bar=${id}`
+  : `Hola, soy Peter. Vivo en Versalles (mi número es de Estados Unidos). Hice una guía gratis de bares para visitantes y ${name} ya aparece. ${now ? `¿Está bien este horario: ${now}?` : "¿Cuál es tu horario? ¿Tienes happy hour?"} Contéstame aquí y lo actualizo, o hazlo tú: https://vallartatonight.com/es/para-bares/?bar=${id}`; };
 const h = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export async function page(db) {
   await ensureVt(db);

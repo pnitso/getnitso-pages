@@ -91,6 +91,6 @@ After adding a prospect preview site, run `sh tools/preview-redirects.sh` so the
 
 ## VALLARTA TONIGHT (vallartatonight.com)
 Peter's bar guide for Puerto Vallarta. Never put "Nitso" on it. Files are in `vallarta-tonight/`; a Cloudflare Worker named `vallarta-tonight` serves them on vallartatonight.com with its own robots.txt.
-- Public pages (22, English and Spanish) are generated. Edit `tools/vallarta/bars.py` (bars, hours, happy hours) or `pages.py` (wording), then run `python3 tools/vallarta/build.py`. Don't edit the built HTML.
+- Public pages (28, English and Spanish) are generated. Edit `tools/vallarta/bars.py` (bars, hours, happy hours) or `pages.py` (wording), then run `python3 tools/vallarta/build.py`. Don't edit the built HTML.
 - Real bars only. An hour goes in when the bar says it or two listings agree; otherwise leave it blank. Update `CHECKED` and `LASTMOD` in `build.py` when hours are rechecked.
 - `vallarta-tonight/demo/` is the hand-kept sales demo. It stays noindex. Old links like `vallartatonight.com/#bar` forward to it.

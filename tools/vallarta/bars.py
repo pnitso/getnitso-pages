@@ -1,15 +1,15 @@
 # Every real bar on vallartatonight.com. Rule: an address or an hour goes in only if the bar says it itself or two separate listings agree.
 # If sources disagree, leave the hour out. Checked Dec 24, 2026.
 # id: (name, street address, area, type, what EN, what ES, hours EN, hours ES)
-ZR,VE,CE,MA,HZ='zr','ve','ce','ma','hz'
+ZR,VE,CE,MA,HZ,FL,D5='zr','ve','ce','ma','hz','fl','d5'
 B={
 'rey':('El Rey Bar & Supper Club','Lisboa 162A',VE,'BarOrPub','Smoked ribs and brisket, agave spirits, air conditioning inside and a poolside patio.','Costillas y brisket ahumados, destilados de agave, clima adentro y patio junto a la alberca.','Mon–Sat 3–11 pm','Lun–sáb 3–11 pm'),
 'office':('The Office PV','Francia 428-C',VE,'BarOrPub','Small cocktail bar with a long back shelf and a short walk to dinner.','Bar de coctelería chiquito, con buena barra y la cena a unos pasos.','From 4 pm','Desde las 4 pm'),
 '322':('Barra 322','Francia 428',VE,'BarOrPub','Quiet cocktail room next door to The Office. Jazz inside, a few seats on the sidewalk.','Coctelería tranquila junto a The Office. Jazz adentro y unas mesas en la banqueta.','',''),
 'coco':('Coco Machete','Yugoslavia 204-B',VE,'BarOrPub','Cocktails, mezcal and raicilla in a garden courtyard that also does wood-fired pizza.','Cocteles, mezcal y raicilla en un patio con jardín donde también hay pizza a la leña.','',''),
 'antidote':('Antidote','Roma 257',VE,'BarOrPub','Wine and beer bar with a French list.','Bar de vino y cerveza con toque francés.','',''),
-'reddoor':('The Red Door Bar','Hamburgo 156',VE,'BarOrPub','One of the newer cocktail bars in the neighborhood.','Una de las coctelerías más nuevas de la colonia.','',''),
-'sportspv':('The Sports Bar PV','Av. Fluvial Vallarta 185',VE,'BarOrPub','Nine screens and a full American and Mexican menu, on the Fluvial side of Versalles.','Nueve pantallas y menú completo americano y mexicano, del lado de Fluvial.','',''),
+'reddoor':('The Red Door Bar','Hamburgo 156-C',VE,'BarOrPub','Queer cocktail lounge, open to everyone. One of the newer bars in Versalles.','Coctelería queer, abierta a todos. De las más nuevas en Versalles.','',''),
+'sportspv':('The Sports Bar PV','Av. Fluvial Vallarta 185',FL,'BarOrPub','Nine screens and a full American and Mexican menu.','Nueve pantallas y menú completo americano y mexicano.','',''),
 'access':('All Access Sports Bar','Lázaro Cárdenas 175',ZR,'BarOrPub','Screens all over the room, next to Lázaro Cárdenas park.','Pantallas por todos lados, junto al parque Lázaro Cárdenas.','',''),
 'playa':('Bar La Playa','Lázaro Cárdenas 179',ZR,'BarOrPub','Mezcal and tequila drinks a short walk back from the sand.','Tragos de mezcal y tequila a unos pasos de la playa.','',''),
 'flamingo':('Mr. Flamingo','Lázaro Cárdenas 247',ZR,'BarOrPub','Open-air corner bar where the dancing spills into the street.','Bar abierto en la esquina; el baile se sale a la calle.','2 pm–3 am','2 pm–3 am'),
@@ -49,8 +49,28 @@ B={
 'faro':('El Faro Lighthouse Bar','Paseo de la Marina 245',MA,'BarOrPub','Round bar at the top of a 110-foot lighthouse. Drinks and popcorn, no kitchen, no cover.','Bar redondo arriba de un faro de 33 metros. Bebidas y palomitas, sin cocina ni cover.','5:30 pm–1:30 am','5:30 pm–1:30 am'),
 'torito':('El Torito','Quilla 112',MA,'BarOrPub','Ribs and satellite sports on the marina boardwalk.','Costillas y deportes por satélite en el malecón de la marina.','',''),
 'champions':('Champions Sports Bar','Paseo de la Marina Norte 435',MA,'BarOrPub','Big-screen sports bar inside the Marriott, recently renovated.','Bar deportivo con pantallas grandes dentro del Marriott, recién renovado.','',''),
-'strana':('STRANA','Hotel Zone',HZ,'NightClub','Large club outside the walkable center. Take a car.','Antro grande fuera del centro. Ve en coche.','Thu–Sat nights','Noches de jue a sáb'),
-'santa':('La Santa','Hotel Zone',HZ,'NightClub','Two dance floors, one electronic and one pop and rock.','Dos pistas: una electrónica y otra de pop y rock.','Thu–Sat, 10 pm–4 am','Jue–sáb, 10 pm–4 am'),
+'strana':('STRANA','Francisco Medina Ascencio 2125',HZ,'NightClub','Large club on the main boulevard. Dress up.','Antro grande sobre el bulevar. Ve bien vestido.','Thu–Sat nights','Noches de jue a sáb'),
+'santa':('La Santa','Francisco Medina Ascencio 2468',HZ,'NightClub','Two dance floors, one electronic and one pop and rock.','Dos pistas: una electrónica y otra de pop y rock.','Thu–Sat, 10 pm–4 am','Jue–sáb, 10 pm–4 am'),
+'chiro':('Chiro, Taberna de Costa','España 310',VE,'BarOrPub','Raicilla from up and down the Jalisco coast, neat or in cocktails, with ranch-style snacks.','Raicilla de toda la costa de Jalisco, sola o en coctel, con botanas de rancho.','Daily from 6 pm','Diario desde las 6 pm'),
+'cuentos':('Los Cuentos Taproom','Lucerna 131-A',VE,'BarOrPub','Puerto Vallarta craft beer on tap with Mexican food.','Cerveza artesanal de Vallarta de barril, con comida mexicana.','',''),
+'ko':('K.O. Sports Bar & Arcade','Viena 198-B',VE,'BarOrPub','Live sports and 80s and 90s arcade machines, free to play while you drink.','Deportes en vivo y maquinitas de los 80 y 90, gratis con tu consumo.','Wed–Mon 3–11 pm','Mié–lun 3–11 pm'),
+'tipsy':('The Tipsy Squirrel','Mérida 115-A',VE,'BarOrPub','Neighborhood bar and grill with six screens, a pool table and board games.','Bar de barrio con cocina, seis pantallas, billar y juegos de mesa.','Daily noon–10 pm','Diario 12–10 pm'),
+'vagab':('Vagabundas','Roma 172',VE,'BarOrPub','Tiny kitchen and bar serving Mexican and Chinese food.','Cocina y bar chiquito con comida mexicana y china.','Opens 3 pm, closed Sunday','Abre 3 pm, cierra domingo'),
+'whiskey':('Whiskey Kitchen','Francisco Villa 694',VE,'BarOrPub','Southern fried chicken, biscuits and a busy bar on the avenue that borders Versalles.','Pollo frito del sur, biscuits y barra animada, en la avenida que bordea Versalles.','',''),
+'brew':('Brewhaus Cervecería','Lago Hurón 113',FL,'BarOrPub','Local beer, wings and big fights, a block off Fluvial avenue.','Cerveza local, alitas y peleas en pantalla, a una cuadra de Av. Fluvial.','Daily from 3 pm','Diario desde las 3 pm'),
+'perreo':('Puerto Perreo','Av. Fluvial Vallarta 279',FL,'NightClub','Reggaetón bar. The name says it.','Bar de reguetón. El nombre lo dice todo.','',''),
+'yeo':('Yeo Sushi & Bar','Av. Fluvial Vallarta 260',FL,'BarOrPub','Sushi with a full bar and loud music, in Plaza San Marino.','Sushi, barra completa y música fuerte, en Plaza San Marino.','Daily 1–11 pm','Diario 1–11 pm'),
+'madalena':('La Madalena','Francisco Medina Ascencio 2125',HZ,'BarOrPub','Steaks, cocktails and house music, next door to STRANA.','Cortes, cocteles y música house, junto a STRANA.','Daily 1 pm–1 am','Diario 1 pm–1 am'),
+'chicabal':('Chicabal Sunset Club','Francisco Medina Ascencio 2485',HZ,'BarOrPub','Beach club with DJs and cabanas. Book ahead.','Club de playa con DJs y cabañas. Reserva antes.','Fri–Sun from 1 pm','Vie–dom desde la 1 pm'),
+'roma':('Cafe Roma','Francisco Medina Ascencio 1974',HZ,'BarOrPub','Old-school bar with karaoke and live bands some evenings.','Bar de los de antes, con karaoke y bandas algunas noches.','',''),
+'solar':('El Solar','Paraguay 1294',D5,'BarOrPub','Beach bar with your feet in the sand. Live music some nights.','Bar con los pies en la arena. Música en vivo algunas noches.','',''),
+'tasting':('El Tasting Room','Panamá 134',D5,'BarOrPub','Only Mexican spirits: tequila, mezcal and raicilla flights without booking.','Solo destilados mexicanos: catas de tequila, mezcal y raicilla sin reservar.','Wed–Sun 5 pm–1 am','Mié–dom 5 pm–1 am'),
+'gusto':('The Gusto Lounge','San Salvador 262',D5,'BarOrPub','Upstairs dive bar with graffiti on the walls. Kansas City Chiefs territory.','Bar en la planta alta, con grafiti en las paredes. Territorio de los Chiefs.','Opens at noon','Abre a las 12'),
+'don':("Captain Don’s",'Honduras 126',D5,'BarOrPub','Wings, pool, live music and sports.','Alitas, billar, música en vivo y deportes.','',''),
+'velvet':('The Velvet Bar & Grill','Brasilia 328',D5,'BarOrPub','Bar and grill away from the main streets.','Bar con parrilla, lejos de las calles principales.','',''),
+'americana':('Americana Sports Bar & Grill','Mina 178',CE,'BarOrPub','American sports bar half a block from the Malecón.','Bar deportivo americano a media cuadra del Malecón.','Opens 11 am','Abre 11 am'),
+'tiger':('Blind Tiger','Allende 103-B',CE,'BarOrPub','Cocktail bar with close to 200 bottles.','Coctelería con casi 200 botellas.','',''),
+'murphys':("Murphy’s Irish Pub",'Morelos 484',CE,'BarOrPub','Irish pub near the Malecón.','Pub irlandés cerca del Malecón.','',''),
 }
 # Happy hours: id: (days 1=Mon..7=Sun, start hour, end hour, deal EN, deal ES)
 ALL='1234567'; WK='12345'
@@ -68,7 +88,10 @@ HH={
 'cc':(ALL,16,21,'Front bar','En el bar del frente'),
 'playa':(ALL,18,19,'One hour, so be on time','Solo una hora: llega puntual'),
 'onyx':(ALL,18,21,'',''),
+'vagab':('12456',15,18,'Half off most drinks','Mitad de precio en casi todo'),
+'americana':(WK,14,17,'',''),
+'gusto':(ALL,12,22,'',''),
 }
 # Different start on some weekdays / in some months, for the 'On now' tag: id: 'days:hour' / 'first month-last month:hour'
 DAYS={'banana':'567:11'}; MONTHS={'apaches':'6-10:16'}
-AREA={ZR:('Zona Romántica','Zona Romántica'),VE:('Versalles','Versalles'),CE:('Centro and Malecón','Centro y Malecón'),MA:('Marina Vallarta','Marina Vallarta'),HZ:('Hotel Zone','Zona Hotelera')}
+AREA={ZR:('Zona Romántica','Zona Romántica'),VE:('Versalles','Versalles'),CE:('Centro and Malecón','Centro y Malecón'),MA:('Marina Vallarta','Marina Vallarta'),HZ:('Hotel Zone','Zona Hotelera'),FL:('Fluvial and Las Gaviotas','Fluvial y Las Gaviotas'),D5:('5 de Diciembre','5 de Diciembre')}

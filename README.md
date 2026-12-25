@@ -13,7 +13,7 @@ One-page summaries sent to prospects with their free preview site, served at get
 ## Free preview form
 - getnitso.com/free-preview/ : the public form (for ads). getnitso.com/free-preview/thanks/ : the "being built" page.
 - functions/api/preview.js : Cloudflare Pages Function. Creates a Close lead with status "Preview requested" (plus a contact with the mobile number and consent note). Needs the CLOSE_API_KEY secret set in Cloudflare (Pages > getnitso-pages > Settings > Variables and Secrets). The key is never stored in this repo.
-- functions/api/scan.js + functions/_lib/scan.js : the free shop scan (hidden page /scan-preview/). Needs DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD secrets in Cloudflare; without them it says it's switched off. Answers are kept in D1 for a week. Spending stops at DAY_CAP ($1 a day).
+- functions/api/scan.js + functions/_lib/scan.js : the free shop scan (top of the homepage; /scan-preview/ sends people there). Needs DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD secrets in Cloudflare; without them it says it's switched off. Answers are kept in D1 for a week. Spending stops at DAY_CAP ($1 a day).
 - An hourly scheduled task builds the site and prospect page for each "Preview requested" lead, sets it to "Preview ready" and drafts the text in Slack #leads-hot.
 
 ## Nitso sites (our own trade templates)

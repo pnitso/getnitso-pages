@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
       if (await spent(db) >= DAY_CAP - (b.soft === true ? .4 : .05)) // typing stops first, so real scans still run
         return J({ ok: false, reason: "cap" });
       const r = await dfs(env, "serp/google/maps/live/advanced", { keyword: q, location_code: 2840, language_code: "en", depth: 20 }, { guess: .002 });
+      if (r.code >= 40200 && r.code < 40300) return J({ ok: false, reason: "rest" }); // out of credit at DataForSEO
       if (r.code !== 20000 && r.code !== 40102) return J({ ok: false, reason: "upstream" });
       list = (r.result?.items || []).filter(i => i.type === "maps_search" && i.cid && i.title).slice(0, 4).map(shop);
       for (const s of list) await put(db, "s:" + s.cid, s);

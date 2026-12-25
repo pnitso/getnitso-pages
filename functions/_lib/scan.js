@@ -145,7 +145,7 @@ export async function demand(env, s) {
   if (await spent(env.REVIEWS_DB) > DAY_CAP - .1) return { n: 0 };
   const j = await dfsAll(env, { keywords: kw, location_name: `${s.city},${s.region},United States`, language_code: "en" });
   const top = j.sort((a, b) => (b.search_volume || 0) - (a.search_volume || 0))[0], out = { n: top?.search_volume || 0, word: top?.keyword || "", city: s.city };
-  await put(env.REVIEWS_DB, k, out, 60 * 864e5);
+  await put(env.REVIEWS_DB, k, out, j.length ? 60 * 864e5 : HOUR); // a failed lookup is only remembered for an hour
   return out;
 }
 async function dfsAll(env, task) { // search volume returns one result per keyword

@@ -10,7 +10,7 @@ const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
 const OPEN = new Set(["Potential", "Contacted"]);   // never anyone who's interested, said no, or is a client
 const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAIN: "America/Denver", PACIFIC: "America/Los_Angeles" };
-// Website shops (Business line = Websites, the same tag that fills "Call today – Websites") get their own preview site instead of the missed calls offer.
+// Website shops (Business line = Websites, the same tag that fills "Call today – Websites") get their own preview site instead of the scan and Master Plan.
 const LINE = "cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz", SITE_OPEN = new Set([...OPEN, "Opened Site (Warm)"]);
 export const isSite = l => [l["custom." + LINE], l.custom?.[LINE], l.custom?.["Business line"]].flat().includes("Websites") || !!siteLink(l);   // a lead with a preview link is a website shop even if the tag is missing
 export const siteLink = l => (/https:\/\/getnitso\.com\/[a-z0-9-]+\/site\//.exec(l.description || "") || [])[0] || null;
@@ -28,7 +28,6 @@ export const goRecord = l => { const city = (/ in ([^·|★]+?) ·/.exec(l.descr
 /** Each shop's own code, on the end of the links, so we can see who clicked. */
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 export function letter(call, lead, contact, code) {
-  const tag = code ? `?s=${code}` : "";
   const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|\bWA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
@@ -55,11 +54,11 @@ ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""}
 
 If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "he'd"} have called the next guy.
 
-Here's a free scan of ${shop}. It takes about 15 seconds and shows where you could be losing jobs on Google and on your website: https://getnitso.com/${code ? `?go=${code}` : ""}
+Missed calls aren't the only way shops lose jobs, so here's a free scan of yours. It takes about 15 seconds and checks your Google profile, reviews and website: https://getnitso.com/${code ? `?go=${code}` : ""}
 
-We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer/${tag}
+We can run all of it for you: missed calls answered, reviews, website and Google. Free for 14 days, then $397 a month. No contract. If you only want your missed calls answered, that's $149 a month.
 
-Want to try it?
+Want me to set it up?
 
 Peter
 Nitso AI

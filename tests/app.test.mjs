@@ -44,7 +44,7 @@ test("clicks: the email carries the shop's own code, one look counts once, scann
   assert.match(code, /^[a-z2-9]{6}$/);
   const l = V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "CENTRAL · Electrician" }, null, code);
   assert.match(V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "1 EASTERN · Electrician" }, null, code).subject, /at 10:28$/);
-  assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`https://getnitso.com/?go=${code}\n`));
+  assert.ok(l.text.includes(`https://getnitso.com/?go=${code}\n`));
   await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, shop, at, code) VALUES ('a','Bell Electric',1,?)").run(code);
   await P.ensurePush(db); const c = createECDH("prime256v1"); c.generateKeys(); db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(randomBytes(16)));
   let buzz = 0; const real = globalThis.fetch; globalThis.fetch = async () => { buzz++; return new Response("", { status: 201 }); };
@@ -74,7 +74,7 @@ test("Robert's app: best news per shop, only shops he called, and never what a s
   assert.deepEqual(out.map(o => [o.id, o.hot || null]), [["a", "Peter's on it"], ["b", "Call them again"], ["c", null]]); assert.ok(!JSON.stringify(out).includes("lie"));
   assert.deepEqual(R.tally([...mk("2026-12-23", 3), ...mk("2026-12-23", 1, "Contacted Co-owner")]), { calls: 4, people: 1, owners: 1 });
 });
-test("voicemail email: website shops get their own preview site, everyone else the missed calls offer", async () => {
+test("voicemail email: website shops get their own preview site, everyone else a free scan and the Master Plan", async () => {
   const V = await import(F + "_lib/vmail.js"), { ensureTables } = await import(F + "_lib/texting.js"), db = d1(), env = { REVIEWS_DB: db, CLOSE_API_KEY: "x" }; await ensureTables(db); await V.runVm(env);
   const now = Date.parse("2026-12-23T18:30:00Z"), L = (id, line, description, status_label = "Potential", name = "Shop " + id) => ({ id, name, description, status_label, custom: { "Business line": line }, contacts: [{ id: "c" + id, name, emails: [{ email: id + "@x.com" }] }] });
   const leads = { w: L("w", "Websites", "Electrician, Tacoma WA. No website. Site: https://getnitso.com/vets-electric-co/site/ | 158 reviews"), warm: L("warm", ["Websites"], "Plumber, Seattle WA. Site: https://getnitso.com/a-b/site/", "Opened Site (Warm)"), old: L("old", "Websites", "Plumber, Seattle WA. Preview site: https://designedsite.dev/old"), r: L("r", "Reviews", "1 EASTERN · Plumber. Page with their replies: https://getnitso.com/replies/?b=r-1"), no: L("no", "Websites", "Site: https://getnitso.com/n/site/", "Not Interested") };
@@ -83,5 +83,5 @@ test("voicemail email: website shops get their own preview site, everyone else t
   let d; try { d = await V.due(env, { now }); } finally { globalThis.fetch = real; }
   const by = Object.fromEntries(d.go.map(g => [g.lead.id, g])); assert.deepEqual(Object.keys(by).sort(), ["r", "w", "warm"]);
   assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|go=|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
-  assert.match(by.r.text, /\$149/); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
+  assert.match(by.r.text, /\$397 a month[\s\S]*\$149/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });

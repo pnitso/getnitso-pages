@@ -1,7 +1,7 @@
 // The free shop scan: what we look up, what it costs, and what counts as a weak link.
 // Data comes from DataForSEO. Two secrets in Cloudflare Pages: DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD.
 // Every answer is kept in D1, so the same shop isn't paid for twice in a week. DAY_CAP stops the spending for the day.
-export const DAY_CAP = 1;
+export const DAY_CAP = 5; // dollars. Peter raised it from 1 on Dec 25 2026
 const DFS = "https://api.dataforseo.com/v3/", WEEK = 7 * 864e5, HOUR = 36e5;
 
 export async function ensure(db) {

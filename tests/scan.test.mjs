@@ -32,7 +32,7 @@ test("a full scan, paid for once", async () => {
   assert.ok(Math.abs(await S.spent(w.env.REVIEWS_DB) - .09925) < 1e-9);
 });
 test("a form on the contact page counts", async () => { const w = world({ contact: '<form><input type="tel"></form>' }); await w.go({ q: "Fernhollow" }); const s = await w.go({ cid, part: "website" }); assert.ok(!s.finds.some(f => /no quote form/.test(f.t))); });
-test("the day's cap stops new scans", async () => { const w = world({ cost: { maps: .97 } }); await w.go({ q: "Fernhollow one" }); assert.equal((await w.go({ q: "Fernhollow two" })).reason, "cap"); assert.equal(w.calls.length, 1); });
+test("the day's cap stops new scans", async () => { const w = world({ cost: { maps: 4.97 } }); await w.go({ q: "Fernhollow one" }); assert.equal((await w.go({ q: "Fernhollow two" })).reason, "cap"); assert.equal(w.calls.length, 1); });
 test("only shops we looked up can be scanned", async () => { const w = world(); assert.equal((await w.go({ cid: "99999999", part: "website" })).reason, "gone"); assert.equal(w.calls.length, 0); });
 test("no guessing when we can't tell", () => {
   assert.deepEqual(S.readPage('<div id="root"></div><script>x</script>'), { tel: null, form: null, view: null });
@@ -47,7 +47,7 @@ test("a shared scan opens later, for free", async () => {
   w.env.REVIEWS_DB.raw.exec("DELETE FROM scan_cache WHERE k NOT LIKE 'share:%'");
   const v = await w.go({ share: a.id }); assert.equal(v.name, "Fernhollow Electric"); assert.equal(v.R.no, 2); assert.equal(v.W.sec, 9.4); assert.equal(v.D.n, 1900); assert.equal(w.calls.length, n);
   assert.equal((await w.go({ share: "nope" })).reason, "old"); });
-test("typing stops spending before real scans do", async () => { const w = world({ cost: { maps: .7 } }); assert.ok((await w.go({ q: "Fernhollow", soft: true })).ok); assert.equal((await w.go({ q: "Fernhollow E", soft: true })).reason, "cap"); assert.ok((await w.go({ q: "Fernhollow El" })).ok); });
+test("typing stops spending before real scans do", async () => { const w = world({ cost: { maps: 4.7 } }); assert.ok((await w.go({ q: "Fernhollow", soft: true })).ok); assert.equal((await w.go({ q: "Fernhollow E", soft: true })).reason, "cap"); assert.ok((await w.go({ q: "Fernhollow El" })).ok); });
 test("out of credit says so, and nothing bad is kept", async () => { const w = world(); const f = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes("dataforseo") ? Response.json({ cost: 0, tasks: [{ status_code: 40200 }] }) : f(u, o); assert.equal((await w.go({ q: "Fernhollow" })).reason, "rest"); globalThis.fetch = f; assert.equal((await w.go({ q: "Fernhollow" })).list.length, 1); });
 test("the email's scan link opens that shop, and asks when it isn't sure", async () => {
   const V = await import(new URL("../functions/_lib/vmail.js", import.meta.url).href);

@@ -1,0 +1,43 @@
+import { test } from "node:test"; import assert from "node:assert/strict"; import { DatabaseSync } from "node:sqlite";
+const A = await import(new URL("../functions/api/scan.js", import.meta.url).href), S = await import(new URL("../functions/_lib/scan.js", import.meta.url).href);
+const d1 = () => { const raw = new DatabaseSync(":memory:"); return { raw, prepare: q => { let a = []; const st = { bind: (...x) => (a = x, st), run: async () => raw.prepare(q).run(...a), first: async () => raw.prepare(q).get(...a) || null }; return st; } }; };
+const item = { type: "maps_search", cid: "1797269780994265452", title: "Fernhollow Electric", address: "1 Main St, Tacoma, WA", address_info: { city: "Tacoma", region: "Washington" }, rating: { value: 4.8, votes_count: 72 }, url: "https://fernhollow.example/", phone: "+12535550100", total_photos: 4, category: "Electrician", additional_categories: null, work_hours: { timetable: null }, is_claimed: true };
+const rev = (n, ans) => ({ rating: { value: 5 }, review_text: "Panel swap done in a day and they labeled every single breaker.", profile_name: "dale roberts", owner_answer: ans, n });
+const HOME = `<html><meta name="viewport" content="x"><body>${"We fix wires in Tacoma. ".repeat(40)}<a href="/contact-us">Contact</a></body></html>`;
+function world({ contact = "<p>" + "Call us any time. ".repeat(40) + "</p>", get = 20000, cost = {} } = {}) {
+  const calls = []; let polls = 0;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); calls.push([u, o.body && JSON.parse(o.body)[0]]);
+    const ok = (result, code = 20000, usd = 0, id) => Response.json({ cost: usd, tasks: [{ id, status_code: code, result }] });
+    if (u.includes("/maps/live")) return ok([{ items: [item, { type: "maps_paid_item", title: "Ad" }] }], 20000, cost.maps ?? .002);
+    if (u.includes("task_post")) return ok(null, 20100, .003, "t1");
+    if (u.includes("task_get")) return polls++ ? ok([{ items: [rev(1, "Thanks!"), rev(2, null), rev(3, null)] }], get) : ok(null, 40602);
+    if (u.includes("lighthouse")) return ok([{ audits: { "largest-contentful-paint": { numericValue: 9380 } } }], 20000, .00425);
+    if (u.includes("search_volume")) return ok([{ keyword: "electrician near me", search_volume: 1900 }, { keyword: "electrician", search_volume: 880 }], 20000, .09);
+    return new Response(u.includes("contact") ? contact : HOME, { headers: { "content-type": "text/html" } });
+  };
+  const env = { REVIEWS_DB: d1(), DATAFORSEO_LOGIN: "l", DATAFORSEO_PASSWORD: "p", AI: { run: async () => ({ response: "Thanks, Dale! Glad the labels help when you need them." }) } };
+  return { calls, env, go: async b => (await A.onRequestPost({ env, request: new Request("http://x", { method: "POST", body: JSON.stringify(b) }) })).json() };
+}
+const cid = item.cid;
+test("off without the key, and nothing is called", async () => { const w = world(); delete w.env.DATAFORSEO_LOGIN; assert.equal((await w.go({ q: "Fernhollow Tacoma" })).reason, "off"); assert.equal(w.calls.length, 0); });
+test("a full scan, paid for once", async () => {
+  const w = world(); const l = await w.go({ q: "Fernhollow Electric Tacoma" }); assert.equal(l.list.length, 1); assert.equal(l.list[0].cid, cid);
+  const p = await w.go({ cid, part: "profile" }); assert.equal(p.st, "w"); assert.deepEqual(p.finds.map(f => f.t), ["No hours listed", "Only 4 photos", "One category"]);
+  assert.equal((await w.go({ cid, part: "reviews" })).wait, true); assert.equal((await w.go({ cid, part: "reviews" })).wait, true);
+  const r = await w.go({ cid, part: "reviews" }); assert.equal(r.no, 2); assert.equal(r.n, 3); assert.equal(r.st, "x"); assert.equal(r.pick.who, "Dale R."); assert.match(r.pick.reply, /Dale/);
+  const s = await w.go({ cid, part: "website" }); assert.equal(s.sec, 9.4); assert.equal(s.st, "x"); assert.ok(s.finds.some(f => /no quote form/.test(f.t))); assert.ok(s.finds.some(f => /can't be tapped/.test(f.t)));
+  const d = await w.go({ cid, part: "demand" }); assert.deepEqual([d.n, d.word, d.city], [1900, "electrician near me", "Tacoma"]);
+  const n = w.calls.length; await w.go({ q: "fernhollow  electric tacoma" }); for (const part of ["reviews", "website", "demand"]) await w.go({ cid, part }); assert.equal(w.calls.length, n);
+  assert.ok(Math.abs(await S.spent(w.env.REVIEWS_DB) - .09925) < 1e-9);
+});
+test("a form on the contact page counts", async () => { const w = world({ contact: '<form><input type="tel"></form>' }); await w.go({ q: "Fernhollow" }); const s = await w.go({ cid, part: "website" }); assert.ok(!s.finds.some(f => /no quote form/.test(f.t))); });
+test("the day's cap stops new scans", async () => { const w = world({ cost: { maps: .97 } }); await w.go({ q: "Fernhollow one" }); assert.equal((await w.go({ q: "Fernhollow two" })).reason, "cap"); assert.equal(w.calls.length, 1); });
+test("only shops we looked up can be scanned", async () => { const w = world(); assert.equal((await w.go({ cid: "99999999", part: "website" })).reason, "gone"); assert.equal(w.calls.length, 0); });
+test("no guessing when we can't tell", () => {
+  assert.deepEqual(S.readPage('<div id="root"></div><script>x</script>'), { tel: null, form: null, view: null });
+  assert.equal(S.website({ kind: "blocked", sec: null }).st, "u");
+  assert.equal(S.reviews({ votes: 50, rating: 4.9 }, []).st, "u");
+  assert.equal(S.website({ kind: "none" }).st, "x");
+  assert.equal(S.profile({ ...S.shop({ ...item, work_hours: { timetable: { monday: [{}] } }, total_photos: 40, additional_categories: ["a"] }) }).st, "ok");
+});

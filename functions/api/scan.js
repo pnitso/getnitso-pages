@@ -1,0 +1,69 @@
+// The free shop scan. POST {q} finds the shop. POST {cid, part} checks one link: profile, reviews, website or demand.
+import { ensure, get, put, spent, dfs, shop, profile, reviews, website, checkSite, demand, DAY_CAP, HOUR } from "../_lib/scan.js";
+import { onRequestPost as writeReply } from "./reply.js";
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const PER_HOUR = 12;
+
+async function tooMany(env, request) {
+  if (!env.RL) return false;
+  const hour = Math.floor(Date.now() / HOUR);
+  try { return ((await env.RL.prepare("INSERT INTO hits (k, n, hour) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(`scan:${request.headers.get("cf-connecting-ip") || "?"}:${hour}`, hour).first())?.n || 0) > PER_HOUR; } catch { return true; }
+}
+
+export async function onRequestPost({ request, env }) {
+  let b; try { b = await request.json(); } catch { return J({ ok: false, reason: "bad" }, 400); }
+  if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return J({ ok: false, reason: "off" });
+  const db = env.REVIEWS_DB; await ensure(db);
+
+  if (b.q !== undefined) {
+    const q = String(b.q).replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+    if (q.length < 4) return J({ ok: false, reason: "short" });
+    if (/^\S*(site|intitle|inurl):/i.test(q)) return J({ ok: false, reason: "none" });
+    const k = "q:" + q.toLowerCase(); let list = await get(db, k);
+    if (!list) {
+      if (await tooMany(env, request)) return J({ ok: false, reason: "limit" }, 429);
+      if (await spent(db) >= DAY_CAP - .05) return J({ ok: false, reason: "cap" });
+      const r = await dfs(env, "serp/google/maps/live/advanced", { keyword: q, location_code: 2840, language_code: "en", depth: 20 }, { guess: .002 });
+      if (r.code !== 20000 && r.code !== 40102) return J({ ok: false, reason: "upstream" });
+      list = (r.result?.items || []).filter(i => i.type === "maps_search" && i.cid && i.title).slice(0, 4).map(shop);
+      for (const s of list) await put(db, "s:" + s.cid, s);
+      await put(db, k, list, list.length ? undefined : HOUR);
+    }
+    return J({ ok: true, list: list.map(s => ({ cid: s.cid, name: s.name, address: s.address || s.city, rating: s.rating, votes: s.votes })) });
+  }
+
+  const cid = String(b.cid || ""); if (!/^\d{5,25}$/.test(cid)) return J({ ok: false, reason: "bad" }, 400);
+  const s = await get(db, "s:" + cid); if (!s) return J({ ok: false, reason: "gone" });
+  if (b.part === "profile") return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) });
+  if (b.part === "demand") return J({ ok: true, ...await demand(env, s) });
+  if (b.part === "website") {
+    let w = await get(db, "w:" + cid);
+    if (!w) {
+      if (s.url && await spent(db) >= DAY_CAP) return J({ ok: true, ...website({ kind: "blocked" }) });
+      w = await checkSite(env, s); await put(db, "w:" + cid, w, w.kind === "ok" && w.sec || !s.url ? undefined : HOUR);
+    }
+    return J({ ok: true, ...website(w) });
+  }
+  if (b.part === "reviews") {
+    let v = await get(db, "r:" + cid); if (v) return J({ ok: true, ...v });
+    if (!s.votes) return J({ ok: true, ...reviews(s, []) });
+    let t = await get(db, "rt:" + cid);
+    if (!t) {
+      if (await spent(db) >= DAY_CAP) return J({ ok: true, ...reviews(s, []) });
+      const r = await dfs(env, "business_data/google/reviews/task_post", { cid, location_code: 2840, language_code: "en", depth: 20, sort_by: "newest", priority: 2 }, { guess: .003 });
+      if (!r.id || r.code !== 20100) return J({ ok: true, ...reviews(s, []) });
+      await put(db, "rt:" + cid, { id: r.id }, HOUR); return J({ ok: true, wait: true });
+    }
+    const r = await dfs(env, "business_data/google/reviews/task_get/" + t.id);
+    if (r.code === 40601 || r.code === 40602 || r.code === 0) return J({ ok: true, wait: true });
+    v = reviews(s, r.code === 20000 ? r.result?.items : []);
+    if (v.pick) try {
+      const a = await (await writeReply({ env: { AI: env.AI }, request: new Request("https://x/", { method: "POST", body: JSON.stringify({ review: v.pick.text, stars: v.pick.stars, reviewer: v.pick.first, business: s.name }) }) })).json();
+      v.pick.reply = a.ok && a.ai ? a.reply : ""; // no canned reply under "we wrote this for you"
+    } catch { v.pick.reply = ""; }
+    if (v.n) await put(db, "r:" + cid, v);
+    return J({ ok: true, ...v });
+  }
+  return J({ ok: false, reason: "bad" }, 400);
+}
+export const onRequest = () => J({ ok: false, reason: "method" }, 405);

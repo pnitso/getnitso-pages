@@ -2,6 +2,7 @@ User-agent: *
 Allow: /$
 Allow: /replies/$
 Allow: /replies/terms/
+Allow: /websites/
 Allow: /free-preview/
 Allow: /privacy/
 Allow: /terms/

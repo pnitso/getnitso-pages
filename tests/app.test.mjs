@@ -44,7 +44,7 @@ test("clicks: the email carries the shop's own code, one look counts once, scann
   assert.match(code, /^[a-z2-9]{6}$/);
   const l = V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "CENTRAL · Electrician" }, null, code);
   assert.match(V.letter({ user_id: "r", date_created: "2026-12-23T15:28:21Z", note: "voicemail" }, { name: "Bell Electric", description: "1 EASTERN · Electrician" }, null, code).subject, /at 10:28$/);
-  assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`fernhollow-electric/?s=${code}`));
+  assert.ok(l.text.includes(`https://getnitso.com/answer/?s=${code}`)); assert.ok(l.text.includes(`https://getnitso.com/?go=${code}\n`));
   await V.runVm(env); db.raw.prepare("INSERT INTO vm_emails (lead_id, shop, at, code) VALUES ('a','Bell Electric',1,?)").run(code);
   await P.ensurePush(db); const c = createECDH("prime256v1"); c.generateKeys(); db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(randomBytes(16)));
   let buzz = 0; const real = globalThis.fetch; globalThis.fetch = async () => { buzz++; return new Response("", { status: 201 }); };
@@ -82,6 +82,6 @@ test("voicemail email: website shops get their own preview site, everyone else t
     return Response.json(p.includes("/activity/call") ? { data: q.get("user_id").startsWith("user_04") ? Object.keys(leads).map(k => ({ id: "x" + k, user_id: q.get("user_id"), lead_id: k, contact_id: "c" + k, note: "voicemail", direction: "outbound", duration: 5, date_created: "2026-12-23T18:05:00Z" })) : [] } : p.includes("/activity/email") ? { data: [] } : leads[id]); };
   let d; try { d = await V.due(env, { now }); } finally { globalThis.fetch = real; }
   const by = Object.fromEntries(d.go.map(g => [g.lead.id, g])); assert.deepEqual(Object.keys(by).sort(), ["r", "w", "warm"]);
-  assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
+  assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|go=|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
   assert.match(by.r.text, /\$149/); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });

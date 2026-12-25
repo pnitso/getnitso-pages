@@ -15,6 +15,18 @@ export async function onRequestPost({ request, env }) {
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return J({ ok: false, reason: "off" });
   const db = env.REVIEWS_DB; await ensure(db);
 
+  // The link in the "got your voicemail" email (?go=their code). It finds that shop, and only calls it theirs if the website or phone matches.
+  if (b.go !== undefined) {
+    const k = "go:" + b.go, r = /^[a-z2-9]{6}$/.test(String(b.go)) ? await get(db, k) : null; if (!r) return J({ ok: false, reason: "old" });
+    if (r.cid && await get(db, "s:" + r.cid)) return J({ ok: true, cid: r.cid, name: r.name });
+    const f = await (await onRequestPost({ env, request: new Request("https://x/", { method: "POST", headers: request.headers, body: JSON.stringify({ q: r.q }) }) })).json();
+    for (const c of f.list || []) {
+      const s = await get(db, "s:" + c.cid); let h = ""; try { h = new URL(s.url).hostname.replace(/^www\./, ""); } catch {}
+      if ((r.host && h === r.host) || (r.phones || []).includes(String(s?.phone || "").replace(/\D/g, "").slice(-10))) { await put(db, k, { ...r, cid: c.cid }, 180 * 864e5); return J({ ok: true, cid: c.cid, name: s.name }); }
+    }
+    return J({ ok: true, q: r.q });
+  }
+
   if (b.q !== undefined) {
     const q = String(b.q).replace(/[\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
     if (q.length < 4) return J({ ok: false, reason: "short" });

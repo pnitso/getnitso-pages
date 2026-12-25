@@ -49,3 +49,10 @@ test("a shared scan opens later, for free", async () => {
   assert.equal((await w.go({ share: "nope" })).reason, "old"); });
 test("typing stops spending before real scans do", async () => { const w = world({ cost: { maps: .7 } }); assert.ok((await w.go({ q: "Fernhollow", soft: true })).ok); assert.equal((await w.go({ q: "Fernhollow E", soft: true })).reason, "cap"); assert.ok((await w.go({ q: "Fernhollow El" })).ok); });
 test("out of credit says so, and nothing bad is kept", async () => { const w = world(); const f = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes("dataforseo") ? Response.json({ cost: 0, tasks: [{ status_code: 40200 }] }) : f(u, o); assert.equal((await w.go({ q: "Fernhollow" })).reason, "rest"); globalThis.fetch = f; assert.equal((await w.go({ q: "Fernhollow" })).list.length, 1); });
+test("the email's scan link opens that shop, and asks when it isn't sure", async () => {
+  const V = await import(new URL("../functions/_lib/vmail.js", import.meta.url).href);
+  const lead = { name: "Fernhollow Electric, LLC", url: "http://www.fernhollow.example/x", description: "PACIFIC · Electrician in Tacoma · 4.8★ (72 Google reviews)", contacts: [{ phones: [{ phone: "+1 253 555 0100" }] }] }, g = V.goRecord(lead);
+  assert.deepEqual(g, { name: "Fernhollow Electric", q: "Fernhollow Electric Tacoma", host: "fernhollow.example", phones: ["2535550100"] }); assert.equal(V.goRecord({ name: "K & A Electric", description: "1 EASTERN · Electrician in LaFayette, GA · 5★" }).q, "K & A Electric LaFayette, GA");
+  const w = world(), db = w.env.REVIEWS_DB; await S.ensure(db); await S.put(db, "go:abc234", g); await S.put(db, "go:abc235", { ...g, host: "other.example", phones: [] });
+  assert.equal((await w.go({ go: "abc234" })).cid, cid); const n = w.calls.length; assert.equal((await w.go({ go: "abc234" })).cid, cid); assert.equal(w.calls.length, n);
+  const x = await w.go({ go: "abc235" }); assert.equal(x.cid, undefined); assert.equal(x.q, "Fernhollow Electric Tacoma"); assert.equal((await w.go({ go: "zzzzzz" })).reason, "old"); });

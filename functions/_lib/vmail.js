@@ -4,6 +4,7 @@
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
 import { API, auth, ensureTables } from "./texting.js";
+import { ensure as ensureScan, put } from "./scan.js";
 
 const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
@@ -19,6 +20,10 @@ const HUMAN = /\b(talked|spoke|spoken|owner|manager|rep|receptionist|not interes
 export const isVoicemail = c => c.direction === "outbound" && /\b(v[a-z]{2,6}[ -]?m(ai|ia|a|i)l+s?|vm|mail ?box)\b/i.test(c.note || "") && !HUMAN.test(c.note || "");
 const shopName = n => String(n || "").replace(/,?\s*\b(llc|l\.l\.c\.|inc|inc\.|corp|corporation|co|company|ltd)\b\.?/gi, "").replace(/\s+/g, " ").replace(/[\s,.-]+$/, "").trim();
 const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|office|admin|info|team|@|\d/i.test(s)) return ""; return /^(mr|mrs|ms)\.?\s/i.test(s) ? s : s.split(/\s+/)[0]; };
+
+/** What the scan link needs to find this shop: its name and city to search, its website and phones to be sure it's the right one. */
+export const goRecord = l => { const city = (/ in ([^·|★]+?) ·/.exec(l.description || "") || [])[1] || l.addresses?.[0]?.city || ""; let host = ""; try { host = new URL(l.url || "").hostname.replace(/^www\./, ""); } catch {}
+  return { name: shopName(l.name), q: `${shopName(l.name)} ${city}`.trim(), host, phones: (l.contacts || []).flatMap(c => c.phones || []).map(p => String(p.phone || "").replace(/\D/g, "").slice(-10)).filter(p => p.length === 10) }; };
 
 /** Each shop's own code, on the end of the links, so we can see who clicked. */
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
@@ -50,9 +55,9 @@ ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""}
 
 If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "he'd"} have called the next guy.
 
-We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer/${tag}
+Here's a free scan of ${shop}. It takes about 15 seconds and shows where you could be losing jobs on Google and on your website: https://getnitso.com/${code ? `?go=${code}` : ""}
 
-Every call shows up on your own live dashboard. Here's a sample one: https://getnitso.com/dashboard-preview/fernhollow-electric/${tag}
+We answer the calls you can't get to and text you the job. Free for 14 days, then $149 a month: https://getnitso.com/answer/${tag}
 
 Want to try it?
 
@@ -76,7 +81,7 @@ export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {
     if (!isVoicemail(c)) continue;
     if (now - Date.parse(c.date_created) - (c.duration || 0) * 1000 < wait) { skip.push([c.lead_id, "too soon"]); continue; }
     if (await env.REVIEWS_DB.prepare("SELECT 1 FROM vm_emails WHERE lead_id=? AND mode='live'").bind(c.lead_id).first()) { skip.push([c.lead_id, "already emailed"]); continue; }
-    const lead = await get(env, `/lead/${c.lead_id}/?_fields=id,name,description,status_label,contacts,custom`), why = s => skip.push([lead.name, s]);
+    const lead = await get(env, `/lead/${c.lead_id}/?_fields=id,name,description,status_label,contacts,custom,url,addresses`), why = s => skip.push([lead.name, s]);
     const site = isSite(lead); if (site && !siteLink(lead)) { why("no preview site on the lead"); continue; }
     if (!(site ? SITE_OPEN : OPEN).has(lead.status_label)) { why("status is " + lead.status_label); continue; }
     if (/email not confirmed/i.test(lead.description || "")) { why("email not confirmed"); continue; }
@@ -109,6 +114,7 @@ export async function runVm(env, { now = Date.now() } = {}) {
   for (const g of go.slice(0, Math.max(0, MAX_DAY - n))) {
     // Written down first, so no shop can ever get it twice.
     if (!(await db.prepare("INSERT OR IGNORE INTO vm_emails (lead_id, call_id, shop, email, subject, mode, at, code) VALUES (?,?,?,?,?,'live',?,?)").bind(g.lead.id, g.call.id, g.lead.name, g.email, g.subject, now, g.code).run()).meta?.changes) continue;
+    if (!isSite(g.lead)) try { await ensureScan(db); await put(db, "go:" + g.code, goRecord(g.lead), 180 * 24 * HOUR); } catch (e) { console.log("go", String(e)); }
     const r = await sendMail(env, { lead_id: g.lead.id, contact_id: g.contact.id, to: g.email, subject: g.subject, text: g.text }).catch(e => ({ ok: false, detail: String(e) }));
     await db.prepare("UPDATE vm_emails SET ok=?, detail=? WHERE lead_id=?").bind(r.ok ? 1 : 0, r.ok ? null : r.detail, g.lead.id).run(); if (r.ok) sent++;
   }

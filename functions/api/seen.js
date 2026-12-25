@@ -2,7 +2,7 @@
 // The page itself reports it, so mail scanners that only fetch the link don't count. Nothing about the visitor is kept.
 import { push } from "../_lib/push.js";
 import { ensureLooks } from "../_lib/cold.js";
-const PAGES = { answer: "the missed calls page", dashboard: "the sample dashboard" }, HALF = 1800000, QUIET = 12 * 3600000;
+const PAGES = { answer: "the missed calls page", dashboard: "the sample dashboard", scan: "their shop scan" }, HALF = 1800000, QUIET = 12 * 3600000;
 const ok = () => new Response(null, { status: 204 });
 export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return ok(); }

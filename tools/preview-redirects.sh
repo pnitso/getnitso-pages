@@ -4,4 +4,4 @@
 sed -i '/^# preview short links/,$d' _redirects
 echo '# preview short links, then the * rules (both written by tools/preview-redirects.sh, so add other rules above this line)' >> _redirects
 for f in */site/index.html; do d=${f%/site/index.html}; [ -f "$d/index.html" ] || printf '/%s /%s/site/ 302\n/%s/ /%s/site/ 302\n' "$d" "$d" "$d" "$d" >> _redirects; done
-printf '/.claude/* /404 302\n/tools/* /404 302\n/tests/* /404 302\n/_template/* /404 302\n' >> _redirects
+printf '/.claude/* /404 302\n/tools/* /404 302\n/tests/* /404 302\n/evals/* /404 302\n/_template/* /404 302\n' >> _redirects

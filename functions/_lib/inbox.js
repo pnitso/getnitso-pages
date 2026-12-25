@@ -40,11 +40,16 @@ export function ownWords(body) {
 }
 
 const STOP = /\b(unsubscribe|opt(ing)? (me |us )?out|(remove|delete) (me\b|us\b|(my|our|this) (e-?mail|address|name|number|info))|take (me|us|this|my|our)[^.\n]{0,30} off|not interested|no interest|no,? thank(s| you)|(do not|don't|dont|quit|stop) (email|e-mail|contact|message|messag|send|spam|bother)\w*|leave (me|us) alone|lose (my|our|this) (email|address|number))\b/i;
-// A yes counts only when every word in the first line is on this list, so "yes, we answer our own" goes to Peter.
-const OKAY = new Set("yes yeah yep yup ya sure thing ok okay absolutely definitely of course please pls do go ahead for it let's sounds great good nice awesome perfect cool fine wonderful that that'd works would be send them both over on to me us my our way the a replies reply second one other rest i'd we'd i we love like see take look i'm we're interested hi hello hey peter thanks so very much appreciate appreciated yea yess yessir sir ma'am em 'em lets thx ty alright all right shoot".split(" "));
-// Whole answers that mean yes but whose words are too loose to allow in general ("why not call me" is not a yes).
-const SHORT = /^((yes |yeah |sure |ok )?why not|k|bet|si|fire away|let me see (it|them)|(yes |sure )?please and thanks)$/;
-const YES = /\b(yes|yess|yessir|yea|yeah|alright|all right|yep|yup|ya|sure|ok|okay|absolutely|definitely|of course|please|go ahead|go for it|do it|sounds (good|great)|works|(would|that'd) be|send|(i'd|we'd|would) (love|like)|love to see|let'?s see|shoot (it|them|'?em)|interested|take a look)\b/;
+// A yes counts only when the whole first line is built from these phrases, so "yes, we answer our own" and "yeah we're good" go to Peter.
+// Add whole phrases, never loose words: "we", "do" and "good" can be put together into a no.
+const THEM = "(?:(?:it|them|em|'em|that)(?: both)?|both(?: replies)?|(?:the |both )?(?:replies|reply|rest)|the (?:other|second)(?: (?:one|reply))?)", NICE = "(?:great|nice|awesome|perfect|cool|fine|wonderful)";
+const YES = `yes+|yea|yeah|yep|yup|ya|yessir|yes (?:i do|i would|we would)|k|bet|si|(?:for )?sure(?: thing)?|ok|okay|alright|all right|absolutely|definitely|of course|why not|fire away|(?:${THEM} )?please(?: do)?|pls|go ahead|go for it|(?:let'?s )?do it|(?:(?:all )?good )?send(?: me| us)?(?: ${THEM})?(?: over| on)?(?: ${THEM})?(?: to me| to us| my way| our way)?|shoot ${THEM}(?: over)?(?: to me| to us| my way| our way)?|let(?:'?s| me| us) (?:see ${THEM}|take a look)|let'?s see|(?:(?:i'd|we'd|i would|we would|would) )?love to(?: see ${THEM}| take a look)?|(?:i'd|we'd|i would|we would|would) (?:love|like) (?:${THEM}|to(?: see(?: ${THEM})?| take a look)?)|(?:i'm |we're )?(?:very )?interested|(?:that )?sounds (?:good|${NICE})(?: to me| to us)?|(?:that )?works(?: for me| for us)?|(?:that would |that'd |would )be (?:good|${NICE}|appreciated)|👍`;
+const POLITE = `hi|hello|hey|peter|sir|ma'am|(?:and )?(?:thanks|thx|ty)(?: so much| very much)?|(?:i |we )?appreciate it|much appreciated|${NICE}`;
+const YES_LINE = new RegExp(`^(?:(?:${POLITE}) )*(?:${YES}) (?:(?:${YES}|${POLITE}) )*$`, "u");
+// Below the yes, only names, phones and links (or another yes). Ordinary lowercase words are a sentence, and the words in
+// DOUBT are never a signature even in capitals ("HANDLED IN HOUSE", "Nope"), so Peter reads both.
+const SENTENCE = /(?<![\p{L}'])(?!(?:and|of|the|cell|office|phone|direct|owner|licensed|insured|bonded)\b)\p{Ll}|\p{Emoji_Presentation}/u;
+const DOUBT = /\b(maybe|perhaps|later|wait|hold|soon|someday|eventually|tomorrow|next|nothing|none|nope|nah|nada|negative|nevermind|nvm|pass|good|all set|kidding|joking|jk|lol|haha|whatever|anyway|anyways|bye|goodbye|remove|unsub\w*|delete|cancel|quit|end|cease|decline\w*|ignore\w*|block\w*|report\w*|spam\w*|scam\w*|junk|enough|forget|wrong|busy|retired|closed|sold|covered|handled|done|taken|got|have|has|had|am|is|are|was|it|it's|its|this|that|in|on|to|too|for|from|with|my|our|us|me|your|do|does|did|doing|just|under|lawyer|attorney)\b/i;
 const TALKS = /\?|\b(but|not|no|never|price|pricing|cost|how|what|when|who|why|which|where|call me|stop|if|only|already|unless|i|we|you|don't|can't)\b/i;
 const AWAY = /\b(out of (the )?office|automatic reply|auto-?reply|on vacation|away from (my|the)|will be (closed|returning)|no longer (with|works|employed)|office (is|will be) closed|limited access to (my )?e-?mail|we have received your)\b/i;
 const BOUNCE = /mailer-daemon|postmaster|no-?reply|do-?not-?reply/i;
@@ -57,10 +62,12 @@ export function classify(said, { from = "", auto = 0, subject = "" } = {}) {
   if (/^(stop|no|nope|nah|pass|remove|stop please|please stop)$/.test(bare) || STOP.test(t)) return "stop";
   if (/^(later|maybe later|not (right )?now|not at this time|check back later|try (me )?later)\b/.test(bare) && !t.includes("?")) return "later";
   if (/\b(how much|price|pricing|cost|costs|rate|rates|charge|fee|fees)\b/i.test(core)) return "price";
-  const [first, ...others] = t.split("\n"), w = first.toLowerCase().replace(/\bthank you\b/g, "thanks").replace(/\bwe are\b/g, "we're").replace(/\bi am\b/g, "i'm").replace(/\bid (like|love)\b/g, "i'd $1").replace(/[^a-z' ]+/g, " ").trim().split(/\s+/), sig = others.join("\n").replace(/\b(thanks|thank you)( so much| very much)?\b/gi, "");
-  const thumb = /^\s*(\u{1F44D}[\u{1F3FB}-\u{1F3FF}]?\s*)+$/u.test(first), sigOk = !TALKS.test(sig) && sig.split(/\s+/).length <= 45;
-  if ((thumb || SHORT.test(w.join(" "))) && !/[?@\d]/.test(first) && sigOk) return "yes";
-  if (w.length <= 12 && w.every(x => OKAY.has(x)) && YES.test(w.join(" ")) && !/[?@\d]/.test(first) && !TALKS.test(sig) && sig.split(/\s+/).length <= 45) return "yes";
+  // Punctuation and friendly faces are dropped. Any other symbol, number or emoji stays in, so the line can't match.
+  const tidy = l => l.toLowerCase().replace(/:-?\)|[.,!;:"*…–—-]|[\ufe0f\u{1F3FB}-\u{1F3FF}🙏🙂😊😀👌🔥✅💯🙌]/gu, " ").replace(/👍/gu, " 👍 ").replace(/\bthank you\b/g, "thanks").replace(/\bwe are\b/g, "we're").replace(/\bi am\b/g, "i'm").replace(/\bid (like|love)\b/g, "i'd $1").trim().replace(/\s+/g, " ") + " ";
+  // Length is capped after tidying ("send.it.please" is three words), which also keeps hostile text from tying up the patterns.
+  const saysYes = l => { const x = l.length <= 300 ? tidy(l) : ""; return x.split(" ").length <= 13 && YES_LINE.test(x); };
+  const [first, ...others] = t.split("\n"), below = others.join("\n"), sig = below.slice(0, 1000).replace(/\b(hi there|have a (great|good|nice|blessed) (day|one|night|evening|week|weekend)|(thanks|thank you)( so much| very much| again)?)\b/gi, "");
+  if (saysYes(first) && below.length <= 1000 && !TALKS.test(sig) && !DOUBT.test(sig) && sig.split(/\s+/).length <= 45 && sig.split("\n").every(l => saysYes(l) || !SENTENCE.test(l.replace(/\S*\w[.@]\w\S*/g, "")))) return "yes";
   return "other";
 }
 

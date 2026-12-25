@@ -145,6 +145,8 @@ L.sort(function(a,b){return a.r-b.r||st(a,d)-st(b,d)}).forEach(function(l,i){l.c
 </body>
 </html>
 '''
+        # a photo with a .webp next to it: browsers that can read it get that one, which is smaller. (Not .avif: the Worker that serves this site answers 404 for those.) The .jpg stays for the rest and for Google.
+        doc=re.sub(r'<img src="([^"]*img/([\w-]+))\.jpg"[^>]*>',lambda m:f'<picture style="display:contents"><source hidden srcset="{m[1]}.webp" type="image/webp">{m[0]}</picture>' if (ROOT/'img'/f'{m[2]}.webp').exists() else m[0],doc)
         f=ROOT/s.path/'index.html'; f.parent.mkdir(parents=True,exist_ok=True); f.write_text(re.sub(r'\n+','\n',doc))
 from pages import build
 build(Page)

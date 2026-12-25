@@ -47,3 +47,4 @@ test("a shared scan opens later, for free", async () => {
   w.env.REVIEWS_DB.raw.exec("DELETE FROM scan_cache WHERE k NOT LIKE 'share:%'");
   const v = await w.go({ share: a.id }); assert.equal(v.name, "Fernhollow Electric"); assert.equal(v.R.no, 2); assert.equal(v.W.sec, 9.4); assert.equal(v.D.n, 1900); assert.equal(w.calls.length, n);
   assert.equal((await w.go({ share: "nope" })).reason, "old"); });
+test("typing stops spending before real scans do", async () => { const w = world({ cost: { maps: .7 } }); assert.ok((await w.go({ q: "Fernhollow", soft: true })).ok); assert.equal((await w.go({ q: "Fernhollow E", soft: true })).reason, "cap"); assert.ok((await w.go({ q: "Fernhollow El" })).ok); });

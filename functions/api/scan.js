@@ -2,12 +2,12 @@
 import { ensure, get, put, spent, dfs, shop, profile, reviews, website, checkSite, demand, DAY_CAP, HOUR } from "../_lib/scan.js";
 import { onRequestPost as writeReply } from "./reply.js";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-const PER_HOUR = 12;
+const PER_HOUR = 12, TYPING = 40;
 
-async function tooMany(env, request) {
+async function tooMany(env, request, soft) {
   if (!env.RL) return false;
   const hour = Math.floor(Date.now() / HOUR);
-  try { return ((await env.RL.prepare("INSERT INTO hits (k, n, hour) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(`scan:${request.headers.get("cf-connecting-ip") || "?"}:${hour}`, hour).first())?.n || 0) > PER_HOUR; } catch { return true; }
+  try { return ((await env.RL.prepare("INSERT INTO hits (k, n, hour) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(`scan${soft ? "t" : ""}:${request.headers.get("cf-connecting-ip") || "?"}:${hour}`, hour).first())?.n || 0) > (soft ? TYPING : PER_HOUR); } catch { return true; }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -21,8 +21,9 @@ export async function onRequestPost({ request, env }) {
     if (/^\S*(site|intitle|inurl):/i.test(q)) return J({ ok: false, reason: "none" });
     const k = "q:" + q.toLowerCase(); let list = await get(db, k);
     if (!list) {
-      if (await tooMany(env, request)) return J({ ok: false, reason: "limit" }, 429);
-      if (await spent(db) >= DAY_CAP - .05) return J({ ok: false, reason: "cap" });
+      if (await tooMany(env, request, b.soft === true)) return J({ ok: false, reason: "limit" }, 429);
+      if (await spent(db) >= DAY_CAP - (b.soft === true ? .4 : .05)) // typing stops first, so real scans still run
+        return J({ ok: false, reason: "cap" });
       const r = await dfs(env, "serp/google/maps/live/advanced", { keyword: q, location_code: 2840, language_code: "en", depth: 20 }, { guess: .002 });
       if (r.code !== 20000 && r.code !== 40102) return J({ ok: false, reason: "upstream" });
       list = (r.result?.items || []).filter(i => i.type === "maps_search" && i.cid && i.title).slice(0, 4).map(shop);

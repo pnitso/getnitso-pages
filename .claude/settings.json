@@ -13,7 +13,7 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/before-push.py\"", "timeout": 90 }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/before-push.py\"", "timeout": 200 }
         ]
       }
     ]

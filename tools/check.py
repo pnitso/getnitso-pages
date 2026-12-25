@@ -10,16 +10,18 @@ It renders each page on a phone and a computer, before and after, and says:
   1. which sections changed, so an edit that touched something nobody asked for shows up
   2. anything broken: script errors, sideways scroll, missing files, leftover {{placeholders}},
      a hidden preview Google could index, retired prices
-Before/after picture: /tmp/check/<page>.png. Exit code 1 means something is broken.
+Before/after picture: /tmp/check/<run>/<page>.png, the path it prints. Exit code 1 means something is broken.
 """
-import argparse, functools, http.server, io, os, re, shutil, subprocess, sys, tempfile, threading
+import argparse, asyncio, functools, http.server, io, os, re, shutil, subprocess, sys, tempfile, threading
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = Path("/tmp/check")
+OUT = Path("/tmp/check") / str(os.getpid())  # one folder per run, so two chats checking at once keep their own pictures
 SIZES = {"phone": (390, 844), "computer": (1360, 850)}
 MAX_PAGES = 8
+MAX_QUICK = 40  # with no pictures to make. 40 fits the 90 seconds before-push.py gets, even on a busy box
+AT_ONCE = 4  # page loads in flight; most of a load is waiting, so this pays even on 2 cores
 # Google Fonts is blocked in some workspaces, and a stand-in font hides headlines that wrap. So the real ones are here.
 FONT_CSS = "".join(f"@font-face{{font-family:'{n}';src:url(https://fonts.gstatic.com/{f}) format('woff2');font-weight:100 900;{x}}}"
                    for n, f, x in (("Archivo", "archivo.woff2", "font-stretch:62% 125%"), ("Inter", "inter.woff2", "")))
@@ -63,6 +65,12 @@ def git(*a):
 def serve(folder):
     class H(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
+        def do_GET(self):  # FREEZE can't reach inside a picture, so a winking Nitsos looked like a changed section
+            f = Path(self.translate_path(self.path))
+            if f.suffix != ".svg" or not f.is_file(): return super().do_GET()
+            body = f.read_text().replace("</svg>", f"<style>{FREEZE}</style></svg>").encode()
+            self.send_response(200); self.send_header("Content-Type", "image/svg+xml"); self.send_header("Content-Length", str(len(body))); self.end_headers()
+            self.wfile.write(body)
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(folder)))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{s.server_port}/"
@@ -103,32 +111,34 @@ def static_problems(page, html):
     return bad
 
 
-def shoot(browser, url, size):
+async def shoot(browser, url, size, slots):
+  async with slots:
     errs = []
-    c = browser.new_context(viewport=dict(zip(("width", "height"), SIZES[size])), reduced_motion="reduce", service_workers="block")
+    c = await browser.new_context(viewport=dict(zip(("width", "height"), SIZES[size])), reduced_motion="reduce", service_workers="block")
     # Only our own files load, so a page view never counts as a visit or marks a lead as opened.
-    c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url.rsplit("/", 1)[0][:22]) and "/api/" not in r.request.url
+    await c.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url.rsplit("/", 1)[0][:22]) and "/api/" not in r.request.url
             else r.fulfill(body=FONT_CSS, content_type="text/css", headers={"access-control-allow-origin": "*"}) if "fonts.googleapis.com" in r.request.url
             else r.fulfill(path=ROOT / "tools/fonts" / r.request.url.rsplit("/", 1)[1], content_type="font/woff2", headers={"access-control-allow-origin": "*"}) if "fonts.gstatic.com/" in r.request.url and r.request.url.endswith(("archivo.woff2", "inter.woff2"))
             else r.abort())
-    c.add_init_script(SEEN)
-    p = c.new_page()
-    p.clock.install(time=1797000000000)
+    await c.add_init_script(SEEN)
+    p = await c.new_page()
+    await p.clock.install(time=1797000000000)
     p.on("pageerror", lambda e: errs.append(str(e).split("\n")[0][:140]))
-    p.goto(url, wait_until="load")
-    p.add_style_tag(content=FREEZE)
-    p.evaluate("document.querySelectorAll('img[loading=lazy],iframe[loading=lazy]').forEach(e=>e.loading='eager')")
-    h = p.evaluate("document.documentElement.scrollHeight")
+    await p.goto(url, wait_until="load")
+    await p.add_style_tag(content=FREEZE)
+    await p.evaluate("document.querySelectorAll('img[loading=lazy],iframe[loading=lazy]').forEach(e=>e.loading='eager')")
+    h = await p.evaluate("document.documentElement.scrollHeight")
     for y in range(0, h, 700):  # wake anything that waits for a scroll
-        p.evaluate(f"scrollTo(0,{y})")
-    p.evaluate("scrollTo(0,0)")
-    p.clock.run_for(5000)
-    p.evaluate("Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))])")
-    p.wait_for_timeout(150)
-    wide = p.evaluate("Math.max(0,document.documentElement.scrollWidth-innerWidth)")
-    blocks = p.evaluate(BLOCKS)
-    png = p.screenshot(full_page=True, animations="disabled")
-    c.close()
+        await p.evaluate(f"scrollTo(0,{y})")
+    await p.evaluate("scrollTo(0,0)")
+    try: await p.clock.run_for(5000)
+    except Exception as e: errs.append(str(e).split("\n")[0].removeprefix("Clock.run_for: Error: ")[:140])  # a script error inside a timer lands here
+    await p.evaluate("Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))])")
+    await p.wait_for_timeout(150)
+    wide = await p.evaluate("Math.max(0,document.documentElement.scrollWidth-innerWidth)")
+    blocks = await p.evaluate(BLOCKS)
+    png = await p.screenshot(full_page=True, animations="disabled")
+    await c.close()
     return png, blocks, errs, wide
 
 
@@ -146,7 +156,14 @@ def differs(a, b):
     return d.histogram()[255] > 40  # fewer than that is drawing noise; wording is compared separately
 
 
-def main():
+def text_only(pages, why):
+    print(f"Can't open pages here ({why}). Text checks only.")
+    bad = [(pg, b) for pg in pages for b in static_problems(pg, (ROOT / pg).read_text())]
+    for pg, b in bad: print(f"  BROKEN {pg}: {b}")
+    return int(bool(bad))
+
+
+async def main():
     global REDIRECTS
     ap = argparse.ArgumentParser(); ap.add_argument("pages", nargs="*"); ap.add_argument("--base", default="origin/main"); ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
@@ -155,37 +172,40 @@ def main():
     REDIRECTS = {l.split()[0].rstrip("/") for l in (ROOT / "_redirects").read_text().splitlines() if l.strip() and not l.startswith("#")}
     pages = find_pages(args)
     if not pages: print("No page changes to check."); return 0
+    most = MAX_QUICK if args.quick else MAX_PAGES
     failed = False
     try:
         from PIL import Image, ImageDraw
-        from playwright.sync_api import sync_playwright
+        from playwright.async_api import async_playwright
     except ImportError as e:
-        print(f"Can't open pages here ({e.name} is missing: pip install playwright pillow). Text checks only.")
-        for pg in pages:
-            for b in static_problems(pg, (ROOT / pg).read_text()): failed = True; print(f"  BROKEN {pg}: {b}")
-        return int(failed)
+        return text_only(pages, f"{e.name} is missing: pip install playwright pillow")
     tmp = Path(tempfile.mkdtemp()); base = tmp / "base"
     if not args.quick:
-        git("worktree", "add", "-q", "--detach", str(base), args.base)
+        base.mkdir(); git("archive", "-o", str(tmp / "base.tar"), args.base)  # not a git worktree: a killed run left one behind in the repo
+        subprocess.run(["tar", "-xf", str(tmp / "base.tar"), "-C", str(base)], check=True)
         shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
         burl = serve(base)
     nurl = serve(ROOT)
     try:
-        with sync_playwright() as pw:
-            br = pw.chromium.launch()
+        async with async_playwright() as pw:
+            try: br = await pw.chromium.launch()
+            except Exception as e: return text_only(pages, "the browser won't start: " + str(e).split("\n")[0])
+            slots = asyncio.Semaphore(AT_ONCE)
+            shots = {(u, pg, size): asyncio.create_task(shoot(br, u + pg, size, slots)) for pg in pages[:most] for size in SIZES
+                     for u in ([nurl] if args.quick or not (base / pg).exists() else [nurl, burl])}
             for n, pg in enumerate(pages):
                 bad = static_problems(pg, (ROOT / pg).read_text())
-                if n >= MAX_PAGES:
-                    print(f"{pg}: text checks only (more than {MAX_PAGES} pages changed)" + "".join(f"\n  BROKEN: {b}" for b in bad)); failed |= bool(bad); continue
+                if n >= most:
+                    print(f"{pg}: text checks only (more than {most} pages changed)" + "".join(f"\n  BROKEN: {b}" for b in bad)); failed |= bool(bad); continue
                 changed, same, panels = [], set(), []
                 for size in SIZES:
-                    png, blocks, errs, wide = shoot(br, nurl + pg, size)
+                    png, blocks, errs, wide = await shots[nurl, pg, size]
                     bad += [f"script error: {e}" for e in errs]
                     if wide > 1: bad.append(f"slides sideways on a {size} by {wide}px")
                     if args.quick: continue
                     now = Image.open(io.BytesIO(png)).convert("RGB"); old = None; ob = {}
-                    if (base / pg).exists():
-                        op, obl, _, _ = shoot(br, burl + pg, size)
+                    if (burl, pg, size) in shots:
+                        op, obl, _, _ = await shots[burl, pg, size]
                         old = Image.open(io.BytesIO(op)).convert("RGB"); ob = {b["key"]: b for b in obl}
                     for b in blocks:
                         a = crop(now, b); o = ob.pop(b["key"], None)
@@ -208,9 +228,8 @@ def main():
                         sheet(panels, out); print(f"  picture  {out}")
                 for b in dict.fromkeys(bad): failed = True; print(f"  BROKEN   {b}")
                 if not bad: print("  ok       nothing broken")
-            br.close()
+            await br.close()
     finally:
-        if not args.quick: git("worktree", "remove", "--force", str(base))
         shutil.rmtree(tmp, ignore_errors=True)
     return int(failed)
 
@@ -235,4 +254,4 @@ def sheet(panels, out):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(asyncio.run(main()))

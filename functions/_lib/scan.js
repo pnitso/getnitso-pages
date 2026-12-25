@@ -36,7 +36,7 @@ export async function dfs(env, path, task, { ms = 25000, guess = 0 } = {}) {
 
 const txt = (v, n = 120) => String(v ?? "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, n);
 export const shop = i => ({
-  cid: String(i.cid || ""), name: txt(i.title), address: txt(i.address, 160), city: txt(i.address_info?.city, 60), region: txt(i.address_info?.region, 40),
+  cid: String(i.cid || ""), pid: /^[\w-]{20,}$/.test(i.place_id || "") ? i.place_id : "", photo: /^https:\/\/lh\d\.googleusercontent\.com\//.test(i.main_image || "") ? i.main_image.slice(0, 600) : "", name: txt(i.title), address: txt(i.address, 160), city: txt(i.address_info?.city, 60), region: txt(i.address_info?.region, 40),
   rating: +i.rating?.value || 0, votes: +i.rating?.votes_count || 0, url: /^https?:\/\//i.test(i.url || "") ? i.url.slice(0, 400) : "",
   phone: txt(i.phone, 30), photos: Number.isFinite(i.total_photos) ? i.total_photos : null, category: txt(i.category, 60),
   more: Array.isArray(i.additional_categories) ? i.additional_categories.length : 0,
@@ -44,6 +44,20 @@ export const shop = i => ({
 });
 const worst = f => f.some(x => x.s === "x") ? "x" : f.some(x => x.s === "w") ? "w" : "ok";
 const F = (s, t, p) => ({ s, t, p }), many = (n, a, b) => `${n.toLocaleString("en-US")} ${n === 1 ? a : b}`;
+
+// Google's own names for extra categories. Only ones we're sure exist.
+const EXTRA = [[/electric/i, ["Electrical installation service", "Security system installer", "Generator shop"]], [/plumb/i, ["Drainage service", "Septic system service", "Gas installation service"]], [/hvac|heating|air condition|furnace/i, ["Air conditioning contractor", "Heating contractor", "Air duct cleaning service"]], [/roof/i, ["Gutter cleaning service", "Siding contractor", "Skylight contractor"]]];
+/** What the owner can do to the profile today, in plain words. */
+export function tips(s) {
+  const o = [], c = (EXTRA.find(([re]) => re.test(s.category)) || [])[1]?.filter(x => x !== s.category);
+  if (!s.claimed) o.push(["Claim it", "Search your shop's name on Google, tap \"Own this business?\" and follow the steps. Google may take a few days to verify you."]);
+  if (!s.hours) o.push(["Add your hours", "If you take emergencies, set those hours too."]);
+  if (!s.phone) o.push(["Add your phone number", "The one that rings in your pocket."]);
+  if (s.photos !== null && s.photos < 10) o.push([`Add ${10 - s.photos} photos`, "Your truck, your crew, and jobs you're proud of. Real beats pretty."]);
+  if (!s.more) o.push(["Add more categories", c ? `Look for these, and only add the ones you really do: ${c.join(", ")}.` : "Add every kind of work you really do. Google allows nine extra."]);
+  if (!s.url) o.push(["Add a website link", "Even a simple page beats nothing."]);
+  return o;
+}
 
 export function profile(s) {
   const f = [];
@@ -57,9 +71,14 @@ export function profile(s) {
   if (f.length < 3 && s.hours) f.push(F("ok", "Hours are listed", "People can see when you're open."));
   if (f.length < 3 && s.photos >= 10) f.push(F("ok", `${s.photos.toLocaleString("en-US")} photos`, "People can see your work."));
   if (f.length < 3 && s.more) f.push(F("ok", many(s.more + 1, "category", "categories"), "You can show up for more than one kind of job."));
-  return { st, finds: f.slice(0, 4), h: st === "ok" ? "Your Google profile is holding" : !s.claimed ? "Nobody's running your Google profile" : !s.hours ? "They can't tell if you're open" : "Google doesn't know enough about you",
+  return { st, pid: s.pid || "", photo: s.photo || "", phone: s.phone, category: s.category, city: s.city, tips: tips(s), finds: f.slice(0, 4), h: st === "ok" ? "Your Google profile is holding" : !s.claimed ? "Nobody's running your Google profile" : !s.hours ? "They can't tell if you're open" : "Google doesn't know enough about you",
     rows: [["Category", s.category || "Not listed", !s.category], ["Hours", s.hours ? "Listed" : "Not listed", !s.hours], ["Photos", s.photos === null ? "" : String(s.photos), s.photos < 10], ["More categories", `${Math.min(9, s.more)} of 9 used`, !s.more]].filter(r => r[1]) };
 }
+
+const body = i => txt(i.original_review_text || i.review_text, 1500);
+const first = n => { const p = txt(n, 60).split(" "); return (p[0][0] || "").toUpperCase() + p[0].slice(1) + (p[1] ? " " + p[1][0].toUpperCase() + "." : ""); };
+/** Reviews with no reply, newest first, ready to have one written. */
+export const unanswered = items => (items || []).filter(i => i && i.rating).slice(0, 20).filter(i => !txt(i.owner_answer)).map(i => ({ who: first(i.profile_name), first: txt(i.profile_name, 40).split(" ")[0], stars: i.rating.value, text: body(i) }));
 
 export function reviews(s, items) {
   const L = (items || []).filter(i => i && i.rating).slice(0, 20), no = L.filter(i => !txt(i.owner_answer)), f = [];
@@ -68,8 +87,6 @@ export function reviews(s, items) {
   f.push(no.length ? F(share > .5 ? "x" : "w", `${no.length} of ${L.length} have no reply`, "People read the reviews, then see nobody answered.") : F("ok", `All ${L.length} answered`, "People see somebody's home."));
   if (s.votes < 20) f.push(F("w", many(s.votes || L.length, "review", "reviews"), "The more you have, the easier you are to pick."));
   if (s.rating) f.push(s.rating >= 4.5 ? F("ok", `${s.rating.toFixed(1)} stars from ${many(s.votes, "person", "people")}`, "Your work is great. That part's done.") : F("w", `${s.rating.toFixed(1)} stars`, "New good ones are what pull it up."));
-  const first = n => { const p = txt(n, 60).split(" "); return (p[0][0] || "").toUpperCase() + p[0].slice(1) + (p[1] ? " " + p[1][0].toUpperCase() + "." : ""); };
-  const body = i => txt(i.original_review_text || i.review_text, 1500);
   const p = no.filter(i => i.rating.value >= 4 && body(i).length >= 40).sort((a, b) => (body(a).length > 260) - (body(b).length > 260))[0];
   const st = worst(f);
   return { st, finds: f, n: L.length, no: no.length, cells: L.map(i => txt(i.owner_answer) ? 1 : 0),

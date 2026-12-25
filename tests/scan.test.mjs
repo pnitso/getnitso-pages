@@ -1,7 +1,7 @@
 import { test } from "node:test"; import assert from "node:assert/strict"; import { DatabaseSync } from "node:sqlite";
 const A = await import(new URL("../functions/api/scan.js", import.meta.url).href), S = await import(new URL("../functions/_lib/scan.js", import.meta.url).href);
 const d1 = () => { const raw = new DatabaseSync(":memory:"); return { raw, prepare: q => { let a = []; const st = { bind: (...x) => (a = x, st), run: async () => raw.prepare(q).run(...a), first: async () => raw.prepare(q).get(...a) || null }; return st; } }; };
-const item = { type: "maps_search", cid: "1797269780994265452", title: "Fernhollow Electric", address: "1 Main St, Tacoma, WA", address_info: { city: "Tacoma", region: "Washington" }, rating: { value: 4.8, votes_count: 72 }, url: "https://fernhollow.example/", phone: "+12535550100", total_photos: 4, category: "Electrician", additional_categories: null, work_hours: { timetable: null }, is_claimed: true };
+const item = { type: "maps_search", cid: "1797269780994265452", place_id: "ChIJJZaaKqm3t4kRbFG17VcvsRg", title: "Fernhollow Electric", address: "1 Main St, Tacoma, WA", address_info: { city: "Tacoma", region: "Washington" }, rating: { value: 4.8, votes_count: 72 }, url: "https://fernhollow.example/", phone: "+12535550100", total_photos: 4, category: "Electrician", additional_categories: null, work_hours: { timetable: null }, is_claimed: true };
 const rev = (n, ans) => ({ rating: { value: 5 }, review_text: "Panel swap done in a day and they labeled every single breaker.", profile_name: "dale roberts", owner_answer: ans, n });
 const HOME = `<html><meta name="viewport" content="x"><body>${"We fix wires in Tacoma. ".repeat(40)}<a href="/contact-us">Contact</a></body></html>`;
 function world({ contact = "<p>" + "Call us any time. ".repeat(40) + "</p>", get = 20000, cost = {} } = {}) {
@@ -56,3 +56,11 @@ test("the email's scan link opens that shop, and asks when it isn't sure", async
   const w = world(), db = w.env.REVIEWS_DB; await S.ensure(db); await S.put(db, "go:abc234", g); await S.put(db, "go:abc235", { ...g, host: "other.example", phones: [] });
   assert.equal((await w.go({ go: "abc234" })).cid, cid); const n = w.calls.length; assert.equal((await w.go({ go: "abc234" })).cid, cid); assert.equal(w.calls.length, n);
   const x = await w.go({ go: "abc235" }); assert.equal(x.cid, undefined); assert.equal(x.q, "Fernhollow Electric Tacoma"); assert.equal((await w.go({ go: "zzzzzz" })).reason, "old"); });
+test("free fixes: replies four at a time, written once, and only real gaps on the list", async () => {
+  const w = world(); let wrote = 0; w.env.AI = { run: async () => (wrote++, { response: "Thanks, Dale! Glad the labels help when you need them." }) };
+  await w.go({ q: "Fernhollow" }); for (let i = 0; i < 3; i++) await w.go({ cid, part: "reviews" }); wrote = 0;
+  const a = await w.go({ cid, part: "replies", from: 0 }); assert.equal(a.list.length, 2); assert.equal(a.left, 0); assert.match(a.list[0].reply, /Dale/); assert.equal(wrote, 2); await w.go({ cid, part: "replies", from: 0 }); assert.equal(wrote, 2);
+  w.env.REVIEWS_DB.raw.exec("DELETE FROM scan_cache WHERE k LIKE 'ro:%'"); assert.equal((await w.go({ cid, part: "reviews" })).no, 2); assert.equal((await w.go({ cid, part: "replies", from: 0 })).list.length, 2); // an old cached scan gets its replies too
+  assert.deepEqual(await w.go({ cid: "99999999", part: "replies" }), { ok: true, list: [], left: 0 });
+  const p = await w.go({ cid, part: "profile" }); assert.equal(p.pid, "ChIJJZaaKqm3t4kRbFG17VcvsRg"); assert.deepEqual(p.tips.map(x => x[0]), ["Add your hours", "Add 6 photos", "Add more categories"]);
+  assert.deepEqual(S.tips(S.shop({ ...item, work_hours: { timetable: { monday: [{}] } }, total_photos: 40, additional_categories: ["a"] })), []); });

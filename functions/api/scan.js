@@ -1,5 +1,5 @@
 // The free shop scan. POST {q} finds the shop. POST {cid, part} checks one link: profile, reviews, website or demand.
-import { ensure, get, put, spent, dfs, shop, profile, reviews, website, checkSite, demand, DAY_CAP, HOUR } from "../_lib/scan.js";
+import { ensure, get, put, spent, dfs, shop, profile, reviews, website, checkSite, demand, unanswered, DAY_CAP, HOUR } from "../_lib/scan.js";
 import { onRequestPost as writeReply } from "./reply.js";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const PER_HOUR = 12, TYPING = 40;
@@ -53,12 +53,20 @@ export async function onRequestPost({ request, env }) {
   }
 
   const cid = String(b.cid || ""); if (!/^\d{5,25}$/.test(cid)) return J({ ok: false, reason: "bad" }, 400);
+  // Free fixes: replies for the reviews nobody answered, four at a time so we only write what gets read.
+  if (b.part === "replies") {
+    const o = await get(db, "ro:" + cid); if (!o) return J({ ok: true, list: [], left: 0 });
+    const from = Math.max(0, Math.min(20, b.from | 0)), four = o.L.slice(from, from + 4);
+    await Promise.all(four.filter(x => !x.reply).map(async x => { try { const a = await (await writeReply({ env: { AI: env.AI }, request: new Request("https://x/", { method: "POST", body: JSON.stringify({ review: x.text, stars: x.stars, reviewer: x.first, business: o.name }) }) })).json(); if (a.ok && a.ai) x.reply = a.reply; } catch {} }));
+    if (four.length) { const now = await get(db, "ro:" + cid) || o; four.forEach((x, i) => { now.L[from + i] = x; }); await put(db, "ro:" + cid, now, 180 * 864e5); }
+    return J({ ok: true, list: four.filter(x => x.reply), next: from + 4, left: Math.max(0, o.L.length - from - 4) });
+  }
   const s = await get(db, "s:" + cid); if (!s) return J({ ok: false, reason: "gone" });
   if (b.part === "profile") return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) });
   if (b.part === "share") {
     const had = await get(db, "sh:" + cid); if (had) return J({ ok: true, id: had });
     const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join(""), w = await get(db, "w:" + cid);
-    await put(db, "share:" + id, { name: s.name, at: new Date().toISOString(), P: { rating: s.rating, votes: s.votes, ...profile(s) }, R: await get(db, "r:" + cid) || reviews(s, []), W: website(w || { kind: "blocked" }), D: await demand(env, s) }, 180 * 864e5);
+    await put(db, "share:" + id, { name: s.name, cid, at: new Date().toISOString(), P: { rating: s.rating, votes: s.votes, ...profile(s) }, R: await get(db, "r:" + cid) || reviews(s, []), W: website(w || { kind: "blocked" }), D: await demand(env, s) }, 180 * 864e5);
     await put(db, "sh:" + cid, id, HOUR); return J({ ok: true, id });
   }
   if (b.part === "demand") return J({ ok: true, ...await demand(env, s) });
@@ -71,7 +79,7 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true, ...website(w) });
   }
   if (b.part === "reviews") {
-    let v = await get(db, "r:" + cid); if (v) return J({ ok: true, ...v });
+    let v = await get(db, "r:" + cid); if (v && (!v.no || await get(db, "ro:" + cid))) return J({ ok: true, ...v });
     if (!s.votes) return J({ ok: true, ...reviews(s, []) });
     let t = await get(db, "rt:" + cid);
     if (!t) {
@@ -87,7 +95,7 @@ export async function onRequestPost({ request, env }) {
       const a = await (await writeReply({ env: { AI: env.AI }, request: new Request("https://x/", { method: "POST", body: JSON.stringify({ review: v.pick.text, stars: v.pick.stars, reviewer: v.pick.first, business: s.name }) }) })).json();
       v.pick.reply = a.ok && a.ai ? a.reply : ""; // no canned reply under "we wrote this for you"
     } catch { v.pick.reply = ""; }
-    if (v.n) await put(db, "r:" + cid, v);
+    if (v.n) { await put(db, "ro:" + cid, { name: s.name, L: unanswered(r.result?.items) }, 180 * 864e5); await put(db, "r:" + cid, v); }
     return J({ ok: true, ...v });
   }
   return J({ ok: false, reason: "bad" }, 400);

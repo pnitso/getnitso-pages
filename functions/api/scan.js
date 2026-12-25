@@ -32,9 +32,21 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true, list: list.map(s => ({ cid: s.cid, name: s.name, address: s.address || s.city, rating: s.rating, votes: s.votes })) });
   }
 
+  // Open a shared scan. It's a copy of what we found that day, so it never costs anything to look at.
+  if (b.share !== undefined) {
+    const v = /^[0-9a-f]{16}$/.test(String(b.share)) ? await get(db, "share:" + b.share) : null;
+    return J(v ? { ok: true, ...v } : { ok: false, reason: "old" });
+  }
+
   const cid = String(b.cid || ""); if (!/^\d{5,25}$/.test(cid)) return J({ ok: false, reason: "bad" }, 400);
   const s = await get(db, "s:" + cid); if (!s) return J({ ok: false, reason: "gone" });
   if (b.part === "profile") return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) });
+  if (b.part === "share") {
+    const had = await get(db, "sh:" + cid); if (had) return J({ ok: true, id: had });
+    const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join(""), w = await get(db, "w:" + cid);
+    await put(db, "share:" + id, { name: s.name, at: new Date().toISOString(), P: { rating: s.rating, votes: s.votes, ...profile(s) }, R: await get(db, "r:" + cid) || reviews(s, []), W: website(w || { kind: "blocked" }), D: await demand(env, s) }, 180 * 864e5);
+    await put(db, "sh:" + cid, id, HOUR); return J({ ok: true, id });
+  }
   if (b.part === "demand") return J({ ok: true, ...await demand(env, s) });
   if (b.part === "website") {
     let w = await get(db, "w:" + cid);

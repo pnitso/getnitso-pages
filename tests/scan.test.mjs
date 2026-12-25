@@ -41,3 +41,9 @@ test("no guessing when we can't tell", () => {
   assert.equal(S.website({ kind: "none" }).st, "x");
   assert.equal(S.profile({ ...S.shop({ ...item, work_hours: { timetable: { monday: [{}] } }, total_photos: 40, additional_categories: ["a"] }) }).st, "ok");
 });
+test("a shared scan opens later, for free", async () => {
+  const w = world(); await w.go({ q: "Fernhollow" }); for (const part of ["reviews", "reviews", "reviews", "website", "demand"]) await w.go({ cid, part });
+  const n = w.calls.length, a = await w.go({ cid, part: "share" }), b = await w.go({ cid, part: "share" }); assert.match(a.id, /^[0-9a-f]{16}$/); assert.equal(a.id, b.id);
+  w.env.REVIEWS_DB.raw.exec("DELETE FROM scan_cache WHERE k NOT LIKE 'share:%'");
+  const v = await w.go({ share: a.id }); assert.equal(v.name, "Fernhollow Electric"); assert.equal(v.R.no, 2); assert.equal(v.W.sec, 9.4); assert.equal(v.D.n, 1900); assert.equal(w.calls.length, n);
+  assert.equal((await w.go({ share: "nope" })).reason, "old"); });

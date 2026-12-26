@@ -118,3 +118,16 @@ test("Me tab: a run is saved once, can be undone, made-up days and wrong links a
   assert.deepEqual(await (await get("runs=1")).json(), { days: ["2026-12-24"] }); assert.match(await (await get("me=1")).text(), /I ran today/);
   assert.deepEqual(await (await post({ run: "2026-12-24", on: false })).json(), { days: [] });
 });
+test("cold email scan link: opening it buzzes Peter once with the shop's name and number; made-up codes and scanners don't", async () => {
+  const SN = await import(F + "api/seen.js"), S = await import(F + "_lib/scan.js"), db = d1(), env = { REVIEWS_DB: db }; await X.ensureTables(db); await S.ensure(db); await P.ensurePush(db);
+  await S.put(db, "go:kwznqp", { name: "Bell Electric", q: "Bell Electric Austin", phones: ["5125550199"] }, 9e9);
+  const c = createECDH("prime256v1"); c.generateKeys(); db.raw.prepare("INSERT INTO push_subs VALUES ('https://web.push.apple.com/a',?,?,1)").run(P.b64u(c.getPublicKey()), P.b64u(randomBytes(16)));
+  let buzz = 0; const real = globalThis.fetch; globalThis.fetch = async () => { buzz++; return new Response("", { status: 201 }); };
+  const hit = (s, p = "scan", ua = "iPhone") => SN.onRequestPost({ env, request: new Request("http://x", { method: "POST", headers: { "user-agent": ua }, body: JSON.stringify({ s, p }) }) });
+  try {
+    await hit("kwznqp", "scan", "HeadlessChrome"); await hit("zzzzzz"); await hit("kwznqp", "answer"); assert.equal(buzz, 0);
+    await hit("kwznqp"); await hit("kwznqp"); assert.equal(buzz, 1); assert.deepEqual({ ...db.raw.prepare("SELECT shop, n FROM scan_looks").get() }, { shop: "Bell Electric", n: 1 });
+    db.raw.prepare("UPDATE scan_looks SET at=?").run(Date.now() - 2 * 3600000); await hit("kwznqp"); assert.equal(buzz, 1);
+    db.raw.prepare("UPDATE scan_looks SET at=?").run(Date.now() - 13 * 3600000); await hit("kwznqp"); assert.equal(buzz, 2);
+  } finally { globalThis.fetch = real; }
+});

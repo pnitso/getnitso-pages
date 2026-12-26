@@ -110,3 +110,11 @@ test("HQ map: only real numbers move a helper, and an empty day leaves everyone 
   assert.equal(WP.SCENE, W.scene.toString()); assert.ok(!/__name|import |require\(/.test(WP.SCENE));
   assert.equal(new Function("return " + WP.SCENE)()({ robert: { calls: 2 } }).stations[2].show, "2");
 });
+test("Me tab: a run is saved once, can be undone, made-up days and wrong links are refused", async () => {
+  const HQ = await import(F + "hq/[token].js"), db = d1(), env = { REVIEWS_DB: db }, tok = "a".repeat(48); await X.ensureTables(db); db.raw.prepare("INSERT INTO textback_settings (k,v) VALUES ('board_token',?)").run(tok);
+  const post = (b, token = tok) => HQ.onRequestPost({ env, params: { token }, request: new Request("http://x/", { method: "POST", body: JSON.stringify(b) }) }), get = (q, token = tok) => HQ.onRequestGet({ env, params: { token }, request: new Request("http://x/?" + q) });
+  await post({ run: "2026-12-24", on: true }); assert.deepEqual(await (await post({ run: "2026-12-24", on: true })).json(), { days: ["2026-12-24"] });
+  assert.equal((await post({ run: "2026-02-31", on: true })).status, 400); assert.equal((await post({ run: "2099-01-01", on: true })).status, 400); assert.equal((await post({ run: "2026-12-23", on: true }, "b".repeat(48))).status, 404); assert.equal((await get("runs=1", "b".repeat(48))).status, 404);
+  assert.deepEqual(await (await get("runs=1")).json(), { days: ["2026-12-24"] }); assert.match(await (await get("me=1")).text(), /I ran today/);
+  assert.deepEqual(await (await post({ run: "2026-12-24", on: false })).json(), { days: [] });
+});

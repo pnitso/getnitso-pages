@@ -69,7 +69,7 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created,opens`)),
     safe("lead changes", close(env, `/activity/status_change/lead/?${span}&_fields=lead_id,new_status_label,date_created`)),
     safe("Nico's calls", retell(env, "POST", "/v3/list-calls", { filter_criteria: { agent: [{ agent_id: NICO }], start_timestamp: { type: "range", op: "bt", value: [from, to] } }, limit: 100 }).then(j => Array.isArray(j) ? j : j.items || j.calls || [])),
-    safe("voicemail emails", all("SELECT lead_id, shop, email, ok, at FROM vm_emails WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
+    safe("voicemail emails", all("SELECT lead_id, shop, email, ok, at, clicked_at FROM vm_emails WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
     safe("Nico's texts", all("SELECT phone, dir, text, kind, at FROM desk_texts WHERE at BETWEEN ? AND ? ORDER BY at DESC", from, to)),
     safe("cold email replies", all("SELECT business, lead, said, status, at FROM inbox_replies WHERE at BETWEEN ? AND ? AND business NOT LIKE '%Test Shop%' ORDER BY at DESC", from, to)),
     safe("sign-ups", all("SELECT business_name, first_name, last_name, lead_id, created_at FROM onboarding WHERE upper(business_name) <> 'TEST' ORDER BY id DESC LIMIT 20")),
@@ -105,7 +105,7 @@ export async function board(env, back = 0, now = Date.now()) {
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],
     replies: [...back2.map(m => ({ at: Date.parse(m.date_created), shop: name(m), url: link(m.lead_id), said: clean(m.body_preview || m.subject, 260) })), ...cold.map(r => ({ at: r.at, shop: r.business || r.lead, url: null, said: clean(r.said, 260), answered: r.status === "sent" }))].sort((a, b) => b.at - a.at).map(r => ({ ...r, time: time(r.at) })),
-    emails: vm.map(v => ({ time: time(v.at), shop: v.shop, url: link(v.lead_id), ok: !!v.ok, opened: v.ok && seen[v.lead_id] ? time(seen[v.lead_id]) : null })),
+    emails: vm.map(v => ({ at: v.at, time: time(v.at), shop: v.shop, url: link(v.lead_id), ok: !!v.ok, opened: v.ok && seen[v.lead_id] ? time(seen[v.lead_id]) : null, opened_at: v.ok && seen[v.lead_id] || null, clicked: v.clicked_at ? time(v.clicked_at) : null, clicked_at: v.clicked_at || null })),   // the times are for the HQ map, which plays the day in order
     nico: { calls: nico.filter(c => c.call_type !== "web_call").map(c => ({ at: c.start_timestamp, time: time(c.start_timestamp), from: c.from_number === MINE ? "You, testing" : pretty(c.from_number || "") || "Unknown number", secs: Math.round((c.duration_ms || 0) / 1000), about: clean(c.call_analysis?.call_summary, 240) })).sort((a, b) => b.at - a.at),
       texts: texts.map(t => ({ time: time(t.at), from: t.phone === MINE ? "You, testing" : pretty(t.phone), out: t.dir === "out", text: clean(t.text, 200) })) },
     signups: onb.map(o => ({ ...o, at: Date.parse(o.created_at.replace(" ", "T") + "Z") })).filter(o => o.at >= from && o.at < to).map(o => ({ at: o.at, time: time(o.at), shop: o.business_name, who: [o.first_name, o.last_name].filter(Boolean).join(" "), url: link(o.lead_id) })),

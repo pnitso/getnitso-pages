@@ -90,10 +90,15 @@ test("HQ map: only real numbers move a helper, and an empty day leaves everyone 
   const quiet = W.scene({ label: "Friday, Dec 25", robert: { calls: 0 }, sent: { day: 0, opened: 0, total: 11 }, nico: { calls: [], texts: [] }, calls: [], scans: { usd: 0 } });
   assert.deepEqual(quiet.stations.map(s => [s.k, s.busy]), [["scan", false], ["nico", false], ["robert", false], ["inbox", false], ["mail", false], ["wins", false]]); assert.equal(quiet.feed.length, 0);
   const busy = W.scene({ back: 2, robert: { calls: 23, people: 14, owners: 3, vm: 6 }, sent: { day: 4, opened: 1, total: 11 }, nico: { calls: [{ at: 5, time: "9:10 AM", from: "(206) 555-0100", about: "Asked about price" }], texts: [{ out: true }, { out: false }] },
-    calls: [{ at: 9, time: "9:30 AM", who: "Robert", shop: "Bell Electric", label: "Voicemail" }, { at: 3, time: "8:00 AM", who: "You", shop: "Ace Plumbing", label: "Talked to the owner" }], replies: [{ at: 7, time: "9:20 AM", shop: "Ace Plumbing", said: "Send it over" }], scans: { usd: 0.33 }, clients: [{}, {}], signups: [{ at: 8, time: "9:25 AM", shop: "Bell Electric", who: "Sam" }] });   // a filled-in setup form is not a sale
+    calls: [{ at: 9, time: "9:30 AM", who: "Robert", shop: "Bell Electric", kind: "vm", label: "Voicemail" }, { at: 3, time: "8:00 AM", who: "You", shop: "Ace Plumbing", kind: "owner", label: "Talked to the owner" }], replies: [{ at: 7, time: "9:20 AM", shop: "Ace Plumbing", said: "Send it over" }], scans: { usd: 0.33 }, clients: [{}, {}], signups: [{ at: 8, time: "9:25 AM", shop: "Bell Electric", who: "Sam" }] });   // a filled-in setup form is not a sale
   const by = Object.fromEntries(busy.stations.map(s => [s.k, s]));
   assert.deepEqual([by.robert.show, by.robert.sub, by.mail.show, by.nico.sub, by.scan.show, by.wins.show, by.wins.sub, busy.today], ["23", "14 people reached, 3 owners, 6 voicemails", "4", "1 text sent", "$0.33", "0", "1 setup form filled in, 2 clients", false]);
-  assert.deepEqual(busy.feed.map(f => f.k), ["robert", "wins", "inbox", "nico", "peter"]); assert.equal(busy.peter.n, 1);
+  assert.deepEqual(busy.feed.map(f => f.k), ["robert", "win", "inbox", "nico", "peter"]);
+  // Shops on the map: the one that wrote back comes first, and every event points at its shop (or at none).
+  assert.deepEqual(busy.shops.map(s => [s.name, s.call, s.replied, s.sum]), [["Ace Plumbing", "owner", true, "Talked to the owner. Wrote back."], ["Bell Electric", "vm", false, "Voicemail."]]);
+  assert.deepEqual(busy.events.map(e => [e.kind, e.h]), [["call", 0], ["nico", -1], ["reply", 0], ["win", -1], ["call", 1]]); assert.equal(quiet.events.length + quiet.shops.length, 0);
+  const mail = W.scene({ emails: [{ at: 2, time: "9:40 AM", shop: "Bell", url: "u", ok: true, opened: "9:50 AM", opened_at: 3, clicked: "9:55 AM", clicked_at: 4 }], calls: Array.from({ length: 14 }, (_, i) => ({ at: 1, time: "9:00 AM", who: "Robert", shop: "S" + i, kind: "vm", label: "Voicemail" })) });
+  assert.deepEqual([mail.shops.length, mail.more, mail.shops[0].name, mail.shops[0].sum], [12, 3, "Bell", "Emailed. Opened the email. Clicked the link."]); assert.equal(busy.peter.n, 1);
   const page = WP.worldPage(); assert.ok(page.includes("function scene") && !page.includes("@SCENE@") && !/trade shop/i.test(page));
   // The page carries its own copy of scene() as text. It has to match world.js and run by itself, with nothing from outside (Cloudflare's packer adds helpers to live functions).
   assert.equal(WP.SCENE, W.scene.toString()); assert.ok(!/__name|import |require\(/.test(WP.SCENE));

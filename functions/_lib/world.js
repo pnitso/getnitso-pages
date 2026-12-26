@@ -13,12 +13,26 @@ export function scene(d) {
     st("wins", "Sales", (d.wins || []).length, String((d.wins || []).length), (d.wins || []).length === 1 ? "sale" : "sales", plural((d.signups || []).length, "setup form") + " filled in, " + plural((d.clients || []).length, "client"), (d.wins || []).map(function (w) { return { t: w.time, a: w.shop, b: w.plan || w.kind }; }).concat((d.signups || []).map(function (x) { return { t: x.time, a: x.shop, b: "Filled in the setup form" }; })))
   ];
   stations[0].h = stations[0].items.length ? "Shops that clicked an email link lately" : "";
-  var feed = calls.map(function (c) { return { at: c.at, t: c.time, k: c.who === "Robert" ? "robert" : "peter", a: (c.who === "You" ? "You" : c.who) + " called " + c.shop, b: c.label }; })
-    .concat((d.replies || []).map(function (r) { return { at: r.at, t: r.time, k: "inbox", a: r.shop + " wrote back", b: r.said }; }))
-    .concat(nc.map(function (c) { return { at: c.at, t: c.time, k: "nico", a: "Nico answered " + c.from, b: c.about || "" }; }))
-    .concat((d.wins || []).map(function (x) { return { at: x.at || 0, t: x.time, k: "wins", a: "Sale: " + x.shop, b: x.plan || x.kind || "" }; }))
-    .concat((d.signups || []).map(function (x) { return { at: x.at || 0, t: x.time, k: "wins", a: x.shop + " filled in the setup form", b: x.who || "" }; }))
-    .sort(function (a, b) { return b.at - a.at; }).slice(0, 12);
-  return { label: d.label || "", today: !d.back, bad: d.bad || [], stations: stations, feed: feed,
+  // Every real thing that happened, in order, and the shops it happened to. The map plays these: nothing moves without one.
+  var shops = {}, list = [], ev = [], RANK = { owner: 4, person: 3, hung: 2, vm: 1, none: 0, miss: 0 }, SAID = { owner: "Talked to the owner", person: "Talked to someone", vm: "Voicemail", hung: "Hung up", none: "Called, no note yet", miss: "Didn't reach anyone" };
+  var shop = function (x) { var k = x.url || x.shop; if (!k) return null; var s = shops[k]; if (!s) { s = shops[k] = { name: x.shop || "A shop", url: x.url || null, call: "", mailed: false, opened: false, clicked: false, replied: false, last: 0, log: [] }; list.push(s); } return s; };
+  var add = function (at, t, kind, who, s, a, b, more, line) { var e = { at: at || 0, t: t || "", kind: kind, who: who, s: s, a: a, b: b || "", res: more && more.res || "", sale: !!(more && more.sale) }; ev.push(e); if (s) { s.last = Math.max(s.last, e.at); s.log.push({ at: e.at, t: e.t, a: line, b: e.b }); } };
+  calls.forEach(function (c) { var s = shop(c), k = c.kind || "none"; if (s && (!s.call || RANK[k] > RANK[s.call])) s.call = k; add(c.at, c.time, "call", c.who === "Robert" ? "robert" : "peter", s, (c.who === "You" ? "You" : c.who) + " called " + c.shop, c.label, { res: k }, (c.who === "You" ? "You" : c.who) + " called"); });
+  (d.emails || []).forEach(function (e) { var s = shop(e); if (!s) return;
+    if (e.ok) { s.mailed = true; add(e.at, e.time, "mail", "mail", s, "Mailer emailed " + e.shop, "", null, "Email sent"); }
+    if (e.opened_at) { s.opened = true; add(e.opened_at, e.opened, "open", null, s, e.shop + " opened the email", "", null, "Opened the email"); }
+    if (e.clicked_at) { s.clicked = true; add(e.clicked_at, e.clicked, "click", null, s, e.shop + " clicked the link", "", null, "Clicked the link"); } });
+  (d.replies || []).forEach(function (r) { var s = shop(r); if (s) s.replied = true; add(r.at, r.time, "reply", "inbox", s, r.shop + " wrote back", r.said, null, "Wrote back"); });
+  nc.forEach(function (c) { add(c.at, c.time, "nico", "nico", null, "Nico answered " + c.from, c.about || ""); });
+  (d.wins || []).forEach(function (x) { add(x.at, x.time, "win", null, null, "Sale: " + x.shop, x.plan || x.kind || "", { sale: true }); });
+  (d.signups || []).forEach(function (x) { add(x.at, x.time, "win", null, null, x.shop + " filled in the setup form", x.who || ""); });
+  ev = ev.map(function (e, i) { e.i = i; return e; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; });
+  list.forEach(function (s) { s.score = (s.clicked ? 8 : 0) + (s.replied ? 8 : 0) + (s.opened ? 4 : 0) + (RANK[s.call] || 0) + (s.mailed ? 1 : 0); });
+  var top = list.slice().sort(function (a, b) { return b.score - a.score || b.last - a.last; }).slice(0, 12);
+  var events = ev.map(function (e) { return { t: e.t, kind: e.kind, who: e.who, h: e.s ? top.indexOf(e.s) : -1, a: e.a, b: e.b, res: e.res, sale: e.sale }; });
+  var feed = events.slice().reverse().slice(0, 12).map(function (e) { return { t: e.t, k: e.who || e.kind, a: e.a, b: e.b }; });
+  var shown = top.map(function (s) { var sum = [s.call ? SAID[s.call] : "", s.mailed ? "Emailed" : "", s.opened ? "Opened the email" : "", s.clicked ? "Clicked the link" : "", s.replied ? "Wrote back" : ""].filter(Boolean).join(". ");
+    return { name: s.name, url: s.url, call: s.call, mailed: s.mailed, opened: s.opened, clicked: s.clicked, replied: s.replied, sum: sum ? sum + "." : "", log: s.log.sort(function (a, b) { return a.at - b.at; }).map(function (l) { return { t: l.t, a: l.a, b: l.b }; }) }; });
+  return { label: d.label || "", today: !d.back, bad: d.bad || [], stations: stations, feed: feed, shops: shown, more: list.length - top.length, events: events,
     peter: { n: G ? n(G.n) : calls.filter(function (c) { return c.who === "You"; }).length, goal: G ? G.goal : 10, streak: G ? n(G.streak) : null } };
 }

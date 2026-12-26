@@ -29,7 +29,7 @@ export function scene(d) {
   ev = ev.map(function (e, i) { e.i = i; return e; }).sort(function (a, b) { return a.at - b.at || a.i - b.i; });
   list.forEach(function (s) { s.score = (s.clicked ? 8 : 0) + (s.replied ? 8 : 0) + (s.opened ? 4 : 0) + (RANK[s.call] || 0) + (s.mailed ? 1 : 0); });
   var top = list.slice().sort(function (a, b) { return b.score - a.score || b.last - a.last; }).slice(0, 12);
-  var events = ev.map(function (e) { return { t: e.t, kind: e.kind, who: e.who, h: e.s ? top.indexOf(e.s) : -1, a: e.a, b: e.b, res: e.res, sale: e.sale }; });
+  var events = ev.map(function (e) { return { t: e.t, kind: e.kind, who: e.who, h: e.s ? top.indexOf(e.s) : -1, n: e.s ? e.s.name : "", a: e.a, b: e.b, res: e.res, sale: e.sale }; });
   var feed = events.slice().reverse().slice(0, 12).map(function (e) { return { t: e.t, k: e.who || e.kind, a: e.a, b: e.b }; });
   var shown = top.map(function (s) { var sum = [s.call ? SAID[s.call] : "", s.mailed ? "Emailed" : "", s.opened ? "Opened the email" : "", s.clicked ? "Clicked the link" : "", s.replied ? "Wrote back" : ""].filter(Boolean).join(". ");
     return { name: s.name, url: s.url, call: s.call, mailed: s.mailed, opened: s.opened, clicked: s.clicked, replied: s.replied, sum: sum ? sum + "." : "", log: s.log.sort(function (a, b) { return a.at - b.at; }).map(function (l) { return { t: l.t, a: l.a, b: l.b }; }) }; });

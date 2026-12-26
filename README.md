@@ -85,6 +85,9 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 - Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.
 - Before changing any domain, redirect, Cloudflare rule, robots.txt or those four pages: check it doesn't break the texting registration.
 
+## Peter's HQ map
+`/hq/<token>?map=1` is his app's numbers as a 3D island: one building per helper (Nitsos, Robert, Nico, Mailer, Inbox), a Sales plaza, and robots that only move when a real event says so. `functions/_lib/world.js` turns the day (`board.js`, `?data=1`) into stations and events. The 3D page is `tools/hq3d/main.js`, packed with three.js into `hq3d/hq.js` by `sh tools/hq3d/build.sh`; after a rebuild, bump `?v=` in `functions/_lib/world3dpage.js`. `?map=flat` is the older drawn map (`worldpage.js`), the fallback when 3D can't start. Robot model: RobotExpressive by Quaternius, CC0.
+
 ## Live client dashboard
 `/d/<token>` is each client's private dashboard (functions/d, functions/_lib/dash.js). It reads answered calls, quote requests and review texts from D1, plus work we log with the admin action `dash_log`. `dash_client` creates a client's link. `/d/sample-trial` and `/d/sample-month4` are made-up shops that refresh daily. The page itself is built by buildlive.py from the sample dashboard's styles into functions/_lib/dashpage.js.
 

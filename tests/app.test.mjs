@@ -86,6 +86,12 @@ test("voicemail email: website shops get their own preview site, everyone else a
   assert.match(by.r.text, /\$397 a month[\s\S]*\$149/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });
 const W = await import(F + "_lib/world.js"), WP = await import(F + "_lib/worldpage.js");
+test("HQ map in 3D: the page loads the packed map, and the packed map is there with its robot", async () => {
+  const { world3dPage } = await import(F + "_lib/world3dpage.js"), { readFileSync, statSync } = await import("node:fs"), page = world3dPage(), root = new URL("../", import.meta.url);
+  assert.ok(/<script type="module" src="\/hq3d\/hq\.js\?v=\d+">/.test(page) && page.includes('id="cv"') && page.includes("?m=1") && !/trade shop|@TAGS@/i.test(page));
+  assert.ok(statSync(new URL("hq3d/hq.js", root)).size > 300000 && readFileSync(new URL("hq3d/robot.glb", root)).subarray(0, 4).toString() === "glTF");
+  const src = readFileSync(new URL("tools/hq3d/main.js", root), "utf8"); assert.ok(src.includes('"?map=flat"') && !/trade shop/i.test(src));   // if 3D can't start, he lands on the drawn map
+});
 test("HQ map: only real numbers move a helper, and an empty day leaves everyone still", () => {
   const quiet = W.scene({ label: "Friday, Dec 25", robert: { calls: 0 }, sent: { day: 0, opened: 0, total: 11 }, nico: { calls: [], texts: [] }, calls: [], scans: { usd: 0 } });
   assert.deepEqual(quiet.stations.map(s => [s.k, s.busy]), [["scan", false], ["nico", false], ["robert", false], ["inbox", false], ["mail", false], ["wins", false]]); assert.equal(quiet.feed.length, 0);

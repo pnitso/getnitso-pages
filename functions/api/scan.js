@@ -1,5 +1,5 @@
 // The free shop scan. POST {q} finds the shop. POST {cid, part} checks one link: profile, reviews, website or demand.
-import { ensure, get, put, spent, dfs, shop, profile, reviews, website, checkSite, demand, unanswered, DAY_CAP, HOUR } from "../_lib/scan.js";
+import { ensure, get, put, spent, logScan, dfs, shop, profile, reviews, website, checkSite, demand, unanswered, DAY_CAP, HOUR } from "../_lib/scan.js";
 import { onRequestPost as writeReply } from "./reply.js";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const PER_HOUR = 12, TYPING = 40;
@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
     return J({ ok: true, list: four.filter(x => x.reply), next: from + 4, left: Math.max(0, o.L.length - from - 4) });
   }
   const s = await get(db, "s:" + cid); if (!s) return J({ ok: false, reason: "gone" });
-  if (b.part === "profile") return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) });
+  if (b.part === "profile") { try { await logScan(db, s); } catch {} return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) }); }
   if (b.part === "share") {
     const had = await get(db, "sh:" + cid); if (had) return J({ ok: true, id: had });
     const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join(""), w = await get(db, "w:" + cid);

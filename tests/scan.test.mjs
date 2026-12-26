@@ -31,6 +31,12 @@ test("a full scan, paid for once", async () => {
   const n = w.calls.length; await w.go({ q: "fernhollow  electric tacoma" }); for (const part of ["reviews", "website", "demand"]) await w.go({ cid, part }); assert.equal(w.calls.length, n);
   assert.ok(Math.abs(await S.spent(w.env.REVIEWS_DB) - .09925) < 1e-9);
 });
+test("each scan is written down for Peter's map: once per shop per hour, and never for a shop nobody looked up", async () => {
+  const w = world(), rows = () => w.env.REVIEWS_DB.raw.prepare("SELECT cid, name FROM scan_log").all(); await w.go({ q: "Fernhollow Electric Tacoma" }); assert.equal(rows().length, 0);   // finding a shop isn't scanning it
+  await w.go({ cid, part: "profile" }); await w.go({ cid, part: "profile" }); await w.go({ cid, part: "website" }); assert.deepEqual(rows().map(r => ({ ...r })), [{ cid, name: "Fernhollow Electric" }]);
+  w.env.REVIEWS_DB.raw.exec("UPDATE scan_log SET at = at - 2 * 3600000"); await w.go({ cid, part: "profile" }); assert.equal(rows().length, 2);
+  await w.go({ cid: "99999999", part: "profile" }); assert.equal(rows().length, 2);
+});
 test("a form on the contact page counts", async () => { const w = world({ contact: '<form><input type="tel"></form>' }); await w.go({ q: "Fernhollow" }); const s = await w.go({ cid, part: "website" }); assert.ok(!s.finds.some(f => /no quote form/.test(f.t))); });
 test("the day's cap stops new scans", async () => { const w = world({ cost: { maps: 4.97 } }); await w.go({ q: "Fernhollow one" }); assert.equal((await w.go({ q: "Fernhollow two" })).reason, "cap"); assert.equal(w.calls.length, 1); });
 test("only shops we looked up can be scanned", async () => { const w = world(); assert.equal((await w.go({ cid: "99999999", part: "website" })).reason, "gone"); assert.equal(w.calls.length, 0); });

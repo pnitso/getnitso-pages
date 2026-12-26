@@ -63,7 +63,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const safe = (what, p, d = []) => p.catch(e => { bad.push(what); console.log("board", what, String(e)); return d; });
   const all = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results);
   const F = "_fields=id,user_id,lead_id,note,duration,direction,remote_phone,date_created";
-  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, scanUsd, mine, mails] = await Promise.all([
+  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, scanUsd, scanLog, mine, mails] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created,opens`)),
@@ -82,6 +82,8 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("sales", all("SELECT * FROM wins WHERE at > ? ORDER BY id DESC LIMIT 10", now - 7 * DAY)),
     // What the free shop scan cost that day (scan.js keeps the total by UTC day). Zero means nobody ran a new scan.
     safe("scan spend", all("SELECT usd FROM scan_spend WHERE day=?", new Date(from + DAY / 2).toISOString().slice(0, 10)).then(r => r[0]?.usd || 0).catch(() => 0), 0),
+    // Each time somebody ran the scan on a shop that day (scan.js writes them down). The table appears with the first scan.
+    safe("scans", all("SELECT name, at FROM scan_log WHERE at BETWEEN ? AND ? ORDER BY at DESC LIMIT 60", from, to).catch(() => [])),
     back ? null : safe("your streak", Promise.all([0, 100, 200].map(k => close(env, `/activity/call/?user_id=${PETER}&date_created__gt=${iso(now - 30 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,note,direction,date_created`))).then(a => a.flat())),
     // Opens can come days after the email went out, so today's page looks back over the last few hundred and keeps what it learns.
     back ? [] : safe("email opens", Promise.all([0, 100, 200].map(k => close(env, `/activity/email/?user_id=${PETER}&date_created__gt=${iso(now - 14 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,direction,subject,opens`))).then(a => a.flat())),
@@ -99,7 +101,7 @@ export async function board(env, back = 0, now = Date.now()) {
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
     sent: { opened: vm.filter(v => v.ok && seen[v.lead_id]).length, day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     game: mine ? game(mine, now) : null,
-    scans: { usd: Math.round((scanUsd || 0) * 100) / 100 },
+    scans: { usd: Math.round((scanUsd || 0) * 100) / 100, list: (scanLog || []).map(x => ({ at: x.at, time: time(x.at), shop: x.name })) },
     openers: openers.map(o => ({ shop: o.shop, email: o.email, url: link(o.lead_id), times: o.opens || 0, opened: o.opened_at ? when(o.opened_at, now) : null, clicked: o.clicked_at ? when(o.clicked_at, now) : null, page: o.clicked_page })),
     wins: wins.map(w => ({ at: w.at, time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,

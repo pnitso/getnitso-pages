@@ -7,7 +7,10 @@ const DFS = "https://api.dataforseo.com/v3/", WEEK = 7 * 864e5, HOUR = 36e5;
 export async function ensure(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS scan_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL, until INTEGER NOT NULL)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS scan_spend (day TEXT PRIMARY KEY, usd REAL NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS scan_log (id INTEGER PRIMARY KEY AUTOINCREMENT, cid TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL)").run();
 }
+// One line each time somebody runs the scan on a shop, so Peter's HQ map can show it. Looking again within the hour is the same scan. We can't know who ran it.
+export const logScan = (db, s, now = Date.now()) => db.prepare("INSERT INTO scan_log (cid,name,at) SELECT ?1,?2,?3 WHERE NOT EXISTS (SELECT 1 FROM scan_log WHERE cid=?1 AND at>?4)").bind(s.cid, s.name || "A shop", now, now - HOUR).run();
 export async function get(db, k, now = Date.now()) {
   const r = await db.prepare("SELECT v FROM scan_cache WHERE k=? AND until>?").bind(k, now).first();
   return r ? JSON.parse(r.v) : null;

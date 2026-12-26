@@ -1,8 +1,9 @@
-// getnitso.com/hq/<token>: Peter's own app. ?data=1&back=N is the numbers for N days ago, ?m=1 is what makes it install as an app.
+// getnitso.com/hq/<token>: Peter's own app. ?map=1 is the same numbers as a map with his helpers walking around. ?data=1&back=N is the numbers for N days ago, ?m=1 is what makes it install as an app.
 import { ensureTables } from "../_lib/texting.js";
 import { board, boardToken } from "../_lib/board.js";
 import { cold } from "../_lib/cold.js";
 import { boardPage } from "../_lib/boardpage.js";
+import { worldPage } from "../_lib/worldpage.js";
 import { manifest } from "../_lib/app.js";
 import { ensurePush, vapid, okSub, push } from "../_lib/push.js";
 // Runs in the background on his phone: shows the alert, and opens the app when he taps it.
@@ -18,6 +19,7 @@ export async function onRequestGet({ params, request, env }) {
   if (q.has("m")) return manifest("Nitso AI", "Nitso AI", `/hq/${t}`);
   if (q.has("emails")) return new Response(JSON.stringify(await cold(env)), { headers: { ...H, "Content-Type": "application/json" } });
   if (q.has("data")) return new Response(JSON.stringify(await board(env, Math.min(30, Math.max(0, parseInt(q.get("back") || "0", 10) || 0)))), { headers: { ...H, "Content-Type": "application/json" } });
+  if (q.has("map")) return new Response(worldPage(), { headers: { ...H, "Content-Type": "text/html; charset=utf-8" } });   // the game view: his helpers on a map
   return new Response(boardPage(), { headers: { ...H, "Content-Type": "text/html; charset=utf-8" } });
 }
 // He turned on alerts on this phone.

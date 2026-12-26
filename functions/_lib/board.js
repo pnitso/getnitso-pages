@@ -63,7 +63,7 @@ export async function board(env, back = 0, now = Date.now()) {
   const safe = (what, p, d = []) => p.catch(e => { bad.push(what); console.log("board", what, String(e)); return d; });
   const all = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results);
   const F = "_fields=id,user_id,lead_id,note,duration,direction,remote_phone,date_created";
-  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, mine, mails] = await Promise.all([
+  const [rc, pc, mail, moved, nico, vm, texts, cold, onb, clients, vmAll, coldDay, coldAll, wins, fresh, scanUsd, mine, mails] = await Promise.all([
     safe("Robert's calls", close(env, `/activity/call/?user_id=${ROBERT}&${span}&${F}`)),
     safe("your calls", close(env, `/activity/call/?user_id=${PETER}&${span}&${F}`)),
     safe("replies", close(env, `/activity/email/?${span}&_fields=id,lead_id,direction,sender,subject,body_preview,date_created,opens`)),
@@ -80,6 +80,8 @@ export async function board(env, back = 0, now = Date.now()) {
     safe("cold emails", instantly(env, `/campaigns/analytics?id=${COLD}`).then(r => (Array.isArray(r) ? r : [])[0]?.emails_sent_count || 0), null),
     safe("sales", all("SELECT * FROM wins WHERE at BETWEEN ? AND ? ORDER BY id DESC", from, to)),
     safe("sales", all("SELECT * FROM wins WHERE at > ? ORDER BY id DESC LIMIT 10", now - 7 * DAY)),
+    // What the free shop scan cost that day (scan.js keeps the total by UTC day). Zero means nobody ran a new scan.
+    safe("scan spend", all("SELECT usd FROM scan_spend WHERE day=?", new Date(from + DAY / 2).toISOString().slice(0, 10)).then(r => r[0]?.usd || 0).catch(() => 0), 0),
     back ? null : safe("your streak", Promise.all([0, 100, 200].map(k => close(env, `/activity/call/?user_id=${PETER}&date_created__gt=${iso(now - 30 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,note,direction,date_created`))).then(a => a.flat())),
     // Opens can come days after the email went out, so today's page looks back over the last few hundred and keeps what it learns.
     back ? [] : safe("email opens", Promise.all([0, 100, 200].map(k => close(env, `/activity/email/?user_id=${PETER}&date_created__gt=${iso(now - 14 * DAY)}&_limit=100&_skip=${k}&_fields=id,lead_id,direction,subject,opens`))).then(a => a.flat())),
@@ -97,15 +99,16 @@ export async function board(env, back = 0, now = Date.now()) {
     robert: { calls: R.length, people: n(["owner", "person"]), owners: n(["owner"]), vm: n(["vm"]), hung: n(["hung"]), talk: R.filter(c => ["owner", "person"].includes(c.kind)).reduce((a, c) => a + c.secs, 0), last: R[0]?.time || null },
     sent: { opened: vm.filter(v => v.ok && seen[v.lead_id]).length, day: vm.filter(v => v.ok).length + (coldDay || 0), total: (vmAll || 0) + (coldAll || 0), cold: coldDay || 0 },
     game: mine ? game(mine, now) : null,
+    scans: { usd: Math.round((scanUsd || 0) * 100) / 100 },
     openers: openers.map(o => ({ shop: o.shop, email: o.email, url: link(o.lead_id), times: o.opens || 0, opened: o.opened_at ? when(o.opened_at, now) : null, clicked: o.clicked_at ? when(o.clicked_at, now) : null, page: o.clicked_page })),
-    wins: wins.map(w => ({ time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
+    wins: wins.map(w => ({ at: w.at, time: time(w.at), kind: w.kind, shop: w.shop, plan: w.plan, amount: w.amount })), fresh: fresh.map(({ id, kind, shop, plan, amount }) => ({ id, kind, shop, plan, amount })),
     calls: list, midnight: from, now: back ? null : now,
     hot: [...new Map(hot.map(h => [h.lead_id, { shop: name(h), url: link(h.lead_id) }])).values()],
     replies: [...back2.map(m => ({ at: Date.parse(m.date_created), shop: name(m), url: link(m.lead_id), said: clean(m.body_preview || m.subject, 260) })), ...cold.map(r => ({ at: r.at, shop: r.business || r.lead, url: null, said: clean(r.said, 260), answered: r.status === "sent" }))].sort((a, b) => b.at - a.at).map(r => ({ ...r, time: time(r.at) })),
     emails: vm.map(v => ({ time: time(v.at), shop: v.shop, url: link(v.lead_id), ok: !!v.ok, opened: v.ok && seen[v.lead_id] ? time(seen[v.lead_id]) : null })),
     nico: { calls: nico.filter(c => c.call_type !== "web_call").map(c => ({ at: c.start_timestamp, time: time(c.start_timestamp), from: c.from_number === MINE ? "You, testing" : pretty(c.from_number || "") || "Unknown number", secs: Math.round((c.duration_ms || 0) / 1000), about: clean(c.call_analysis?.call_summary, 240) })).sort((a, b) => b.at - a.at),
       texts: texts.map(t => ({ time: time(t.at), from: t.phone === MINE ? "You, testing" : pretty(t.phone), out: t.dir === "out", text: clean(t.text, 200) })) },
-    signups: onb.map(o => ({ ...o, at: Date.parse(o.created_at.replace(" ", "T") + "Z") })).filter(o => o.at >= from && o.at < to).map(o => ({ time: time(o.at), shop: o.business_name, who: [o.first_name, o.last_name].filter(Boolean).join(" "), url: link(o.lead_id) })),
+    signups: onb.map(o => ({ ...o, at: Date.parse(o.created_at.replace(" ", "T") + "Z") })).filter(o => o.at >= from && o.at < to).map(o => ({ at: o.at, time: time(o.at), shop: o.business_name, who: [o.first_name, o.last_name].filter(Boolean).join(" "), url: link(o.lead_id) })),
     clients: clients.map(c => ({ shop: c.business, url: `/d/${c.token}`, joined: c.joined, trial_end: c.trial_end, price: c.price })),
   };
 }

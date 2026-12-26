@@ -85,3 +85,14 @@ test("voicemail email: website shops get their own preview site, everyone else a
   assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|go=|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
   assert.match(by.r.text, /\$397 a month[\s\S]*\$149/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });
+const W = await import(F + "_lib/world.js"), WP = await import(F + "_lib/worldpage.js");
+test("HQ map: only real numbers move a helper, and an empty day leaves everyone still", () => {
+  const quiet = W.scene({ label: "Friday, Dec 25", robert: { calls: 0 }, sent: { day: 0, opened: 0, total: 11 }, nico: { calls: [], texts: [] }, calls: [], scans: { usd: 0 } });
+  assert.deepEqual(quiet.stations.map(s => [s.k, s.busy]), [["scan", false], ["nico", false], ["robert", false], ["inbox", false], ["mail", false], ["wins", false]]); assert.equal(quiet.feed.length, 0);
+  const busy = W.scene({ back: 2, robert: { calls: 23, people: 14, owners: 3, vm: 6 }, sent: { day: 4, opened: 1, total: 11 }, nico: { calls: [{ at: 5, time: "9:10 AM", from: "(206) 555-0100", about: "Asked about price" }], texts: [{ out: true }, { out: false }] },
+    calls: [{ at: 9, time: "9:30 AM", who: "Robert", shop: "Bell Electric", label: "Voicemail" }, { at: 3, time: "8:00 AM", who: "You", shop: "Ace Plumbing", label: "Talked to the owner" }], replies: [{ at: 7, time: "9:20 AM", shop: "Ace Plumbing", said: "Send it over" }], scans: { usd: 0.33 }, clients: [{}, {}], signups: [{ at: 8, time: "9:25 AM", shop: "Bell Electric", who: "Sam" }] });   // a filled-in setup form is not a sale
+  const by = Object.fromEntries(busy.stations.map(s => [s.k, s]));
+  assert.deepEqual([by.robert.show, by.robert.sub, by.mail.show, by.nico.sub, by.scan.show, by.wins.show, by.wins.sub, busy.today], ["23", "14 people reached, 3 owners, 6 voicemails", "4", "1 text sent", "$0.33", "0", "1 setup form filled in, 2 clients", false]);
+  assert.deepEqual(busy.feed.map(f => f.k), ["robert", "wins", "inbox", "nico", "peter"]); assert.equal(busy.peter.n, 1);
+  const page = WP.worldPage(); assert.ok(page.includes("function scene") && !page.includes("@SCENE@") && !/trade shop/i.test(page));
+});

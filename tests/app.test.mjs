@@ -95,4 +95,7 @@ test("HQ map: only real numbers move a helper, and an empty day leaves everyone 
   assert.deepEqual([by.robert.show, by.robert.sub, by.mail.show, by.nico.sub, by.scan.show, by.wins.show, by.wins.sub, busy.today], ["23", "14 people reached, 3 owners, 6 voicemails", "4", "1 text sent", "$0.33", "0", "1 setup form filled in, 2 clients", false]);
   assert.deepEqual(busy.feed.map(f => f.k), ["robert", "wins", "inbox", "nico", "peter"]); assert.equal(busy.peter.n, 1);
   const page = WP.worldPage(); assert.ok(page.includes("function scene") && !page.includes("@SCENE@") && !/trade shop/i.test(page));
+  // The page carries its own copy of scene() as text. It has to match world.js and run by itself, with nothing from outside (Cloudflare's packer adds helpers to live functions).
+  assert.equal(WP.SCENE, W.scene.toString()); assert.ok(!/__name|import |require\(/.test(WP.SCENE));
+  assert.equal(new Function("return " + WP.SCENE)()({ robert: { calls: 2 } }).stations[2].show, "2");
 });

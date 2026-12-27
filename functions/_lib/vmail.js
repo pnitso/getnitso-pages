@@ -1,5 +1,5 @@
 // Robert calls a shop and gets voicemail. Ten minutes later the shop gets one short email from Peter: we called, nobody
-// picked up, that's what we fix. One email per shop, ever. It goes from Peter's address because Close's Send As
+// picked up, so here's a robot (Nitsos) and their free scan. No prices: they're on the scan page. One email per shop, ever. It goes from Peter's address because Close's Send As
 // (sending as Robert) needs a bigger plan.
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
@@ -14,7 +14,6 @@ const ZONES = { EASTERN: "America/New_York", CENTRAL: "America/Chicago", MOUNTAI
 const LINE = "cf_4eZZEFoEr66gtPh5tHK1DqGcNEU2ldz2sMk1Bz6H7Tz", SITE_OPEN = new Set([...OPEN, "Opened Site (Warm)"]);
 export const isSite = l => [l["custom." + LINE], l.custom?.[LINE], l.custom?.["Business line"]].flat().includes("Websites") || !!siteLink(l);   // a lead with a preview link is a website shop even if the tag is missing
 export const siteLink = l => (/https:\/\/getnitso\.com\/[a-z0-9-]+\/site\//.exec(l.description || "") || [])[0] || null;
-const TROUBLE = [[/electric/i, "a dead panel"], [/plumb|drain|sewer/i, "a burst pipe"], [/hvac|heating|cooling|air cond|furnace/i, "no heat"], [/roof/i, "a leaking roof"]];
 const HUMAN = /\b(talked|spoke|spoken|owner|manager|rep|receptionist|not interested|hung up|said|ai support|callback request|request(ed)? callback)\b/i;
 
 export const isVoicemail = c => c.direction === "outbound" && /\b(v[a-z]{2,6}[ -]?m(ai|ia|a|i)l+s?|vm|mail ?box)\b/i.test(c.note || "") && !HUMAN.test(c.note || "");
@@ -31,7 +30,7 @@ export function letter(call, lead, contact, code) {
   const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|\bWA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
-  const mine = call.user_id === PETER, shop = shopName(lead.name), who = shopName(contact?.name) === shop ? "" : first(contact?.name), full = /full/i.test(call.note || ""), trouble = (TROUBLE.find(([re]) => re.test(`${lead.name} ${d}`)) || [])[1] || "an emergency";
+  const mine = call.user_id === PETER, shop = shopName(lead.name), who = shopName(contact?.name) === shop ? "" : first(contact?.name), full = /full/i.test(call.note || "");
   const subject = clock ? `${mine ? "I" : "We"} called you at ${clock}` : `${mine ? "I" : "We"} called ${shop} today`;
   if (isSite(lead)) return { subject, text: `Hi${who ? " " + who : ""},
 
@@ -52,15 +51,11 @@ Nitso AI
 
 ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
 
-If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "he'd"} have called the next guy.
+So I'm sending a robot instead.
 
-Missed calls aren't the only way shops lose jobs, so here's a free scan of yours. It takes about 15 seconds and checks your Google profile, reviews and website: https://getnitso.com/${code ? `?go=${code}` : ""}
+His name is Nitsos. In about 15 seconds he checks your Google profile, reviews and website, then shows you where you could be getting more jobs: https://getnitso.com/${code ? `?go=${code}` : ""}
 
-We can run all of it for you: missed calls answered, reviews, website and Google. Free for 14 days, then $397 a month. If that first paid month doesn't bring you $1,000 in job requests, you get it back. No contract.
-
-If you only want your missed calls answered, that's $149 a month.
-
-Want me to set it up?
+It's free, and he's kind of fun.
 
 Peter
 Nitso AI

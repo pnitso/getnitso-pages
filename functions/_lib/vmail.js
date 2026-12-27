@@ -56,7 +56,9 @@ If ${mine ? "I'd" : "he'd"} been a customer with ${trouble}, ${mine ? "I'd" : "h
 
 Missed calls aren't the only way shops lose jobs, so here's a free scan of yours. It takes about 15 seconds and checks your Google profile, reviews and website: https://getnitso.com/${code ? `?go=${code}` : ""}
 
-We can run all of it for you: missed calls answered, reviews, website and Google. Free for 14 days, then $397 a month. No contract. If you only want your missed calls answered, that's $149 a month.
+We can run all of it for you: missed calls answered, reviews, website and Google. Free for 14 days, then $397 a month. If that first paid month doesn't bring you $1,000 in job requests, you get it back. No contract.
+
+If you only want your missed calls answered, that's $149 a month.
 
 Want me to set it up?
 

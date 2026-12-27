@@ -83,7 +83,7 @@ test("voicemail email: website shops get their own preview site, everyone else a
   let d; try { d = await V.due(env, { now }); } finally { globalThis.fetch = real; }
   const by = Object.fromEntries(d.go.map(g => [g.lead.id, g])); assert.deepEqual(Object.keys(by).sort(), ["r", "w", "warm"]);
   assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|go=|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
-  assert.match(by.r.text, /sending a robot instead[\s\S]*more jobs: https:\/\/getnitso\.com\/\?go=/); assert.doesNotMatch(by.r.text, /\$|undefined|null/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
+  assert.match(by.r.text, /sending a Greek guy with a big white beard instead[\s\S]*more jobs: https:\/\/getnitso\.com\/\?go=/); assert.doesNotMatch(by.r.text, /\$|undefined|null/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });
 const W = await import(F + "_lib/world.js"), WP = await import(F + "_lib/worldpage.js");
 test("HQ map in 3D: the page loads the packed map, and the packed map is there with its robot", async () => {

@@ -1,5 +1,5 @@
 // Robert calls a shop and gets voicemail. Ten minutes later the shop gets one short email from Peter: we called, nobody
-// picked up, so here's a robot (Nitsos) and their free scan. No prices: they're on the scan page. One email per shop, ever. It goes from Peter's address because Close's Send As
+// picked up, so here's Nitsos and their free scan. No prices: they're on the scan page. One email per shop, ever. It goes from Peter's address because Close's Send As
 // (sending as Robert) needs a bigger plan.
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
@@ -51,7 +51,7 @@ Nitso AI
 
 ${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
 
-So I'm sending a robot instead.
+So I'm sending a Greek guy with a big white beard instead.
 
 His name is Nitsos. In about 15 seconds he checks your Google profile, reviews and website, then shows you where you could be getting more jobs: https://getnitso.com/${code ? `?go=${code}` : ""}
 

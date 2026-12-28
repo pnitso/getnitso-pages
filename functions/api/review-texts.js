@@ -7,7 +7,6 @@ import { runDesk } from "../_lib/desktext.js";
 import { runVm } from "../_lib/vmail.js";
 import { runFunnel } from "../_lib/funnel.js";
 import { runLeadLoad } from "../_lib/leadload.js";
-import { runQuotes } from "../_lib/leadquotes.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequestPost({ request, env }) {
@@ -19,7 +18,5 @@ export async function onRequestPost({ request, env }) {
   // One failing must never stop the other.
   const [reviews, answers, inbox, desk, vm, funnel, load] = await Promise.allSettled([runDue(env), runAnswers(env), runInbox(env), runDesk(env), runVm(env), runFunnel(env), runLeadLoad(env)]);
   const say = x => x.status === "fulfilled" ? x.value : { error: String(x.reason).slice(0, 200) };
-  // Last and on its own, so it can never use up the time the others need.
-  const [quotes] = await Promise.allSettled([runQuotes(env)]);
-  return json({ ...say(reviews), answers: say(answers), inbox: say(inbox), desk: say(desk), vm: say(vm), funnel: say(funnel), load: say(load), quotes: say(quotes) });
+  return json({ ...say(reviews), answers: say(answers), inbox: say(inbox), desk: say(desk), vm: say(vm), funnel: say(funnel), load: say(load) });
 }

@@ -73,3 +73,10 @@ test("a no under the first line goes to Peter, ordinary sign-offs don't block a 
  for(const t of ["yes pls","ok lets see","yes id like to see","yes 🔥","yes ✅","Yes please\nHave a great day","Yes please.\n\nHave a good one,\nDan","Yes please\n\nDan\nSmith Plumbing\nLicensed & insured"])assert.equal(I.classify(I.ownWords({text:t})),"yes",t)});
 test("hostile text classifies fast",()=>{for(const x of ["send.it.please.","send it please ","sure thing ok ","a","A","a.","a@"]){const l=x.repeat(5000/x.length)+"x";for(const t of [l,"ok\n"+l,"ok\n"+x.repeat(100000/x.length),"send.it.please.".repeat(4)+"x"]){const n=performance.now();assert.notEqual(I.classify(t),"yes");assert.ok(performance.now()-n<100,x+" "+t.length)}}});
 test("a sign-off under a price question is still answered with the price",async()=>{const s=await mk();s.get("how much?\nHave a good day");await s.run();assert.equal(s.sent.length,1);assert.match(s.sent[0].body.text,/^You pay nothing for 14 days\. Then it's \$397 a month\. And if that first paid month doesn't bring you \$1,000 in job requests, you get it back/)});
+
+test('"Can I send him over?" gets a plain yes in the shop\'s own words', async () => {
+  const { classify: c } = await import("../functions/_lib/inbox.js");
+  for (const s of ["send him over", "Sure, send him over!", "Yes, send him", "yes please", "Send Nitsos over"]) assert.equal(c(s), "yes", s);
+  for (const s of ["don't send him", "send him somewhere else", "send him to my competitor", "who is he?"]) assert.notEqual(c(s), "yes", s);
+  assert.equal(c("no"), "stop");
+});

@@ -78,6 +78,9 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 (live/ is not committed.)
 
 
+## Homepage (since Dec 28 2026)
+One scroll story with a leaking bucket (WebGL water, plain canvas fallback). index.html holds the page, the scan and all their styles; it no longer uses header.css or footer.css. The scan results are the same story with the shop's own leaks: a hole closes only when that leak is really fixed, and missed calls stay "maybe" until the owner enters numbers. Old version: the commit before "Homepage: the leaking bucket".
+
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
 - getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.

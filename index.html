@@ -578,11 +578,10 @@ const loop = (now) => { raf = requestAnimationFrame(loop); acc += Math.min(0.05,
 return { holes, step, draw, resize, start: () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop: () => { cancelAnimationFrame(raf); raf = 0; }, story: (on, pl, fo) => { focus = fo; holes.forEach((h, i) => { h.vis = on ? 1 : 0; h.pl = on && pl[i] ? 1 : 0; h.open = h.vis && !h.pl ? 1 : 0; }); }, name: (t) => { NAME = t; resize(); }, state: (vis, pl, fo) => { focus = fo; holes.forEach((h, i) => { h.vis = vis[i] ? 1 : 0; h.pl = vis[i] && pl[i] ? 1 : 0; h.open = h.vis && !h.pl ? 1 : 0; }); }, say: (l) => { PAIN = l.map((x) => x[0]); DONE = l.map((x) => x[1]); }, hit: (px, py) => { const x = (px - W / 2) / K, y = py / K; return holes.findIndex((h) => Math.hypot(h.x - x, h.y - y) < 44); }, stir: (px, py, dx) => { const x = (px - W / 2) / K, y = py / K; if (Math.abs(x) < half(level) && Math.abs(y - level) < 60) poke(x, clamp(dx, -30, 30) * 2); }, info: () => ({ level, n: parts.length, balls: balls.length, lost }) };
 }
 function bucket(el,ready){var cv=el.querySelectorAll('canvas'),o={sim:null};
-  new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;
-    if(on&&!o.sim){o.sim=makeSim(el,cv[0],cv[1],function(){});o.sim.resize();ready(o.sim);o.sim.step(calm?4:1.2);o.sim.draw();
-      new ResizeObserver(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).observe(el);
-      if(document.fonts&&document.fonts.load)document.fonts.load('700 30px Archivo').then(function(){o.sim.resize();o.sim.draw()}).catch(function(){})}
-    if(o.sim&&!calm)on?o.sim.start():o.sim.stop()},{rootMargin:'80px'}).observe(el);
+  o.go=function(){if(o.sim||!el.clientWidth)return;o.sim=makeSim(el,cv[0],cv[1],function(){});o.sim.resize();ready(o.sim);o.sim.step(calm?4:1.2);o.sim.draw();
+    new ResizeObserver(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).observe(el);
+    if(document.fonts&&document.fonts.load)document.fonts.load('700 30px Archivo').then(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).catch(function(){})};
+  new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;if(on)o.go();if(o.sim&&!calm)on?o.sim.start():o.sim.stop()},{rootMargin:'80px'}).observe(el);
   el.addEventListener('pointermove',function(e){if(!o.sim)return;var b=el.getBoundingClientRect();o.sim.stir(e.clientX-b.left,e.clientY-b.top,e.movementX||0)});return o}
 /* ---- lines fill in as you read them ---- */
 function read(root){var vh=innerHeight;all('[data-p]',root).forEach(function(e){var b=e.getBoundingClientRect();if(!b.height||b.top>vh*1.3||b.bottom<-vh*.3)return;
@@ -691,7 +690,7 @@ function show(name,P,R,W,D,at,cid){had=true;shop0=name;FD={P:P,R:R,W:W,name:name
   ['mc','wr','aj'].forEach(function(i){$(i).oninput=calc;$(i+2).oninput=function(){$(i).value=this.value;calc()}});
   if(o.n&&o.n.join(''))['mc','wr','aj'].forEach(function(i,k){$(i).value=o.n[k]});
   $('sgob').onclick=function(){var s=all('.stepx')[1],y=s.getBoundingClientRect().top+scrollY-(innerWidth<=820?72+$('host').offsetHeight:73);scrollTo({top:y,behavior:calm?'auto':'smooth'})};
-  wire();calc();check();
+  b2.go();wire();calc();check();
   drill=calm?4:0;paint();if(!calm)for(var k=1;k<=4;k++)setTimeout(function(){drill++;paint()},900+k*320);
   if(calm)all('[data-p]',$('res')).forEach(function(e){e.removeAttribute('data-p')})}
 var labels=null;

@@ -70,3 +70,9 @@ test("free fixes: replies four at a time, written once, and only real gaps on th
   assert.deepEqual(await w.go({ cid: "99999999", part: "replies" }), { ok: true, list: [], left: 0 });
   const p = await w.go({ cid, part: "profile" }); assert.equal(p.pid, "ChIJJZaaKqm3t4kRbFG17VcvsRg"); assert.deepEqual(p.tips.map(x => x[0]), ["Add your hours", "Add 6 photos", "Add more categories"]);
   assert.deepEqual(S.tips(S.shop({ ...item, work_hours: { timetable: { monday: [{}] } }, total_photos: 40, additional_categories: ["a"] })), []); });
+test("Robert's email link opens the shop by its Close id, and Close is only asked once", async () => {
+  const w = world(), id = "lead_" + "aB3".repeat(14), was = globalThis.fetch; let close = 0; w.env.CLOSE_API_KEY = "k";
+  globalThis.fetch = async (u, o) => { if (String(u).startsWith("https://api.close.com/")) { close++; return String(u).includes(id) ? Response.json({ id, name: "Fernhollow Electric LLC", description: "1 EASTERN · Electrician in Tacoma, WA · 4.8★", url: "https://fernhollow.example/", contacts: [{ phones: [{ phone: "+12535550100" }] }] }) : new Response("{}", { status: 404 }); } return was(u, o); };
+  assert.equal((await w.go({ go: id })).cid, cid); assert.equal((await w.go({ go: id })).cid, cid); assert.equal(close, 1);
+  assert.equal((await w.go({ go: "lead_" + "zZ9".repeat(14) })).reason, "old"); assert.equal((await w.go({ go: "lead_../../me" })).reason, "old"); assert.equal(close, 2);
+});

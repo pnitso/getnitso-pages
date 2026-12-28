@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     } catch (e) { console.log("seen", String(e)); }
     return ok();
   }
-  if (!/^[a-z2-9]{6}$/.test(b?.s || "") || !PAGES[b.p] || !env.REVIEWS_DB || /bot|crawl|spider|preview|scan|headless/i.test(request.headers.get("user-agent") || "")) return ok();
+  if (!/^([a-z2-9]{6}|lead_[A-Za-z0-9]{30,60})$/.test(b?.s || "") || !PAGES[b.p] || !env.REVIEWS_DB || /bot|crawl|spider|preview|scan|headless/i.test(request.headers.get("user-agent") || "")) return ok();
   const now = Date.now();
   try {
     const was = await env.REVIEWS_DB.prepare("SELECT shop, clicked_at FROM vm_emails WHERE code=?").bind(b.s).first().catch(() => null);

@@ -1,6 +1,8 @@
 // The free shop scan. POST {q} finds the shop. POST {cid, part} checks one link: profile, reviews, website or demand.
 import { ensure, get, put, spent, logScan, dfs, shop, profile, reviews, website, checkSite, demand, unanswered, DAY_CAP, HOUR } from "../_lib/scan.js";
 import { onRequestPost as writeReply } from "./reply.js";
+import { API, auth } from "../_lib/texting.js";
+import { goRecord } from "../_lib/vmail.js";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const PER_HOUR = 12, TYPING = 40;
 
@@ -17,7 +19,13 @@ export async function onRequestPost({ request, env }) {
 
   // The link in the "got your voicemail" email (?go=their code). It finds that shop, and only calls it theirs if the website or phone matches.
   if (b.go !== undefined) {
-    const k = "go:" + b.go, r = /^[a-z2-9]{6}$/.test(String(b.go)) ? await get(db, k) : null; if (!r) return J({ ok: false, reason: "old" });
+    const k = "go:" + b.go, id = /^lead_[A-Za-z0-9]{30,60}$/.test(String(b.go)); let r = id || /^[a-z2-9]{6}$/.test(String(b.go)) ? await get(db, k) : null;
+    // Robert's emails carry the shop's Close id. The first look finds the shop in Close, after that it's remembered here.
+    if (!r && id) {
+      if (await tooMany(env, request, true)) return J({ ok: false, reason: "limit" }, 429);
+      try { const c = await fetch(`${API}/lead/${b.go}/?_fields=id,name,description,url,addresses,contacts`, { headers: auth(env) }); if (c.ok) { r = goRecord(await c.json()); if (r.q.length < 4) r = null; else await put(db, k, r, 180 * 864e5); } } catch (e) { console.log("go lead", String(e)); }
+    }
+    if (!r) return J({ ok: false, reason: "old" });
     if (r.cid && await get(db, "s:" + r.cid)) return J({ ok: true, cid: r.cid, name: r.name });
     const f = await (await onRequestPost({ env, request: new Request("https://x/", { method: "POST", headers: request.headers, body: JSON.stringify({ q: r.q }) }) })).json();
     for (const c of f.list || []) {

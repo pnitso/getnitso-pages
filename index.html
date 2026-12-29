@@ -171,6 +171,7 @@ a{color:#0B2E66}a:hover{color:#1450BF}
 @media (max-width:820px){.nz .bye{inset:auto 12px 12px;width:auto;margin:0;padding:16px;border:2px solid #0B2E66;border-radius:26px;display:none;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center;text-align:left}.nz .bye[open]{display:grid}.byp{width:64px;margin:0}.byp::after{right:-1px;bottom:-1px;width:14px;height:14px;border-width:3px}.bye img{width:64px;height:64px;box-shadow:none}.nz .bye h2{font-size:20px;padding-right:30px;text-wrap:pretty}.nz .byt p{font-size:15px;margin-top:4px}.byb{grid-column:1/-1;grid-template-columns:1fr 1fr;margin-top:10px}.nz .byb .btn{padding-left:10px;padding-right:10px}.nz .byn{display:none}.byx{top:4px;right:4px}}
 @media print{.bye{display:none!important}}
 .nz .rz .n,.nz .mh b,.nz .dbig,.nz .wc .bn,.nz .wc .clk,.nz .wc .pic{font-stretch:112%;font-weight:800;letter-spacing:-.035em}
+.tapl{position:absolute;z-index:3;display:block;overflow:hidden;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.tapl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.nz .down{transform:scale(.97)}
 </style><noscript><style>.nz .story{height:auto}.nz .story .pin{position:static;height:auto}.nz .story .beat{position:static;opacity:1;transform:none;margin-top:48px}.nz .story .bstage{display:none}</style></noscript></head><body>
 <div class="nz" style="width: 100%; background: #FFFFFF; color: #0B2E66; font-family: Inter, system-ui, sans-serif; font-size: 17px; line-height: 1.5; overflow-x: clip">
 <header style="position: sticky; top: 0; z-index: 5; background: #FFFFFF; border-bottom: 1px solid #EAEAE7">
@@ -793,6 +794,13 @@ addEventListener('pagehide',function(){if(tcall)tcall.end()});
 function cap(p,ms){return Promise.race([p,wait(ms).then(function(){throw 0})])}
 function wait(ms){return new Promise(function(f){setTimeout(f,ms)})}
 function getReviews(cid,end){return api({cid:cid,part:'reviews'}).then(function(r){if(!r.ok)throw 0;return r.wait?Date.now()>end?{st:'u',h:'We couldn’t read your reviews',n:0,no:0,cells:[],finds:[]}:wait(3000).then(function(){return getReviews(cid,end)}):r})}
+/* a tap you can feel on Find my leaks. Android buzzes (see sf.onsubmit). iPhones only allow it when a finger lands on a real iOS switch, so an invisible one sits over the button and passes the tap on. */
+if('switch' in HTMLInputElement.prototype&&navigator.maxTouchPoints>0&&!navigator.vibrate)[$('go'),$('sf2').querySelector('button')].forEach(function(b){
+  var f=b.form,l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.setAttribute('aria-hidden','true');l.className='tapl';l.appendChild(i);if(getComputedStyle(f).position==='static')f.style.position='relative';f.appendChild(l);
+  function fit(){l.style.cssText='left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px'}
+  fit();new ResizeObserver(fit).observe(f);
+  i.addEventListener('click',function(e){e.stopPropagation()});i.addEventListener('change',function(){b.click()});
+  l.addEventListener('touchstart',function(){b.classList.add('down')},{passive:true});['touchend','touchcancel'].forEach(function(t){l.addEventListener(t,function(){b.classList.remove('down')})})});
 /* the screen's edges glow while a scan runs, and fade out when the leaks are ready. Drawn tiny and stretched, so it's soft and cheap on a phone. */
 (function(){var c=null,x,im,W,H,S=5,on=false,a=0,raf=0,last=0,T=0;
   function size(){W=Math.ceil(innerWidth/S);H=Math.ceil(innerHeight/S);c.width=W;c.height=H;im=x.createImageData(W,H)}
@@ -876,7 +884,7 @@ $('q').oninput=function(){var q=this.value.trim();hide();if(q.length<5)return;va
   var g=$('sug');g.innerHTML=r.list.map(function(s){return'<button type="button"><b>'+esc(s.name)+'</b>'+esc(s.address||'')+'</button>'}).join('');all('button',g).forEach(function(b,i){b.onclick=function(){start(r.list[i])}});g.hidden=false}).catch(function(){if(me===seq)$('sug').hidden=true})},600)};
 $('sf').onkeydown=function(e){if(e.key==='Escape'){hide();$('q').focus()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){var L=all('button',$('sug'));if($('sug').hidden||!L.length)return;e.preventDefault();var i=L.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);i<0?$('q').focus():L[Math.min(i,L.length-1)].focus()}};
 $('sf2').onsubmit=function(e){e.preventDefault();var t=$('q2').value.trim(),x=$('er2');x.hidden=t.length>=4;if(!x.hidden){x.textContent='Type your business name and city.';$('q2').focus();return}$('q2').blur();$('q').value=t;scrollTo({top:0,behavior:'auto'});$('go').click()};
-$('sf').onsubmit=function(e){e.preventDefault();hide();var b=$('go'),q=$('q').value.trim();err('');if(q.length<4){err('short');$('q').focus();return}
+$('sf').onsubmit=function(e){e.preventDefault();hide();if(navigator.vibrate)try{navigator.vibrate(35)}catch(x){}var b=$('go'),q=$('q').value.trim();err('');if(q.length<4){err('short');$('q').focus();return}
   if(b.disabled)return;var was=b.textContent;b.disabled=true;b.textContent='Looking…';all('.calm').forEach(function(x){x.classList.add('yay');setTimeout(function(){x.classList.remove('yay')},1100)});
   api({q:q}).then(function(r){if(!r.ok)return err(r.reason);if(!r.list.length)return err('none');$('q').blur();
     var p=$('pkr');p.innerHTML='<h2 tabindex="-1">'+(r.list.length>1?'Which one’s yours?':'Is this you?')+'</h2>'+r.list.map(function(s,i){return'<button type="button" data-i="'+i+'"><b>'+esc(s.name)+'</b>'+esc(s.address||'')+(s.votes?' <span>· '+s.rating.toFixed(1)+' stars, '+s.votes.toLocaleString('en-US')+' reviews</span>':'')+'</button>'}).join('')+'<button type="button" class="no">None of these</button>';

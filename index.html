@@ -637,7 +637,7 @@ return { holes, step, draw, resize, start: () => { if (!raf) { last = performanc
 }
 /* the bucket in 3D (tools/bucket3d). The flat one above is the backup when a phone can't run it. */
 var no3=function(v){try{if(v)sessionStorage.setItem('flatb','1');return sessionStorage.getItem('flatb')}catch(e){return v}},get3=null;
-function load3(){return get3||(get3=no3()?Promise.reject(0):Promise.race([import('/bucket3d/bucket.js?v=1'),new Promise(function(a,b){setTimeout(b,7000)})]),get3.catch(function(){}),get3)}
+function load3(){return get3||(get3=no3()?Promise.reject(0):Promise.race([import('/bucket3d/bucket.js?v=2'),new Promise(function(a,b){setTimeout(b,7000)})]),get3.catch(function(){}),get3)}
 if(document.readyState==='complete')load3();else addEventListener('load',function(){setTimeout(load3,300)});
 function bucket(el,ready){var cv=el.querySelectorAll('canvas'),o={sim:null,on:false},busy=false;
   function use(s){o.sim=s;s.resize();ready(s);s.step(calm?4:1.2);s.draw();if(o.on&&!calm)s.start()}

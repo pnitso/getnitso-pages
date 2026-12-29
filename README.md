@@ -125,6 +125,13 @@ The two follow-ups (`_lib/scanfollow.js`, Peter approved the words Dec 29): the 
 ## Peter's HQ map
 `/hq/<token>?map=1` is his app's numbers as a 3D island: one building per helper (Nitsos, Robert, Nico, Mailer, Inbox), a Sales plaza, and robots that only move when a real event says so. `functions/_lib/world.js` turns the day (`board.js`, `?data=1`) into stations and events. The 3D page is `tools/hq3d/main.js`, packed with three.js into `hq3d/hq.js` by `sh tools/hq3d/build.sh`; after a rebuild, bump `?v=` in `functions/_lib/world3dpage.js`. `?map=flat` is the older drawn map (`worldpage.js`), the fallback when 3D can't start. Robot model: RobotExpressive by Quaternius, CC0.
 
+## Nitsos, Peter's command center
+nitsos.getnitso.com, private. He taps the ring, asks out loud, and it answers from his real numbers. A small Cloudflare Worker named `nitsos` (`tools/nitsos-worker.js`) passes that address to `functions/nitsos/[[path]].js`. The answers are in `functions/_lib/nitsos.js`, the look is in `nitsospage.js`.
+- Getting in: a 6-digit code texted to Peter's cell and nowhere else. A device stays in for 90 days.
+- "What did I miss", "Who do I call first" and "How's Robert doing" are worked out in code, never by AI. Anything else goes to AI with only his numbers, and an answer with a number that isn't in them is thrown out.
+- It never texts anyone by itself. He edits the draft and taps Send, 9am to 8pm Seattle time, and only to people who texted us or asked for their scan by text.
+- Listening, thinking and the voice cost about a cent a question and stop at $1 a day (`CAP`).
+
 ## Live client dashboard
 `/d/<token>` is each client's private dashboard (functions/d, functions/_lib/dash.js). It reads answered calls, quote requests and review texts from D1, plus work we log with the admin action `dash_log`. `dash_client` creates a client's link. `/d/sample-trial` and `/d/sample-month4` are made-up shops that refresh daily. The page itself is built by buildlive.py from the sample dashboard's styles into functions/_lib/dashpage.js.
 

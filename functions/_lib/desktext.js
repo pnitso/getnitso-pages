@@ -251,6 +251,8 @@ export async function deskSms(env, m, { now = Date.now(), io = IO } = {}) {
   const label = k => db.prepare("UPDATE desk_texts SET kind=? WHERE sms_id=?").bind(k, m.id).run();
   if (STOPS.test(text)) {   // Close and the phone companies answer STOP and HELP themselves
     if (!/help|info/i.test(text)) await db.prepare("UPDATE desk_people SET paused_until=? WHERE phone=?").bind(now + 3650 * DAY, phone).run();
+    // A customer in setup who texts "cancel" may mean the plan, not the texts. Peter hears about it either way.
+    if (!/help|info/i.test(text)) try { const c = await db.prepare("SELECT shop, first FROM setups WHERE phone=? AND over=0").bind(phone).first(); if (c) await io.alert(env, `${c.shop || c.first || "A customer"} texted "${clip(text, 40)}". They may think that cancels their plan. It doesn't. Call them: ${pretty(phone)}`); } catch {}
     await label("keyword"); return { skipped: "keyword" };
   }
   if (AUTO.test(text) && text.length > 40) { await label("auto"); return { skipped: "auto" }; }

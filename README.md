@@ -81,6 +81,13 @@ Previews on getnitso.com are hidden from Google on purpose (noindex tag + robots
 ## Homepage (since Dec 28 2026)
 One scroll story with a leaking bucket (WebGL water, plain canvas fallback). index.html holds the page, the scan and all their styles; it no longer uses header.css or footer.css. The scan results are the same story with the shop's own leaks: a hole closes only when that leak is really fixed, and missed calls stay "maybe" until the owner enters numbers. Old version: the commit before "Homepage: the leaking bucket". The round video at the top is /peter-hello.mp4 (poster /peter-hello.jpg): it plays muted, a tap restarts it with sound, and its captions are the CUES list in the page's script. While a scan runs, the shop's own bucket fills and each finding pops a hole in it (`scan()` in the page). A pop-up asks "So, what do you think?" with Text and Call when someone is about to leave: at most once a week per visitor, never during a scan or while typing.
 
+## New customer setup (onboarding)
+One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/stripe-hook.js`) and filled in by the setup form (`functions/api/onboarding.js`). Steps, dates and every message are in `functions/_lib/setup.js`.
+- Customer side: `/setup/<token>`. Example with a made-up shop: `/setup/sample`. The setting `setup_live` = 1 shows its button after the setup form.
+- Our side: our own Slack app makes a private channel per customer with a live checklist (`functions/_lib/slack.js`, buttons in `functions/api/slack.js`). Peter connects it once at `/api/slack?k=<slack_key>`; the key and token live in `textback_settings`, never write them here.
+- Messages wait in Slack until Peter taps Send. Never make them send by themselves unless he says so. Never tell a customer to text the word "cancel": phone companies treat it as STOP.
+- The 5-minute run (`runSetups`) makes missing channels, offers due messages and posts the 8 a.m. list.
+
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
 - getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.

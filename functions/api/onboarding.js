@@ -5,6 +5,8 @@
 // Photos are uploaded separately to /api/onboarding-file after this returns an id.
 
 import { push } from "../_lib/push.js";
+import { upsert } from "../_lib/setup.js";
+import { formIn } from "../_lib/slack.js";
 
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, max);
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -96,5 +98,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   const buzz = push(env, { title: "Setup form filled out", body: `${business}. ${calls ? "Missed calls" : master ? "Master Plan" : "Website"}. It's in Close.` }).catch(e => console.log("push", String(e)));   // an alert that fails must never fail his form
   if (waitUntil) waitUntil(buzz);
-  return json({ ok: true, id });
+  // His setup page, and the same thing in Slack. If this breaks, his answers are already saved.
+  let setup = null;
+  try {
+    const s = await upsert(env.REVIEWS_DB, { checkout: v("checkout", 120), plan: calls ? "calls" : master ? "master" : "website", shop: business, first, phone: digits, email, lead_id: lead, form_id: id, consent: true, past: !!d.past_ok });
+    if (s) { if (s.key === v("checkout", 120) || s.key === `form:${id}`) setup = (await env.REVIEWS_DB.prepare("SELECT v FROM textback_settings WHERE k='setup_live'").first())?.v === "1" ? `/setup/${s.token}` : null;   // matched by phone only: don't hand a stranger someone else's page
+      const job = formIn(env, s).catch(e => console.log("slack", String(e))); if (waitUntil) waitUntil(job); else await job; }
+  } catch (e) { console.log("setup", String(e)); }
+  return json({ ok: true, id, setup });
 }

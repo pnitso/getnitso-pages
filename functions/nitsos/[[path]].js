@@ -6,7 +6,7 @@ import * as N from "../_lib/nitsos.js";
 const HOME = "https://nitsos.getnitso.com", H = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff" };
 const json = (o, status = 200, h = {}) => new Response(JSON.stringify(o), { status, headers: { ...H, "Content-Type": "application/json", ...h } }), html = b => new Response(b, { headers: { ...H, "Content-Type": "text/html; charset=utf-8", "Permissions-Policy": "microphone=(self)" } });
 const token = r => (/(?:^|;\s*)nitsos=([0-9a-f]{64})/.exec(r.headers.get("cookie") || "") || [])[1], home = r => r.headers.get("x-nitsos") ? "/" : "/nitsos/", cookie = (r, v, age) => ({ "Set-Cookie": `nitsos=${v}; Path=${home(r)}; Max-Age=${age}; HttpOnly; Secure; SameSite=Strict` });
-const app = at => ({ name: "Nitsos", short_name: "Nitsos", start_url: at, id: at, scope: at, display: "standalone", background_color: "#071A33", theme_color: "#071A33", icons: [192, 512].map(s => ({ src: `https://getnitso.com/brand/app-${s}.png`, sizes: `${s}x${s}`, type: "image/png" })) });
+const app = at => ({ name: "Nitsos", short_name: "Nitsos", start_url: at, id: at, scope: at, display: "standalone", background_color: "#000000", theme_color: "#000000", icons: [192, 512].map(s => ({ src: `https://getnitso.com/brand/app-${s}.png`, sizes: `${s}x${s}`, type: "image/png" })) });
 
 export async function onRequestGet({ request, env }) {
   const u = new URL(request.url); if (!["/", "/nitsos", "/nitsos/"].includes(u.pathname)) return new Response("Not found", { status: 404, headers: H }); if (u.pathname === "/nitsos") return Response.redirect(u.origin + "/nitsos/" + u.search, 302);

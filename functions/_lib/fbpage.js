@@ -8,7 +8,7 @@ import { isVoicemail, isSite, siteLink, goRecord, newCode } from "./vmail.js";
 import { ensure as ensureScan, put, dfs, spent, DAY_CAP } from "./scan.js";
 import { slack, set, esc, ME } from "./slack.js";
 
-const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR, BACK = 26 * HOUR, WAIT = 3 * MIN, EACH = 4;
+const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR, BACK = 26 * HOUR, WAIT = 3 * MIN, EACH = 2;   // two shops a run: Cloudflare caps how many lookups one run can make
 const OPEN = new Set(["Potential", "Contacted", "Opened Site (Warm)"]);   // never anyone who's interested, said no, or is a client
 const get = async (db, k) => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v ?? null;
 const read = async (env, path) => { const r = await fetch(API + path, { headers: auth(env) }); if (!r.ok) throw new Error(`Close ${r.status}`); return r.json(); };
@@ -53,12 +53,13 @@ const FILLER = new Set(["and", "the", "llc", "inc", "co", "of", "service", "serv
 const words = s => String(s || "").toLowerCase().replace(/&/g, " ").replace(/['’.]/g, "").split(/[^a-z0-9]+/).filter(w => w && !FILLER.has(w));
 /** The page Google shows for the shop. Its phone number on the page plus most of its name is best. Without the phone, every word of the name has to be there
  *  plus its town or state, or it could be another shop with the same name. Somebody's own profile is never the shop's page. */
-export function fromGoogle(items, { name, city, state, phones = [] }) {
+export function fromGoogle(items, { name, city, state, phones = [], host = "" }) {
   const need = words(name); if (!need.length) return null; let second = null;
   for (const i of items || []) {
     if (i?.type !== "organic") continue; const u = pageUrl(i.url); if (!u) continue;
     const title = String(i.title || ""), about = String(i.description || ""); if (/\b(Lives in|Works at|Went to)\b/.test(about)) continue;
     const t = [...words(title), ...words(u.slice(25))], flat = t.join(""), all = `${title} ${about}`, hits = need.filter(w => t.includes(w)).length;
+    const stem = host.split(".")[0]; if (stem.length > 5 && u.slice(25).toLowerCase().replace(/[^a-z0-9]/g, "") === stem.replace(/[^a-z0-9]/g, "")) return u;   // facebook.com/tandjcompanies and tandjcompanies.com
     if (phones.some(p => all.replace(/\D/g, " ").replace(/ +/g, "").includes(p)) && hits >= Math.max(1, Math.ceil(need.length / 2))) return u;
     if (second || (hits < need.length && !flat.includes(need.join("")))) continue;
     if ((city && all.toLowerCase().includes(city.toLowerCase())) || (state && new RegExp(`\\b${state}\\b`).test(all))) second = u;
@@ -70,8 +71,8 @@ export async function realUrls(items, name) {
   const need = words(name), out = [];
   for (const i of items || []) {
     if (!/^https?:\/\/(www\.)?google\.com\/(goto|url)\?/.test(i?.url || "")) { out.push(i); continue; }
-    const t = words(`${i.title || ""}`); if (out.filter(x => x.was).length >= 4 || need.filter(w => t.includes(w)).length < Math.max(1, Math.ceil(need.length / 2))) { out.push({ ...i, url: "" }); continue; }
-    let u = i.url; try { for (let hop = 0; hop < 4 && /google\.com\/(goto|url)\?/.test(u); hop++) {
+    const t = words(`${i.title || ""}`); if (out.filter(x => x.was).length >= 2 || need.filter(w => t.includes(w)).length < Math.max(1, Math.ceil(need.length / 2))) { out.push({ ...i, url: "" }); continue; }
+    let u = i.url.replace("//google.com", "//www.google.com"); try { for (let hop = 0; hop < 4 && /google\.com\/(goto|url)\?/.test(u); hop++) {
       const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" } }), to = r.headers.get("location");
       u = to ? new URL(to, u).href : (/https?:\/\/[\w.-]*facebook\.com\/[^"'<>\\\s]+/.exec(await r.text()) || [])[0] || `status ${r.status}`; } } catch (e) { u = String(e).slice(0, 60); }
     out.push({ ...i, was: 1, url: u });
@@ -152,7 +153,7 @@ export async function runFb(env, { now = Date.now() } = {}) {
         if (!r.result && r.code !== 20000) throw new Error("search " + r.code);
         const found = await realUrls(r.result?.items, g.name);
         why = `${r.code}: ` + found.slice(0, 8).map(i => `${i.type} ${String(i.title || "").slice(0, 50)} ${String(i.url || "").slice(0, 70)}`).join(" | ");
-        page = fromGoogle(found, { name: g.name, city, state, phones: g.phones }); who = ownerIn(found, g.name);
+        page = fromGoogle(found, { name: g.name, city, state, phones: g.phones, host: g.host }); who = ownerIn(found, g.name);
       }
       if (!page) { await end("none", { shop: l.name }); await db.prepare("UPDATE fb_posts SET why=? WHERE lead_id=?").bind(why.slice(0, 900), shopId).run(); out.none++; continue; }
       const known = (l.contacts || []).map(x => person(x.name)).find(Boolean) || who; let name = known; if (!name) try { name = greeter(await hear(env, c)); } catch (e) { console.log("fb hear", String(e)); }

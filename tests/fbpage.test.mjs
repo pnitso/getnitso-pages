@@ -51,6 +51,7 @@ test("real Google answers from Dec 29", () => {
   assert.match(X.fromGoogle([i("Action Sewer Cleaning & Plumbing, LLC | Toledo OH", "p/Action-Sewer-Cleaning-Plumbing-LLC-100079150712842/", "2730 West Sylvania"), i("Action Sewer Cleaning LLC | Toledo OH", "p/Action-Sewer-Cleaning-LLC-61556552865194/", "Call 419-472-0318.")], action), /61556552865194$/);
   const ss = [i("Scott Ware", "scott.ware.311/", "Scott Ware ; Lives in Chepachet, Rhode Island ; Owner/Electrician at S&S Electric ; Went to"), i("S&S Electric | Chepachet RI", "sandselectricri/", "insured in RI")], s = { name: "S & S Electric", city: "Chepachet", state: "RI" };
   assert.equal(X.fromGoogle(ss, s), "https://www.facebook.com/sandselectricri"); assert.equal(X.ownerIn(ss, s.name), "Scott Ware"); assert.equal(X.ownerIn(ss, "Red Beard Electric"), "");
+  assert.equal(X.fromGoogle([i("T&J Companies (@tandjcompanies)", "tandjcompanies/", "")], { name: "T&J Companies", city: "Clifton Park", state: "NY", host: "tandjcompanies.com" }), "https://www.facebook.com/tandjcompanies");
   assert.equal(X.fromGoogle([i("Gottier Fuel Co | Vernon CT", "p/Gottier-Fuel-Co-100054590074235/", "Vernon, CT"), i("Drain Cleaning", "fb-answers/toledo/", "Action Sewer 419-472-0318")], { name: "Gottier Electric", city: "Ellington", state: "CT" }), null);
 });
 test("I sent it, They replied and Undo, each once, noted in Close and counted by wording", async () => {
@@ -67,5 +68,5 @@ test("I sent it, They replied and Undo, each once, noted in Close and counted by
 test("Google's redirect links are followed to the real page", async () => {
   const real = globalThis.fetch; let n = 0; globalThis.fetch = async u => { n++; if (!String(u).includes("www.")) return new Response("", { status: 301, headers: { location: String(u).replace("//google", "//www.google") } }); return new Response("", { status: 302, headers: { location: "https://www.facebook.com/p/Red-Beard-Electrical-Services-61587483887539/" } }); };
   try { const it = [{ type: "organic", title: "Dillsburg Building Supply", description: "", url: "https://google.com/goto?url=a" }, { type: "organic", title: "Red Beard Electrical Services | Dillsburg PA", description: "", url: "https://google.com/goto?url=b" }], f = await X.realUrls(it, "Red Beard Electrical Services");
-    assert.equal(n, 2); assert.match(X.fromGoogle(f, { name: "Red Beard Electrical Services", city: "Dillsburg", state: "PA" }), /61587483887539$/); } finally { globalThis.fetch = real; }
+    assert.equal(n, 1); assert.match(X.fromGoogle(f, { name: "Red Beard Electrical Services", city: "Dillsburg", state: "PA" }), /61587483887539$/); } finally { globalThis.fetch = real; }
 });

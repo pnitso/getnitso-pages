@@ -93,23 +93,26 @@ export function greeter(text) {
 }
 const person = n => { const s = String(n || "").trim(); return !s || /owner|manager|office|admin|info|team|@|\d/i.test(s) ? "" : s; };
 
-/** Three ways to say it, so he isn't pasting the same words into every page. */
-export function words3({ shop, name, link, site, when, n = 0 }) {
+/** The first message: a question and no link. Facebook blocked Peter on Dec 29 after 10 messages with links in 9 minutes. Three ways to say it, D, E and F
+ *  (A, B and C were the ones with a link), so he isn't pasting the same words into every page. */
+export function words3({ shop, name, site, when, n = 0 }) {
   const hi = `Hi${name ? " " + name.split(/\s+/)[0] : ""}`;
-  if (site) return `${hi}, Peter here from Nitso AI. Not a job request, just being upfront.\n\nRobert on my team called ${shop} on ${when} and got your voicemail. We built you a website, and it's free to look at: ${link}\n\nAnything you'd change?`;
+  if (site) return `${hi}, Peter from Nitso AI. Not a job request.\n\nRobert on my team called ${shop} on ${when} and got your voicemail. We built you a website, and it's free to look at. Want me to send it over?`;
   return [
-    `${hi}, Peter here from Nitso AI. Not a job request, just being upfront.\n\nRobert on my team called ${shop} on ${when} and got your voicemail, so I figured you were on a job.\n\nHere's a free check of where you could be getting more jobs. It takes about 15 seconds: ${link}\n\nWorth a look?`,
-    `${hi}, it's Peter with Nitso AI. This isn't a job, so no rush.\n\nWe called ${shop} on ${when} and got voicemail. You were probably busy working.\n\nThis shows where jobs might be slipping past you. It's free and takes about 15 seconds: ${link}\n\nCurious what you think.`,
-    `${hi}, I'm Peter from Nitso AI. Heads up, this isn't a job request.\n\nRobert from my team tried ${shop} on ${when} and got your voicemail. Could you take on a few more jobs a month?\n\nIf so, this free 15-second check shows where they'd come from: ${link}`,
+    `${hi}, Peter from Nitso AI. Not a job request.\n\nRobert on my team called ${shop} on ${when} and got your voicemail. Could you take on a few more jobs a month, or are you booked out?`,
+    `${hi}, it's Peter with Nitso AI. This isn't a job, so no rush.\n\nWe called ${shop} on ${when} and got voicemail. Who picks up the phone when you're out on a job?`,
+    `${hi}, I'm Peter from Nitso AI. Heads up, this isn't a job request.\n\nWe have a free check that shows where ${shop} could be getting more jobs. Want me to send it over?`,
   ][n % 3];
 }
+/** What he sends once they write back. */
+export const followUp = ({ shop, link, site }) => site ? `Here it is: ${link}\n\nAnything you'd change?` : `Here you go: ${link}\n\nIt's free, takes about 15 seconds, and shows where ${shop} could be getting more jobs. Tell me what you think.`;
 
 async function room(db, t) {
   const have = await get(db, "fb_room"); if (have) return have;
   for (const name of ["facebook-messages", "facebook-messages-2"]) {
     const r = await slack(t, "conversations.create", { name, is_private: true }); if (!r.ok) { if (r.error === "name_taken") continue; return null; }
     await set(db, "fb_room", r.channel.id); await slack(t, "conversations.invite", { channel: r.channel.id, users: ME });
-    await slack(t, "chat.postMessage", { channel: r.channel.id, text: "Shops Robert got voicemail on, with their Facebook page. Open the page, tap Message, then paste the message under it. Then tap \"I sent it\". Go slow, about 15 a day, or Facebook may lock your account." });
+    await slack(t, "chat.postMessage", { channel: r.channel.id, text: "Shops Robert got voicemail on, with their Facebook page. Open the page, tap Message, then paste the message under it. Then tap \"I sent it\". Send 3 to 5 a day, 10 minutes apart, or Facebook blocks you. No link in the first message: the one with the link is in the thread under each shop, for when they write back." });
     return r.channel.id;
   }
   return null;
@@ -131,6 +134,8 @@ export async function runFb(env, { now = Date.now() } = {}) {
   await ensure(db); await ensureScan(db);
   await db.prepare("UPDATE fb_posts SET state='retry' WHERE state='working' AND at<?").bind(now - 10 * MIN).run();   // a run that was cut off
   for (const r of (await db.prepare("SELECT * FROM fb_posts WHERE state='redraw' LIMIT 5").all()).results) { const u = await slack(t, "chat.update", { channel: r.ch, ts: r.ts, text: r.card, blocks: cardBlocks(r, await score(db, r.v)), unfurl_links: false, unfurl_media: false }); if (u.ok) await db.prepare("UPDATE fb_posts SET state='posted' WHERE lead_id=?").bind(r.lead_id).run(); }
+  const fix = await get(db, "fb_fix"), box = fix && await get(db, "fb_room");   // one-time edits to posts already in the channel
+  if (box && (await db.prepare("DELETE FROM textback_settings WHERE k='fb_fix'").run()).meta?.changes) { for (const [ts, text, inThread] of JSON.parse(fix)) await slack(t, inThread ? "chat.postMessage" : "chat.update", { channel: box, [inThread ? "thread_ts" : "ts"]: ts, text, unfurl_links: false, unfurl_media: false }); return { fixed: true }; }
   const calls = []; for (let skip = 0; skip < 300; skip += 100) { const j = await read(env, `/activity/call/?user_id=${ROBERT}&date_created__gt=${new Date(now - BACK).toISOString()}&_limit=100&_skip=${skip}&_fields=id,lead_id,note,duration,direction,date_created,recording_url`); calls.push(...j.data || []); if (!j.has_more) break; }
   const had = new Map((await db.prepare("SELECT lead_id, state, tries FROM fb_posts").all()).results.map(r => [r.lead_id, r])), seen = new Set(), out = { posted: 0, none: 0 }; let did = 0;
   for (const c of calls.sort((a, b) => a.date_created < b.date_created ? 1 : -1)) {   // newest first: only his latest call to a shop counts
@@ -163,9 +168,10 @@ export async function runFb(env, { now = Date.now() } = {}) {
       const card = `*${esc(l.name)}*${city ? ` · ${esc(city)}${state ? ", " + state : ""}` : ""}\nOwner: ${name ? esc(name) + (known ? "" : " (name on the voicemail)") : "name not found"}\n${page}${sure ? "" : "\n_From a Google search, not their website. Check it's the right shop first._"}`;
       const a = await slack(t, "chat.postMessage", { channel: ch, text: card, blocks: cardBlocks({ card, lead_id: shopId }), unfurl_links: false, unfurl_media: false }); if (!a.ok) throw new Error("slack " + a.error);
       await end("posted", { shop: l.name, page, sure, name }); out.posted++;
-      await db.prepare("UPDATE fb_posts SET card=?, ch=?, ts=?, v=? WHERE lead_id=?").bind(card, ch, a.ts, site ? "Website" : "ABC"[count % 3], shopId).run();
+      await db.prepare("UPDATE fb_posts SET card=?, ch=?, ts=?, v=? WHERE lead_id=?").bind(card, ch, a.ts, site ? "Website 2" : "DEF"[count % 3], shopId).run();
       // On its own, so holding it on a phone copies just the message.
-      await slack(t, "chat.postMessage", { channel: ch, text: esc(words3({ shop: g.name, name, link, site, when, n: count })), unfurl_links: false, unfurl_media: false });
+      await slack(t, "chat.postMessage", { channel: ch, text: esc(words3({ shop: g.name, name, site, when, n: count })), unfurl_links: false, unfurl_media: false });
+      await slack(t, "chat.postMessage", { channel: ch, thread_ts: a.ts, text: "When they write back, send this:\n\n" + esc(followUp({ shop: g.name, link, site })), unfurl_links: false, unfurl_media: false });
     } catch (e) { console.log("fb", shopId, String(e)); await db.prepare("UPDATE fb_posts SET state='retry', why=? WHERE lead_id=? AND state='working'").bind(String(e).slice(0, 300), shopId).run(); out.error = String(e).slice(0, 120); }
   }
   return out;

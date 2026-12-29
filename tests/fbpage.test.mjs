@@ -30,8 +30,8 @@ test("a name comes off the greeting only when somebody says it", () => {
 });
 test("a voicemail shop gets one card and one message to paste, once", async () => {
   const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1") }, html: '<a href="https://facebook.com/redbeard">f</a>' });
-  assert.deepEqual(await w.run(), { posted: 1, none: 0 }); assert.equal(w.posts.length, 3); assert.match(w.posts[1], /Red Beard[\s\S]*Josh Faulkner[\s\S]*facebook\.com\/redbeard$/); assert.match(w.posts[2], /^Hi Josh, [\s\S]*Not a job request[\s\S]*getnitso\.com\/\?go=[a-z2-9]{6}/);
-  assert.equal(w.searches.length, 0); assert.ok(w.db.raw.prepare("SELECT 1 FROM scan_cache WHERE k LIKE 'go:%'").get()); await w.run(); assert.equal(w.posts.length, 3);
+  assert.deepEqual(await w.run(), { posted: 1, none: 0 }); assert.equal(w.posts.length, 4); assert.match(w.posts[1], /Red Beard[\s\S]*Josh Faulkner[\s\S]*facebook\.com\/redbeard$/); assert.match(w.posts[2], /^Hi Josh, [\s\S]*Not a job request/); assert.doesNotMatch(w.posts[2], /https?:/); assert.match(w.posts[3], /write back[\s\S]*getnitso\.com\/\?go=[a-z2-9]{6}/);
+  assert.equal(w.searches.length, 0); assert.ok(w.db.raw.prepare("SELECT 1 FROM scan_cache WHERE k LIKE 'go:%'").get()); await w.run(); assert.equal(w.posts.length, 4);
 });
 test("people he talked to, shops that said no, and brand new calls are left out", async () => {
   const w = await world({ calls: [call("A", "Owner answered"), call("B", "voicemail"), call("C", "voicemail", 1)], leads: { B: lead("B", { status_label: "Not Interested" }) } }); await w.run(); assert.equal(w.posts.length, 0);
@@ -43,7 +43,7 @@ test("no link on the site: Google is asked, and he's told to check it", async ()
   const none = await world({ calls: [call("L1", "vm")], leads: { L1: lead("L1") } }); assert.equal((await none.run()).none, 1); assert.equal(none.posts.length, 0); await none.run(); assert.equal(none.searches.length, 1);
 });
 test("Slack down: it goes out next time", async () => {
-  const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1") }, html: '<a href="https://facebook.com/redbeard">f</a>', slackDown: true }); await w.run(); assert.equal(w.posts.length, 0); w.w.slackDown = false; await w.run(); assert.match(w.posts.at(-1), /^Hi Josh/);
+  const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1") }, html: '<a href="https://facebook.com/redbeard">f</a>', slackDown: true }); await w.run(); assert.equal(w.posts.length, 0); w.w.slackDown = false; await w.run(); assert.match(w.posts.at(-2), /^Hi Josh/);
 });
 test("real Google answers from Dec 29", () => {
   const i = (title, url, description) => ({ type: "organic", title, url: "https://www.facebook.com/" + url, description });
@@ -60,7 +60,7 @@ test("I sent it, They replied and Undo, each once, noted in Close and counted by
   globalThis.fetch = async (u, o) => { u = String(u); if (u.includes("slack.com")) { ups.push(JSON.parse(o.body)); return Response.json({ ok: true }); } if (o.method === "DELETE") { notes.pop(); return Response.json({}); } notes.push(JSON.parse(o.body).note); return Response.json({ id: "acti_" + ++n }); };
   const tap = action_id => X.tapFb({ REVIEWS_DB: w.db, CLOSE_API_KEY: "k" }, "x", { action_id, value: "L1" });
   try {
-    assert.equal(row().v, "A"); await tap("fbreplied"); assert.equal(row().replied_at, null); await tap("fbsent"); await tap("fbsent"); assert.equal(notes.length, 1); assert.match(notes[0], /Facebook \(wording A\)/);
+    assert.equal(row().v, "D"); await tap("fbreplied"); assert.equal(row().replied_at, null); await tap("fbsent"); await tap("fbsent"); assert.equal(notes.length, 1); assert.match(notes[0], /Facebook \(wording D\)/);
     assert.match(JSON.stringify(ups.at(-1).blocks), /1 sent, 0 replied.*They replied/); await tap("fbreplied"); assert.equal(notes.length, 2); assert.match(JSON.stringify(ups.at(-1).blocks), /1 sent, 1 replied/);
     await tap("fbundo"); assert.equal(row().replied_at, null); assert.ok(row().sent_at); await tap("fbundo"); assert.equal(row().sent_at, null); assert.equal(notes.length, 0); assert.match(JSON.stringify(ups.at(-1).blocks), /I sent it/);
   } finally { globalThis.fetch = real; }
@@ -69,4 +69,7 @@ test("Google's redirect links are followed to the real page", async () => {
   const real = globalThis.fetch; let n = 0; globalThis.fetch = async u => { n++; if (!String(u).includes("www.")) return new Response("", { status: 301, headers: { location: String(u).replace("//google", "//www.google") } }); return new Response("", { status: 302, headers: { location: "https://www.facebook.com/p/Red-Beard-Electrical-Services-61587483887539/" } }); };
   try { const it = [{ type: "organic", title: "Dillsburg Building Supply", description: "", url: "https://google.com/goto?url=a" }, { type: "organic", title: "Red Beard Electrical Services | Dillsburg PA", description: "", url: "https://google.com/goto?url=b" }], f = await X.realUrls(it, "Red Beard Electrical Services");
     assert.equal(n, 1); assert.match(X.fromGoogle(f, { name: "Red Beard Electrical Services", city: "Dillsburg", state: "PA" }), /61587483887539$/); } finally { globalThis.fetch = real; }
+});
+test("no first message ever carries a link", () => {
+  for (const site of [true, false]) for (const n of [0, 1, 2]) assert.doesNotMatch(X.words3({ shop: "Joe's", name: "Joe", site, when: "Tuesday", n }), /https?:|getnitso/);
 });

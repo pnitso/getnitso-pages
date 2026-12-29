@@ -68,3 +68,10 @@ test("what did I miss: says it like a person, lists what it counts, and only cre
   m = (await N.facts(env, { now, f })).answers.missed; assert.match(m.say, /^One thing needs you\. Someone called our line yesterday at 11:00 PM and needs a call back\./); assert.equal(m.items[0].a, "Call with no message, (206) 555-0109");
   assert.equal(N.spoken("Empower Electric, LLC"), "Empower Electric"); assert.equal(N.spoken("Efficient Systems, Inc."), "Efficient Systems"); assert.equal(N.spoken("The Co"), "The");
 });
+test("an auto-responder isn't a reply, a real one is, and it links to the shop", async () => {
+  assert.equal(N.robotReply("Re: hi", "Thank you for contacting Efficient Systems, Inc. We will review your email and be in touch shortly"), true); assert.equal(N.robotReply("Automatic reply: hi", "Back Monday"), true);
+  for (const b of ["Thanks for reaching out. How much is it?", "Thank you for your email, please call me", "We will take it"]) assert.equal(N.robotReply("Re: hi", b), false);
+  const { env } = await world(), base = closeApi(), mail = (id, body) => ({ lead_id: id, direction: "incoming", sender: "Bob <b@x.com>", subject: "Re", body_preview: body, date_created: new Date(now - H).toISOString() });
+  const f = async u => String(u).includes("/activity/email/") ? Response.json({ data: [mail("lead_a", "Thank you for contacting us. We will be in touch shortly."), mail("lead_b", "Call me tomorrow")] }) : base(u), m = (await N.facts(env, { now, f })).answers.missed;
+  assert.match(m.say, /1 email reply came in/); assert.equal(m.items[0].url, "https://app.close.com/lead/lead_b/");
+});

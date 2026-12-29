@@ -15,7 +15,7 @@ const sha = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder
 const hour = ms => Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ms)));
 const day = (ms, now) => ymd(ms) === ymd(now) ? "today" : ymd(ms) === ymd(now - DAY) ? "yesterday" : new Date(ms).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long" });
 const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
-const end = t => /[.!?]$/.test(t) ? t : t + ".";
+const end = t => /[.!?\u2026]$/.test(t) ? t : t + ".";
 // How a person says a shop's name: no LLC, no Inc.
 export const spoken = n => String(n || "").replace(/,?\s+(llc|l\.l\.c|inc|co|corp|ltd|pllc)\.?$/i, "").replace(/,?\s+(llc|inc|co|corp|ltd)\.?$/i, "").trim() || String(n || "");
 const NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], cap = t => t[0].toUpperCase() + t.slice(1), say = (n, w, p) => cap(s(n, w, p).replace(/^\d+/, x => NUM[x] || x));
@@ -105,6 +105,9 @@ const callDay = (calls, now) => {   // the last day with calls on it, today if t
   return { when: day(T[0].at, now), today: d === ymd(now), calls: T.length, people: n("owner", "person"), owners: n("owner"), voicemails: n("vm"), hung_up: n("hung"), nobody: n("miss"), no_note: n("none"), first: time(Math.min(...T.map(c => c.at))), last: time(Math.max(...T.map(c => c.at))) };
 };
 
+// A shop's auto-responder isn't a person writing back.
+export const robotReply = (subject, body) => /auto(matic)?[- ]?(reply|response)|out of (the )?office|autoreply/i.test(subject || "") || /^\W*(hi\W+|hello\W+)?(thank you|thanks) for (contacting|reaching out|your (email|message|inquiry)|emailing|getting in touch)/i.test(body || "") && /(we|someone|our team|a member).{0,40}(will|'ll).{0,60}(review|touch|respond|reply|contact|get back|reach)/i.test(body || "") || /this is an auto(mated|matic)|out of (the )?office|do not reply to this/i.test(body || "");
+const cut = (t, n) => { t = clean(t, 2000); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "\u2026" : t; };
 export async function facts(env, { now = Date.now(), f = fetch } = {}) {
   const db = env.REVIEWS_DB, bad = [], since = now - DAY; await ensurePush(db); await ensureLeads(db); await ensureFeed(db); await ensureDesk(db);
   const safe = (w, p, d) => p.catch(e => { if (!/no such table/i.test(String(e))) { bad.push(w); console.log("nitsos", w, String(e)); } return d; }), all = (q, ...a) => db.prepare(q).bind(...a).all().then(r => r.results);
@@ -114,7 +117,7 @@ export async function facts(env, { now = Date.now(), f = fetch } = {}) {
     safe("scans", all("SELECT shop, phone, city, step, at FROM scan_leads WHERE at>? ORDER BY at DESC LIMIT 10", since), []),
     safe("scans", all("SELECT COUNT(*) n FROM scan_leads WHERE at>?", since).then(r => r[0].n), 0),
     safe("emails", all("SELECT lead_id, shop, opens, opened_at, clicked_at, clicked_page, at FROM vm_emails WHERE opened_at>?1 OR clicked_at>?1 OR at>?1", since), []),
-    safe("email replies", read(env, f, `/activity/email/?date_created__gt=${new Date(since).toISOString()}&_limit=100&_fields=lead_id,direction,sender,subject,body_preview,date_created`).then(r => (r.data || []).filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id))), []),
+    safe("email replies", read(env, f, `/activity/email/?date_created__gt=${new Date(since).toISOString()}&_limit=100&_fields=lead_id,direction,sender,subject,body_preview,date_created`).then(r => (r.data || []).filter(m => m.direction === "incoming" && m.lead_id && !OURS.has(m.lead_id) && !robotReply(m.subject, m.body_preview))), []),
     safe("email replies", all("SELECT business, lead, said, status, at FROM inbox_replies WHERE at>? AND COALESCE(business,'') NOT LIKE '%Test Shop%' ORDER BY at DESC LIMIT 10", since), []),
     safe("sales", all("SELECT kind, shop, plan, amount, at FROM wins WHERE at>? ORDER BY at DESC LIMIT 10", since), []),
     safe("texts", all("SELECT t.phone, t.text, t.kind, t.note, MAX(t.at) at, p.name, p.shop, p.lead_id FROM desk_texts t LEFT JOIN desk_people p ON p.phone=t.phone WHERE t.dir='in' AND t.at>? AND t.phone!=? AND COALESCE(t.kind,'')!='auto' GROUP BY t.phone ORDER BY at DESC LIMIT 10", since, MINE), []),
@@ -124,7 +127,7 @@ export async function facts(env, { now = Date.now(), f = fetch } = {}) {
   ]);
   if (call.unsure) bad.push("the call list");
   const d = { now, bad: [...new Set(bad)], open, scans, scanN, sent: vm.filter(v => v.at > since).length, opened: vm.filter(v => v.opened_at > since).length, clicked: vm.filter(v => v.clicked_at > since && realClick(v)), wins, nico,
-    replies: [...mail.map(m => ({ shop: clean(String(m.sender || "").replace(/<.*>/, "").replace(/"/g, ""), 60) || "Someone", said: clean(m.body_preview || m.subject, 160), at: Date.parse(m.date_created) })), ...inbox.map(r => ({ shop: r.business || r.lead, said: clean(r.said, 160), at: r.at }))].sort((a, b) => b.at - a.at),
+    replies: [...mail.map(m => ({ shop: clean(String(m.sender || "").replace(/<.*>/, "").replace(/"/g, ""), 60) || "Someone", said: cut(m.body_preview || m.subject, 160), lead_id: m.lead_id, at: Date.parse(m.date_created) })), ...inbox.map(r => ({ shop: r.business || r.lead, said: cut(r.said, 160), at: r.at }))].sort((a, b) => b.at - a.at),
     clients, robert: rob && callDay(rob, now), you: you && callDay(you, now), call: call.list, spent: Math.round(spent * 100) / 100 };
   return { ...d, answers: { missed: missed(d), call: callFirst(d), robert: robert(d) } };
 }
@@ -148,7 +151,7 @@ export function missed(d) {
   const waiting = new Set(d.open.map(o => o.phone)), T = d.nico.filter(t => !waiting.has(t.phone)), N = T.filter(nico).length;
   const n = [d.scanN && s(d.scanN, "shop ran the scan", "shops ran the scan"), d.replies.length && s(d.replies.length, "email reply came in", "email replies came in"), d.clicked.length && s(d.clicked.length, "shop clicked your link", "shops clicked your link"), d.opened && s(d.opened, "shop opened your email", "shops opened your email"), T.length && `${s(T.length, "person texted", "people texted")} us${N === T.length ? ", and Nico answered" : ""}`].filter(Boolean);
   for (const x of d.scans) items.push({ a: x.shop, b: "Ran the free scan" + (x.city ? `, ${x.city}.` : "."), t: time(x.at), ...tel(x.phone && "+1" + x.phone.replace(/\D/g, "")) });
-  for (const r of d.replies) items.push({ a: r.shop, b: `Wrote back: ${end(r.said)}`, t: time(r.at) });
+  for (const r of d.replies) items.push({ a: r.shop, b: `Wrote back: ${end(r.said)}`, t: time(r.at), ...lead(r.lead_id) });
   for (const t of T) items.push({ a: t.shop || t.name || pretty(t.phone), b: `Texted: ${end(clean(t.text, 140))}${nico(t) ? " Nico answered." : ""}`, t: time(t.at), ...tel(t.phone), ...lead(t.lead_id) });
   for (const x of d.clicked) items.push({ a: x.shop, b: `Clicked the link to ${x.clicked_page || "your page"}.`, t: time(x.clicked_at), ...lead(x.lead_id) });
   if (!P.length) P.push(d.bad.length ? "Nothing on fire that I can see." : "Nothing's on fire.");

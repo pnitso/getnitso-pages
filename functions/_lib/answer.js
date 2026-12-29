@@ -298,7 +298,9 @@ export async function ownerReply(env, client, text, { now = Date.now(), io = IO 
     const r = await db.prepare("SELECT * FROM answer_calls WHERE client_id=? AND asked_at IS NOT NULL AND outcome IS NULL ORDER BY asked_at DESC LIMIT 1").bind(client.id).first();
     if (!r) return false;
     await db.prepare("UPDATE answer_calls SET outcome=?, outcome_at=?, called_at=COALESCE(called_at,?) WHERE id=?").bind(cmd === "y" ? "booked" : "lost", now, now, r.id).run();
-    say = cmd === "y" ? "Nice. Marked as booked." : "Got it. Marked as not booked.";
+    // The count is the win. It goes in this reply, not in a text of its own.
+    const month = when(now, client.tz, { year: "numeric", month: "2-digit" }), booked = cmd === "y" ? (await db.prepare("SELECT outcome_at FROM answer_calls WHERE client_id=? AND outcome='booked' AND outcome_at>?").bind(client.id, now - 32 * DAY).all()).results.filter(x => when(x.outcome_at, client.tz, { year: "numeric", month: "2-digit" }) === month).length : 0;
+    say = cmd === "y" ? `Nice. Marked as booked.${booked > 1 ? ` That's ${booked} this month from calls you missed.` : ""}` : "Got it. Marked as not booked.";
   }
   await textOwner(env, client, say, io).catch(() => {});
   return true;

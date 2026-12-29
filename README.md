@@ -97,6 +97,13 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 - Google reviews are checked every 6 hours for clients with `review_mode` 2. Their `review_url` must be the long kind with `placeid=`. The ones there on the first look are ignored.
 - The channels are made by our Slack app. Their ids are in `textback_settings` `feed_rooms`.
 
+## What clients hear from us (win texts and the Monday update)
+`functions/_lib/news.js`, run by the 5-minute job. Monday at 8 the shop's time: last week in real numbers, who still needs a call back, and a link to his dashboard whose preview is the "Your week" card (`brand/your-week.jpg`). A new 4 or 5-star Google review: one text, at most one a day, 9am to 8pm. A booked job gets its count in the reply to his Y, not a text of its own.
+- `textback_settings` `news_mode` = off, test or live. No setting means test: everything goes to Peter's phone. Only set it to live when Peter says so.
+- Lines with nothing in them are dropped. A week with nothing at all is never sent: it shows up in Slack as "Nothing to show them for last week".
+- The owner texts QUIET to stop both and LOUD to get them back. Never tell him to text STOP: that would also stop his job texts.
+- `news_sample` = 1 sends Peter two made-up ones on the next run.
+
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
 - getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.

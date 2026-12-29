@@ -6,6 +6,7 @@ import { stopForReply } from "../_lib/reviewtexts.js";
 import { ownerReply, callerReply, testing } from "../_lib/answer.js";
 import { deskSms, LINE } from "../_lib/desktext.js";
 import { textIn, calledBack, soon } from "../_lib/feed.js";
+import { quiet } from "../_lib/news.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
@@ -79,6 +80,10 @@ async function forwardReply(env, m) {
   const client = testing(await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first());
   const saved = () => textIn(db, { id: m.id, client, from, to, text });   // our own copy, in Slack. Written before anything else can go wrong.
   if (client) await stopForReply(db, client.id, from, text);   // any reply ends the review texts
+  if (client && from === client.owner_cell) {   // QUIET turns off the Monday update, LOUD brings it back
+    const q = await quiet(db, client, text);
+    if (q) { const once = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,'owner',?,?,1,?)").bind(client.id, from, m.id, text.slice(0, 40)).run(); if (once.meta?.changes && client.owner_lead_id) await sendSms(env, { from: to, to: from, lead_id: client.owner_lead_id, text: q }); return ok({ owner: "news" }); }
+  }
   if (client && client.answer_mode && from === client.owner_cell) {   // C, Y or N about a call we answered
     const once = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,'owner',?,?,1,?)").bind(client.id, from, m.id, text.slice(0, 40)).run();
     const got = once.meta?.changes ? await ownerReply(env, client, text) : "dupe";

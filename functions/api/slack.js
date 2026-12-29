@@ -11,7 +11,7 @@ async function allowed(db, request) {
   await ensureSetups(db); const k = (await db.prepare("SELECT v FROM textback_settings WHERE k='slack_key'").first())?.v, q = new URL(request.url).searchParams.get("k");
   return k && /^[a-f0-9]{48}$/.test(q || "") && q === k ? k : null;
 }
-export const manifest = (origin, k) => ({ display_information: { name: "Nitso Setup", description: "New customer setup", background_color: "#1450BF" }, features: { bot_user: { display_name: "Nitso Setup", always_online: true } },
+export const manifest = (origin, k) => ({ display_information: { name: "Nitsos", description: "New customer setup", background_color: "#1450BF" }, features: { bot_user: { display_name: "Nitsos", always_online: true } },
   oauth_config: { scopes: { bot: ["chat:write", "groups:write"] } }, settings: { interactivity: { is_enabled: true, request_url: `${origin}/api/slack?k=${k}` }, org_deploy_enabled: false, socket_mode_enabled: false } });
 
 export async function onRequestGet({ request, env }) {

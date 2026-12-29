@@ -71,9 +71,12 @@ test("Google's redirect links are followed to the real page", async () => {
     assert.equal(n, 1); assert.match(X.fromGoogle(f, { name: "Red Beard Electrical Services", city: "Dillsburg", state: "PA" }), /61587483887539$/); } finally { globalThis.fetch = real; }
 });
 test("no first message ever carries a link", () => {
-  for (const site of [true, false]) for (const n of [0, 1, 2]) assert.doesNotMatch(X.words3({ shop: "Joe's", name: "Joe", site, when: "Tuesday", n }), /https?:|getnitso/);
+  for (const site of [true, false]) for (const n of [0, 1, 2, 3]) assert.doesNotMatch(X.words3({ shop: "Joe's", name: "Joe", site, when: "Tuesday", n }), /https?:|getnitso/);
 });
 test("a contact named after the shop is not a person", async () => {
   const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1", { contacts: [{ name: "Red Beard Electrical Services LLC" }] }) }, html: '<a href="https://facebook.com/redbeard">f</a>' }); await w.run();
   assert.match(w.posts[1], /name not found/); assert.match(w.posts[2], /^Hi, /);
+});
+test("G is Peter's own opener, with the demo line", () => {
+  assert.match(X.words3({ shop: "Joe's", name: "Joe Smith", when: "Tuesday", n: 3 }), /^Hey Joe, skipping the part where I pretend to love your page\.[\s\S]*\(425\) 546-1317/); assert.match(X.words3({ shop: "Joe's", name: "", when: "Tuesday", n: 7 }), /^Hey, skipping/);
 });

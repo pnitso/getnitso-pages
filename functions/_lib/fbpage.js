@@ -93,7 +93,7 @@ export function greeter(text) {
 }
 const person = n => { const s = String(n || "").trim(); return !s || /owner|manager|office|admin|info|team|@|\d/i.test(s) ? "" : s; };
 
-/** The first message: a question and no link. Facebook blocked Peter on Dec 29 after 10 messages with links in 9 minutes. Three ways to say it, D, E and F
+/** The first message: a question and no link. Facebook blocked Peter on Dec 29 after 10 messages with links in 9 minutes. Four ways to say it, D, E, F and G
  *  (A, B and C were the ones with a link), so he isn't pasting the same words into every page. */
 export function words3({ shop, name, site, when, n = 0 }) {
   const hi = `Hi${name ? " " + name.split(/\s+/)[0] : ""}`;
@@ -102,7 +102,9 @@ export function words3({ shop, name, site, when, n = 0 }) {
     `${hi}, Peter from Nitso AI. Not a job request.\n\nRobert on my team called ${shop} on ${when} and got your voicemail. Could you take on a few more jobs a month, or are you booked out?`,
     `${hi}, it's Peter with Nitso AI. This isn't a job, so no rush.\n\nWe called ${shop} on ${when} and got voicemail. Who picks up the phone when you're out on a job?`,
     `${hi}, I'm Peter from Nitso AI. Heads up, this isn't a job request.\n\nWe have a free check that shows where ${shop} could be getting more jobs. Want me to send it over?`,
-  ][n % 3];
+    // G is Peter's own opener, and the number is the demo line. A phone number isn't a link.
+    `Hey${name ? " " + name.split(/\s+/)[0] : ""}, skipping the part where I pretend to love your page.\n\nWe built an AI that picks up when you're on a job. Call it and try to stump it: (425) 546-1317. Then tell me where it screws up.\n\nPeter, Nitso AI`,
+  ][n % 4];
 }
 /** What he sends once they write back. */
 export const followUp = ({ shop, link, site }) => site ? `Here it is: ${link}\n\nAnything you'd change?` : `Here you go: ${link}\n\nIt's free, takes about 15 seconds, and shows where ${shop} could be getting more jobs. Tell me what you think.`;
@@ -168,7 +170,7 @@ export async function runFb(env, { now = Date.now() } = {}) {
       const card = `*${esc(l.name)}*${city ? ` · ${esc(city)}${state ? ", " + state : ""}` : ""}\nOwner: ${name ? esc(name) + (known ? "" : " (name on the voicemail)") : "name not found"}\n${page}${sure ? "" : "\n_From a Google search, not their website. Check it's the right shop first._"}`;
       const a = await slack(t, "chat.postMessage", { channel: ch, text: card, blocks: cardBlocks({ card, lead_id: shopId }), unfurl_links: false, unfurl_media: false }); if (!a.ok) throw new Error("slack " + a.error);
       await end("posted", { shop: l.name, page, sure, name }); out.posted++;
-      await db.prepare("UPDATE fb_posts SET card=?, ch=?, ts=?, v=? WHERE lead_id=?").bind(card, ch, a.ts, site ? "Website 2" : "DEF"[count % 3], shopId).run();
+      await db.prepare("UPDATE fb_posts SET card=?, ch=?, ts=?, v=? WHERE lead_id=?").bind(card, ch, a.ts, site ? "Website 2" : "DEFG"[count % 4], shopId).run();
       // On its own, so holding it on a phone copies just the message.
       await slack(t, "chat.postMessage", { channel: ch, text: esc(words3({ shop: g.name, name, site, when, n: count })), unfurl_links: false, unfurl_media: false });
       await slack(t, "chat.postMessage", { channel: ch, thread_ts: a.ts, text: "When they write back, send this:\n\n" + esc(followUp({ shop: g.name, link, site })), unfurl_links: false, unfurl_media: false });

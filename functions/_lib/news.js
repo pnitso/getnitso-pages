@@ -47,7 +47,7 @@ export function mondayText(c, w, { first = false } = {}) {
   const L = [w.booked && `${many(w.booked, "job")} booked`, w.calls && `${many(w.calls, "missed call")} answered${w.jobs ? `, ${w.jobs} asked for a job` : ""}`, w.missed && `${many(w.missed, "missed caller")} texted back`, w.quotes && `${many(w.quotes, "quote request")} from your website`,
     w.reviews && many(w.reviews, "new Google review"), w.answered && `We answered ${many(w.answered, "review")}`, w.asked && `We asked ${many(w.asked, "customer")} for a review`, ...w.work.slice(0, 2)].filter(Boolean);
   const names = w.waiting.slice(0, 3).map(x => x.name && x.callback ? `${x.name} ${pretty(x.callback)}` : x.name || (x.callback ? pretty(x.callback) : "a hidden number")), more = w.waiting.length - names.length;
-  return [`${c.sender_name && !/^the /i.test(c.sender_name) ? `Morning ${c.sender_name.split(" ")[0]}. ` : "Good morning. "}Your week with Nitso AI:`, "", ...L, ...(names.length ? ["", `Still need a call back? ${names.join(", ")}${more > 0 ? ` and ${more} more` : ""}. Skip this if you already called.`] : []),
+  return [`${c.sender_name && !/^the /i.test(c.sender_name) ? `Morning ${c.sender_name.split(" ")[0]}. ` : "Good morning. "}Your week with Nitso AI:`, "", ...L, ...(names.length ? ["", `Still need a call back? ${`${names.join(", ")}${more > 0 ? ` and ${more} more` : ""}`.replace(/\.$/, "")}. Skip this if you already called.`] : []),
     ...(first ? ["", "You'll get this every Monday. Don't want it, or the review texts? Text QUIET. You'll still get a text for every new job request."] : []),
     ...(c.token ? ["", "See the whole week:", `${SITE}/d/${c.token}?w=${w.mon}`] : [])].join("\n");   // the link stays last, or an iPhone shows it as plain text instead of a card
 }

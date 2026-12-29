@@ -47,4 +47,5 @@ test("the link shows a card with numbers and no names, and a made-up date doesn'
   const h = await go("?w=" + WK); assert.match(h, /content="1 new job request\. Tap to see the week\."/); assert.ok(!/Dana|555/.test(h)); assert.equal(await go(""), ""); assert.equal(await go("?w=2026-99-99"), ""); assert.equal(await go("?w=2026-11-02"), "");
 });
 test("midnight is midnight, also when the clocks change", () => { for (const d of ["2026-03-08", "2026-03-09", "2026-11-01", "2026-11-02", "2026-12-21"]) for (const tz of [TZ, "America/New_York", "Pacific/Honolulu"]) { const m = N.midnight(d, tz); assert.equal(D.dayOf(m, tz), d); assert.notEqual(D.dayOf(m - 1000, tz), d); } });
+test("a name that ends in a period doesn't get two", () => { const t = N.mondayText({}, { calls: 1, work: [], waiting: [{ name: "Tom W." }] }); assert.match(t, /call back\? Tom W\. Skip/); });
 test("the samples read like the real thing", async () => { const w = await world(), s = await N.samples(w.db, MON); assert.equal(s.length, 2); console.log(s.join("\n=====\n")); });

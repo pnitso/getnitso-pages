@@ -333,6 +333,7 @@ async function respond(env, m, phone, text, p, now, io) {
   const s = await io.send(env, { from: LINE, to: phone, ...L, text: say }).catch(e => ({ ok: false, detail: String(e) }));
 
   await label("answered");
+  if (!s.ok || a.handoff || (a.link === "start" && plan)) await db.prepare("UPDATE desk_texts SET note=? WHERE sms_id=?").bind(!s.ok ? "failed" : a.handoff ? "handoff" : "start", m.id).run();   // Slack keeps it open until Peter gets to it
   const said = `"${clip(text, 160)}"`, reach = `Text or call: ${phone}`;
   let alert = null;
   if (!s.ok) alert = `${who()} texted ${said} and my answer didn't send. ${reach}`;

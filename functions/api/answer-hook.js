@@ -4,6 +4,7 @@ import { ensureAnswerTables, verifyRetell, inbound, saveCall, notify } from "../
 import { proven } from "../_lib/callline.js";
 import { ensureSetups } from "../_lib/setup.js";
 import { sync, say } from "../_lib/slack.js";
+import { soon } from "../_lib/feed.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -20,5 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const first = (async () => { await ensureSetups(db); const s = await proven(db, saved.client, saved.row); if (s) { await sync(env, s); await say(env, s, "🎉 Their first forwarded call just came in, so forwarding is on. That step is checked off."); } })().catch(e => console.log("first call", String(e)));
   if (waitUntil) waitUntil(first); else await first;
   // If the text fails, runAnswers tries again every 5 minutes.
-  return json({ ok: await notify(env, saved.client, saved.row) });
+  const told = await notify(env, saved.client, saved.row);
+  if (waitUntil) waitUntil(soon(env)); else await soon(env);
+  return json({ ok: told });
 }

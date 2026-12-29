@@ -90,6 +90,13 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 
 **Their call line** (`functions/_lib/callline.js`). *Set it up* on the Slack checklist opens a window filled in from the setup form. Submitting it buys two numbers, about $3.15 a month: a Close number (job texts come from it) and a Retell number (missed calls go to it). It starts in test mode: `answer_cfg.test_to` sends every text to Peter's cell and none to the customer. *It works* turns it live and queues the forwarding code for him to send. The first real forwarded call ticks the forwarding step. Numbers are saved as they're bought (`setups.line`), so a retry never buys twice. Canceling does not release the numbers: do that by hand in Close and Retell, after they stop forwarding.
 
+## Everything coming in, in Slack
+`functions/_lib/feed.js`. One card per call, text, quote, review or email reply, for every client and our own line, in `#in-calls`, `#in-texts`, `#in-quotes`, `#in-reviews`, `#in-emails`. A card stays open until it's dealt with: the owner texts C, Peter texts or calls back, the review gets a reply, or someone taps Handled. Overdue ones go to `#needs-you` with Peter's name on them, once. Every morning at 8 that channel gets the open list, or "All clear", so silence means it broke.
+- It reads what the other jobs saved (D1 `answer_calls`, `textback_log`, `desk_texts`, `inbox_replies`, `review_texts`) and keeps its own list in `feed`. It never texts a customer. New kinds of incoming things: add them to `collect()`.
+- Runs at the end of the 5-minute job, and right after a call, text or quote (`soon()`).
+- Google reviews are checked every 6 hours for clients with `review_mode` 2. Their `review_url` must be the long kind with `placeid=`. The ones there on the first look are ignored.
+- The channels are made by our Slack app. Their ids are in `textback_settings` `feed_rooms`.
+
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
 - getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.

@@ -5,6 +5,7 @@ import { API, auth, ensureTables, e164, pretty, fill, leadForPhone, sendSms, hma
 import { stopForReply } from "../_lib/reviewtexts.js";
 import { ownerReply, callerReply, testing } from "../_lib/answer.js";
 import { deskSms, LINE } from "../_lib/desktext.js";
+import { textIn, calledBack, soon } from "../_lib/feed.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
 const DEFAULT_MISSED = "Hi, this is {business}. Sorry we missed your call, we're on a job. What can we help you with? We'll call you back shortly. Reply STOP to opt out.";
@@ -23,10 +24,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let ev; try { ev = JSON.parse(raw).event; } catch { return ok({ ok: false }); }
   const c = ev?.data;
   if (ev?.object_type === "activity.sms" && e164(c?.local_phone) === LINE) {   // our own sales line. Off until desk_text_mode says otherwise.
-    waitUntil(deskSms(env, c).catch(e => console.log("desk text", String(e))));
+    waitUntil(deskSms(env, c).catch(e => console.log("desk text", String(e))).then(() => soon(env)));
     return ok({ desk: true });
   }
-  if (ev?.object_type === "activity.sms") return forwardReply(env, c);
+  if (ev?.object_type === "activity.sms") { const r = await forwardReply(env, c); waitUntil?.(soon(env)); return r; }
+  if (ev?.object_type === "activity.call" && c?.direction === "outbound" && (c.disposition === "answered" || c.disposition === "vm-left")) waitUntil?.(calledBack(env.REVIEWS_DB, e164(c.remote_phone)));
   if (!c || ev.object_type !== "activity.call" || c.direction !== "inbound" || !MISSED.has(c.disposition)) return ok({ skipped: true });
 
   const db = env.REVIEWS_DB; await ensureTables(db);
@@ -55,7 +57,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   const r1 = await sendSms(env, { from: to, to: caller, text: fill(client.missed_text || DEFAULT_MISSED, vars), ...who });
 
-  let r2 = { ok: false, detail: "no owner lead" };
+  let r2 = { ok: false, detail: "no owner lead" }; waitUntil?.(new Promise(r => setTimeout(r, 4000)).then(() => soon(env)));
   if (!client.owner_lead_id) { client.owner_lead_id = (await leadForPhone(env, client.owner_cell, `${client.business} (owner)`, "Text-back client owner")).lead_id;
     await db.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run(); }
   if (client.owner_lead_id) {
@@ -75,11 +77,15 @@ async function forwardReply(env, m) {
   const to = e164(m.local_phone), from = e164(m.remote_phone), text = String(m.text || "").trim();
   if (!to || !from || !text) return ok({ skipped: "empty" });
   const client = testing(await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first());
+  const saved = () => textIn(db, { id: m.id, client, from, to, text });   // our own copy, in Slack. Written before anything else can go wrong.
   if (client) await stopForReply(db, client.id, from, text);   // any reply ends the review texts
   if (client && client.answer_mode && from === client.owner_cell) {   // C, Y or N about a call we answered
     const once = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,'owner',?,?,1,?)").bind(client.id, from, m.id, text.slice(0, 40)).run();
-    return ok({ owner: once.meta?.changes ? await ownerReply(env, client, text) : "dupe" });
+    const got = once.meta?.changes ? await ownerReply(env, client, text) : "dupe";
+    if (got === false) await saved();   // not a C, Y or N, so he's asking us something
+    return ok({ owner: got });
   }
+  await saved();
   if (STOPWORDS.test(text)) return ok({ skipped: "stop" });
   if (!client || from === client.owner_cell) return ok({ skipped: "no client" });
   const claim = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,?,?,?,0,'pending')").bind(client.id, "reply", from, m.id).run();

@@ -161,7 +161,7 @@ export async function runFb(env, { now = Date.now() } = {}) {
         page = fromGoogle(found, { name: g.name, city, state, phones: g.phones, host: g.host }); who = ownerIn(found, g.name);
       }
       if (!page) { await end("none", { shop: l.name }); await db.prepare("UPDATE fb_posts SET why=? WHERE lead_id=?").bind(why.slice(0, 900), shopId).run(); out.none++; continue; }
-      const known = (l.contacts || []).map(x => person(x.name)).find(Boolean) || who; let name = known; if (!name) try { name = greeter(await hear(env, c)); } catch (e) { console.log("fb hear", String(e)); }
+      const known = (l.contacts || []).map(x => person(x.name)).find(n => n && words(n).join(" ") !== words(l.name).join(" ")) || who;   // some leads have the shop's name as the contact let name = known; if (!name) try { name = greeter(await hear(env, c)); } catch (e) { console.log("fb hear", String(e)); }
       let link = siteLink(l); if (!site) { const code = newCode(); await put(db, "go:" + code, g, 180 * DAY); link = `https://getnitso.com/?go=${code}`; }
       const when = new Date(c.date_created).toLocaleDateString("en-US", { weekday: "long", timeZone: "America/New_York" }), ch = await room(db, t); if (!ch) throw new Error("no channel");
       const count = (await db.prepare("SELECT COUNT(*) n FROM fb_posts WHERE ts IS NOT NULL").first()).n;

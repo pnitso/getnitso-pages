@@ -76,3 +76,9 @@ test("Robert's email link opens the shop by its Close id, and Close is only aske
   assert.equal((await w.go({ go: id })).cid, cid); assert.equal((await w.go({ go: id })).cid, cid); assert.equal(close, 1);
   assert.equal((await w.go({ go: "lead_" + "zZ9".repeat(14) })).reason, "old"); assert.equal((await w.go({ go: "lead_../../me" })).reason, "old"); assert.equal(close, 2);
 });
+
+test("the wait shows up to three real good reviews, answered or not", () => {
+  const it = (n, stars, text, owner) => ({ profile_name: n, rating: { value: stars }, review_text: text, owner_answer: owner });
+  const r = S.reviews({ votes: 50, rating: 4.9 }, [it("ann baker", 5, "Fixed our leak in under an hour.", "Thanks!"), it("Bo", 1, "Never showed up and never called back."), it("Cy", 5, "Great"), it("Di Fox", 4, "Fair price, and he cleaned up after."), it("Ed", 5, "Third time using them, always good."), it("Flo", 5, "Came the same day and got it done.")]);
+  assert.deepEqual(r.quotes.map(q => q.who), ["Ann B.", "Di F.", "Ed"]);
+});

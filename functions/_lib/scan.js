@@ -92,7 +92,9 @@ export function reviews(s, items) {
   if (s.rating) f.push(s.rating >= 4.5 ? F("ok", `${s.rating.toFixed(1)} stars from ${many(s.votes, "person", "people")}`, "Your work is great. That part's done.") : F("w", `${s.rating.toFixed(1)} stars`, "New good ones are what pull it up."));
   const p = no.filter(i => i.rating.value >= 4 && body(i).length >= 40).sort((a, b) => (body(a).length > 260) - (body(b).length > 260))[0];
   const st = worst(f);
-  return { st, finds: f, n: L.length, no: no.length, cells: L.map(i => txt(i.owner_answer) ? 1 : 0),
+  // up to three short real ones to show while the scan runs, answered or not
+  const quotes = L.filter(i => i.rating.value >= 4 && body(i).length >= 25).sort((a, b) => (body(a).length > 160) - (body(b).length > 160)).slice(0, 3).map(i => ({ who: first(i.profile_name), text: txt(body(i), 160) }));
+  return { st, finds: f, quotes, n: L.length, no: no.length, cells: L.map(i => txt(i.owner_answer) ? 1 : 0),
     h: st === "ok" ? "Your reviews are working for you" : share > .5 ? (s.rating >= 4.5 ? "Great reviews, and nobody's home" : "Nobody's answering your reviews") : "Some reviews are sitting there",
     pick: p ? { who: first(p.profile_name), first: txt(p.profile_name, 40).split(" ")[0], stars: p.rating.value, text: body(p) } : null };
 }

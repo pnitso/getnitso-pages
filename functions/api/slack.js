@@ -1,5 +1,6 @@
 // Our Slack app. ?k=<slack_key> on every address, the same way the Stripe one works.
 //   GET  = the connect page Peter opens once.   POST {token} = he pasted the token.   POST from Slack = someone tapped a button.
+import { tapFb } from "../_lib/fbpage.js";
 import { ensureSetups, bySetup, tick, mark, okCode, saveCode, cancel, NOTES } from "../_lib/setup.js";
 import { slack, set, sync, say, deliver, offer, buildView, formRow, ME, esc } from "../_lib/slack.js";
 import { tap } from "../_lib/feed.js";
@@ -68,6 +69,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   const a = p.actions?.[0]; if (!a) return new Response("");
   if (a.action_id === "fdone" || a.action_id === "fopen") { waitUntil(tap(env, t, { ...a, user: p.user?.id || ME })); return new Response(""); }
+  if (/^fb(sent|replied|undo)$/.test(a.action_id)) { waitUntil(tapFb(env, t, a)); return new Response(""); }   // a Facebook message he sent by hand
   const [tok, k] = String(a.value || "").split(":"), s = await fresh(tok), ch = p.channel?.id, ts = p.message?.ts; if (!s) return new Response("");
   if (a.action_id === "done" || a.action_id === "undo") { await tick(db, s.id, k, a.action_id === "done"); waitUntil(sync(env, await fresh(tok), t)); }
   else if (a.action_id === "build") { if (!s.done.form && s.plan !== "reviews") await say(env, s, "Their setup form isn’t in yet. The assistant needs what they do, where they work and what counts as an emergency."); else await slack(t, "views.open", { trigger_id: p.trigger_id, view: await buildView(db, s) }); }

@@ -53,3 +53,14 @@ test("real Google answers from Dec 29", () => {
   assert.equal(X.fromGoogle(ss, s), "https://www.facebook.com/sandselectricri"); assert.equal(X.ownerIn(ss, s.name), "Scott Ware"); assert.equal(X.ownerIn(ss, "Red Beard Electric"), "");
   assert.equal(X.fromGoogle([i("Gottier Fuel Co | Vernon CT", "p/Gottier-Fuel-Co-100054590074235/", "Vernon, CT"), i("Drain Cleaning", "fb-answers/toledo/", "Action Sewer 419-472-0318")], { name: "Gottier Electric", city: "Ellington", state: "CT" }), null);
 });
+test("I sent it, They replied and Undo, each once, noted in Close and counted by wording", async () => {
+  const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1") }, html: '<a href="https://facebook.com/redbeard">f</a>' }); await w.run();
+  const row = () => w.db.raw.prepare("SELECT * FROM fb_posts").get(), notes = [], ups = [], real = globalThis.fetch; let n = 0;
+  globalThis.fetch = async (u, o) => { u = String(u); if (u.includes("slack.com")) { ups.push(JSON.parse(o.body)); return Response.json({ ok: true }); } if (o.method === "DELETE") { notes.pop(); return Response.json({}); } notes.push(JSON.parse(o.body).note); return Response.json({ id: "acti_" + ++n }); };
+  const tap = action_id => X.tapFb({ REVIEWS_DB: w.db, CLOSE_API_KEY: "k" }, "x", { action_id, value: "L1" });
+  try {
+    assert.equal(row().v, "A"); await tap("fbreplied"); assert.equal(row().replied_at, null); await tap("fbsent"); await tap("fbsent"); assert.equal(notes.length, 1); assert.match(notes[0], /Facebook \(wording A\)/);
+    assert.match(JSON.stringify(ups.at(-1).blocks), /1 sent, 0 replied.*They replied/); await tap("fbreplied"); assert.equal(notes.length, 2); assert.match(JSON.stringify(ups.at(-1).blocks), /1 sent, 1 replied/);
+    await tap("fbundo"); assert.equal(row().replied_at, null); assert.ok(row().sent_at); await tap("fbundo"); assert.equal(row().sent_at, null); assert.equal(notes.length, 0); assert.match(JSON.stringify(ups.at(-1).blocks), /I sent it/);
+  } finally { globalThis.fetch = real; }
+});

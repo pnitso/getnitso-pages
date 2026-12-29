@@ -64,7 +64,8 @@ export function reviewText(c, L) {
 /* ---------- sending ---------- */
 
 const peter = db => db.prepare("SELECT close_number, owner_cell, owner_lead_id FROM textback_clients WHERE slug='nitso-test'").first();
-async function toPeter(env, text) { const p = await peter(env.REVIEWS_DB); return p ? sendSms(env, { from: p.close_number, to: p.owner_cell, lead_id: p.owner_lead_id, text }) : { ok: false, detail: "no test number" }; }
+// news_to is his own cell. The test shop's "owner" number is our line in Close, where the card on the link doesn't show.
+async function toPeter(env, text) { const p = await peter(env.REVIEWS_DB), cell = await get(env.REVIEWS_DB, "news_to"); return p ? sendSms(env, { from: p.close_number, to: cell || p.owner_cell, lead_id: p.owner_lead_id, text }) : { ok: false, detail: "no test number" }; }
 /** Claimed before it's sent, so nobody can get the same one twice. A failed one is tried three times, then Peter hears about it. */
 async function send(env, c, mode, { k, kind, text }, now) {
   const db = env.REVIEWS_DB; if (mode === "test") k = "test:" + k;

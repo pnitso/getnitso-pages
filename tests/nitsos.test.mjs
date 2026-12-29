@@ -19,10 +19,11 @@ test("getting in: only the newest code works, once, for 10 minutes, and five wro
   await go(now + 5); for (let i = 0; i < 5; i++) assert.equal(await N.login(db, "000000", now + 6), null); assert.equal(await N.login(db, code(), now + 7), null);
   assert.deepEqual(await go(now + 8), { ok: false, reason: "limit" }); await N.logout(db, t); assert.equal(await N.allowed(db, t, now), false);
 });
-test("nothing comes out without getting in, and the main site sends people to the real address", async () => {
+test("nothing comes out without getting in, and the login only counts on this page", async () => {
   const { db, env } = await world(), get = (u, h = {}) => R.onRequestGet({ env, request: new Request(u, { headers: h }) }), post = (b, h = {}) => R.onRequestPost({ env, request: new Request("https://nitsos.getnitso.com/", { method: "POST", headers: { "content-type": "application/json", ...h }, body: JSON.stringify(b) }) });
-  assert.equal((await get("https://getnitso.com/nitsos/")).status, 302); const p = await get("https://getnitso.com/nitsos/", { "x-nitsos": "1" }); assert.match(await p.text(), /Text me a code/); assert.equal((await get("https://getnitso.com/nitsos/?data=1", { "x-nitsos": "1" })).status, 401);
+  assert.equal((await get("https://getnitso.com/nitsos")).status, 302); assert.equal((await get("https://getnitso.com/nitsos/x")).status, 404); const p = await get("https://getnitso.com/nitsos/"); assert.match(await p.text(), /Text me a code/); assert.equal((await get("https://getnitso.com/nitsos/?data=1", { "x-nitsos": "1" })).status, 401);
   for (const b of [{ do: "ask", q: "hi" }, { do: "say", text: "hi" }, { do: "text", phone: "+12065550101", words: "hi" }]) assert.equal((await post(b)).status, 401);
+  const T0 = Date.now(), sms = async (_, m) => (sms.m = m, { ok: true }); await N.sendCode(env, { now: T0, sms, lead: async () => ({}) }); const o = await R.onRequestPost({ env, request: new Request("https://getnitso.com/nitsos/", { method: "POST", headers: { origin: "https://getnitso.com" }, body: JSON.stringify({ do: "login", code: sms.m.text.slice(0, 6) }) }) }), c = o.headers.get("set-cookie"); assert.match(c, /Path=\/nitsos\/; .*HttpOnly; Secure; SameSite=Strict/); assert.match(await (await get("https://getnitso.com/nitsos/", { cookie: c.split(";")[0] })).text(), /Tap and ask/);
   assert.equal((await post({ do: "code" }, { origin: "https://evil.com" })).status, 403);
 });
 test("who to call: a real click beats opens, a click in the first minute doesn't count, and shops already called or gone are left out", async () => {

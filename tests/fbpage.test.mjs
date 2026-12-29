@@ -45,3 +45,11 @@ test("no link on the site: Google is asked, and he's told to check it", async ()
 test("Slack down: it goes out next time", async () => {
   const w = await world({ calls: [call("L1", "voicemail")], leads: { L1: lead("L1") }, html: '<a href="https://facebook.com/redbeard">f</a>', slackDown: true }); await w.run(); assert.equal(w.posts.length, 0); w.w.slackDown = false; await w.run(); assert.match(w.posts.at(-1), /^Hi Josh/);
 });
+test("real Google answers from Dec 29", () => {
+  const i = (title, url, description) => ({ type: "organic", title, url: "https://www.facebook.com/" + url, description });
+  const action = { name: "Action Sewer And Drain Cleaning", city: "Toledo", state: "OH", phones: ["4194720318"] };
+  assert.match(X.fromGoogle([i("Action Sewer Cleaning & Plumbing, LLC | Toledo OH", "p/Action-Sewer-Cleaning-Plumbing-LLC-100079150712842/", "2730 West Sylvania"), i("Action Sewer Cleaning LLC | Toledo OH", "p/Action-Sewer-Cleaning-LLC-61556552865194/", "Call 419-472-0318.")], action), /61556552865194$/);
+  const ss = [i("Scott Ware", "scott.ware.311/", "Scott Ware ; Lives in Chepachet, Rhode Island ; Owner/Electrician at S&S Electric ; Went to"), i("S&S Electric | Chepachet RI", "sandselectricri/", "insured in RI")], s = { name: "S & S Electric", city: "Chepachet", state: "RI" };
+  assert.equal(X.fromGoogle(ss, s), "https://www.facebook.com/sandselectricri"); assert.equal(X.ownerIn(ss, s.name), "Scott Ware"); assert.equal(X.ownerIn(ss, "Red Beard Electric"), "");
+  assert.equal(X.fromGoogle([i("Gottier Fuel Co | Vernon CT", "p/Gottier-Fuel-Co-100054590074235/", "Vernon, CT"), i("Drain Cleaning", "fb-answers/toledo/", "Action Sewer 419-472-0318")], { name: "Gottier Electric", city: "Ellington", state: "CT" }), null);
+});

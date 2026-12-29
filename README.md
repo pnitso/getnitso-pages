@@ -85,7 +85,7 @@ One scroll story with a leaking bucket (WebGL water, plain canvas fallback). ind
 One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/stripe-hook.js`) and filled in by the setup form (`functions/api/onboarding.js`). Steps, dates and every message are in `functions/_lib/setup.js`.
 - Customer side: `/setup/<token>`. Example with a made-up shop: `/setup/sample`. The setting `setup_live` = 1 shows its button after the setup form.
 - Our side: our own Slack app makes a private channel per customer with a live checklist (`functions/_lib/slack.js`, buttons in `functions/api/slack.js`). Peter connects it once at `/api/slack?k=<slack_key>`; the key and token live in `textback_settings`, never write them here.
-- Messages wait in Slack until Peter taps Send. Never make them send by themselves unless he says so. Never tell a customer to text the word "cancel": phone companies treat it as STOP.
+- Messages wait in Slack until Peter taps Send. Never make them send by themselves unless he says so. (The Monday update and review texts below are separate, and those he did turn on.) Never tell a customer to text the word "cancel": phone companies treat it as STOP.
 - The 5-minute run (`runSetups`) makes missing channels, offers due messages and posts the 8 a.m. list.
 
 **Their call line** (`functions/_lib/callline.js`). *Set it up* on the Slack checklist opens a window filled in from the setup form. Submitting it buys two numbers, about $3.15 a month: a Close number (job texts come from it) and a Retell number (missed calls go to it). It starts in test mode: `answer_cfg.test_to` sends every text to Peter's cell and none to the customer. *It works* turns it live and queues the forwarding code for him to send. The first real forwarded call ticks the forwarding step. Numbers are saved as they're bought (`setups.line`), so a retry never buys twice. Canceling does not release the numbers: do that by hand in Close and Retell, after they stop forwarding.
@@ -99,7 +99,7 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 
 ## What clients hear from us (win texts and the Monday update)
 `functions/_lib/news.js`, run by the 5-minute job. Monday at 8 the shop's time: last week in real numbers, who still needs a call back, and a link to his dashboard whose preview is the "Your week" card (`brand/your-week.jpg`). A new 4 or 5-star Google review: one text, at most one a day, 9am to 8pm. A booked job gets its count in the reply to his Y, not a text of its own.
-- `textback_settings` `news_mode` = off, test or live. No setting means test: everything goes to Peter's phone. Only set it to live when Peter says so.
+- `textback_settings` `news_mode` = off, test or live. No setting means test: everything goes to Peter's phone. Live since Dec 29 2026, Peter said turn it on.
 - Lines with nothing in them are dropped. A week with nothing at all is never sent: it shows up in Slack as "Nothing to show them for last week".
 - The owner texts QUIET to stop both and LOUD to get them back. Never tell him to text STOP: that would also stop his job texts.
 - `news_sample` = 1 sends Peter two made-up ones on the next run.

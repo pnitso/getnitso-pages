@@ -71,8 +71,9 @@ export async function realUrls(items, name) {
   for (const i of items || []) {
     if (!/^https?:\/\/(www\.)?google\.com\/(goto|url)\?/.test(i?.url || "")) { out.push(i); continue; }
     const t = words(`${i.title || ""}`); if (out.filter(x => x.was).length >= 4 || need.filter(w => t.includes(w)).length < Math.max(1, Math.ceil(need.length / 2))) { out.push({ ...i, url: "" }); continue; }
-    let u = ""; try { const r = await fetch(i.url, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" } });
-      u = r.headers.get("location") || (/https?:\/\/[\w.-]*facebook\.com\/[^"'<>\\\s]+/.exec(await r.text()) || [])[0] || `status ${r.status}`; } catch (e) { u = String(e).slice(0, 60); }
+    let u = i.url; try { for (let hop = 0; hop < 4 && /google\.com\/(goto|url)\?/.test(u); hop++) {
+      const r = await fetch(u, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" } }), to = r.headers.get("location");
+      u = to ? new URL(to, u).href : (/https?:\/\/[\w.-]*facebook\.com\/[^"'<>\\\s]+/.exec(await r.text()) || [])[0] || `status ${r.status}`; } } catch (e) { u = String(e).slice(0, 60); }
     out.push({ ...i, was: 1, url: u });
   }
   return out;

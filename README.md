@@ -97,6 +97,9 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 - Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.
 - Before changing any domain, redirect, Cloudflare rule, robots.txt or those four pages: check it doesn't break the texting registration.
 
+## The 3D bucket (homepage and scan)
+`bucket3d/bucket.js` draws the leaking bucket in the homepage story, the scan's loading screen and the scan results. Source: `tools/bucket3d/` (`scene.js` is the look and physics, `main.js` the calls index.html makes). After a change run `sh tools/bucket3d/build.sh` and raise `?v=` in index.html. The flat bucket inside index.html is the backup when a phone can't run 3D: keep it.
+
 ## Peter's HQ map
 `/hq/<token>?map=1` is his app's numbers as a 3D island: one building per helper (Nitsos, Robert, Nico, Mailer, Inbox), a Sales plaza, and robots that only move when a real event says so. `functions/_lib/world.js` turns the day (`board.js`, `?data=1`) into stations and events. The 3D page is `tools/hq3d/main.js`, packed with three.js into `hq3d/hq.js` by `sh tools/hq3d/build.sh`; after a rebuild, bump `?v=` in `functions/_lib/world3dpage.js`. `?map=flat` is the older drawn map (`worldpage.js`), the fallback when 3D can't start. Robot model: RobotExpressive by Quaternius, CC0.
 

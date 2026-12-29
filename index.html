@@ -625,11 +625,16 @@ const step = (t) => { let n = Math.round(t / S); while (n-- > 0) sub(S); };
 const loop = (now) => { raf = requestAnimationFrame(loop); acc += Math.min(0.05, (now - last) / 1000 || 0); last = now; let n = 0; while (acc >= S && n++ < 8) { sub(S); acc -= S; } draw(); };
 return { holes, step, draw, resize, start: () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, stop: () => { cancelAnimationFrame(raf); raf = 0; }, story: (on, pl, fo) => { focus = fo; holes.forEach((h, i) => { h.vis = on ? 1 : 0; h.pl = on && pl[i] ? 1 : 0; h.open = h.vis && !h.pl ? 1 : 0; }); }, low: () => { level = 420; parts = []; balls = []; bubbles = []; nextBall = 0.6; holes.forEach((h) => { h.va = h.fo = h.plug = h.pv = h.puddle = 0; h.pl = h.open = h.vis = 0; }); }, drop: (n, px) => { if (balls.length > 60) return; for (let i = 0; i < n; i++) balls.push({ x: px == null ? rnd(-90, 90) : clamp((px - W / 2) / K, -150, 150) + rnd(-3, 3), y: -20 - i * 34, vx: rnd(-10, 10), vy: 330, z: rnd(-0.8, 0.8), s: 0, t: 0, out: rnd(0.9, 2.4), a: 1, r: rnd(11, 13), rot: rnd(0, 6) }); }, name: (t) => { NAME = t; resize(); }, state: (vis, pl, fo) => { focus = fo; holes.forEach((h, i) => { h.vis = vis[i] ? 1 : 0; h.pl = vis[i] && pl[i] ? 1 : 0; h.open = h.vis && !h.pl ? 1 : 0; }); }, say: (l) => { PAIN = l.map((x) => x[0]); DONE = l.map((x) => x[1]); }, hit: (px, py) => { const x = (px - W / 2) / K, y = py / K; return holes.findIndex((h) => Math.hypot(h.x - x, h.y - y) < 44); }, stir: (px, py, dx) => { const x = (px - W / 2) / K, y = py / K; if (Math.abs(x) < half(level) && Math.abs(y - level) < 60) poke(x, clamp(dx, -30, 30) * 2); }, info: () => ({ level, n: parts.length, balls: balls.length, lost }) };
 }
-function bucket(el,ready){var cv=el.querySelectorAll('canvas'),o={sim:null};
-  o.go=function(){if(o.sim||!el.clientWidth)return;o.sim=makeSim(el,cv[0],cv[1],function(){});o.sim.resize();ready(o.sim);o.sim.step(calm?4:1.2);o.sim.draw();
-    new ResizeObserver(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).observe(el);
-    if(document.fonts&&document.fonts.load)document.fonts.load('700 30px Archivo').then(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).catch(function(){})};
-  new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;if(on)o.go();if(o.sim&&!calm)on?o.sim.start():o.sim.stop()},{rootMargin:'80px'}).observe(el);
+/* the bucket in 3D (tools/bucket3d). The flat one above is the backup when a phone can't run it. */
+var no3=function(v){try{if(v)sessionStorage.setItem('flatb','1');return sessionStorage.getItem('flatb')}catch(e){return v}},get3=null;
+function load3(){return get3||(get3=no3()?Promise.reject(0):Promise.race([import('/bucket3d/bucket.js?v=1'),new Promise(function(a,b){setTimeout(b,7000)})]),get3.catch(function(){}),get3)}
+if(document.readyState==='complete')load3();else addEventListener('load',function(){setTimeout(load3,300)});
+function bucket(el,ready){var cv=el.querySelectorAll('canvas'),o={sim:null,on:false},busy=false;
+  function use(s){o.sim=s;s.resize();ready(s);s.step(calm?4:1.2);s.draw();if(o.on&&!calm)s.start()}
+  function flat(){if(o.sim)no3(1);o.sim=null;use(makeSim(el,cv[0],cv[1],function(){}));if(document.fonts&&document.fonts.load)document.fonts.load('700 30px Archivo').then(function(){if(!el.clientWidth)return;o.sim.resize();o.sim.draw()}).catch(function(){})}
+  o.go=function(){if(busy||!el.clientWidth)return;busy=true;load3().then(function(m){return m.make(el,flat)}).then(use,flat);
+    new ResizeObserver(function(){if(!el.clientWidth||!o.sim)return;o.sim.resize();o.sim.draw()}).observe(el)};
+  new IntersectionObserver(function(es){var on=o.on=es[es.length-1].isIntersecting;if(on)o.go();if(o.sim&&!calm)on?o.sim.start():o.sim.stop()},{rootMargin:'300px'}).observe(el);
   el.addEventListener('pointermove',function(e){if(!o.sim)return;var b=el.getBoundingClientRect();o.sim.stir(e.clientX-b.left,e.clientY-b.top,e.movementX||0)});return o}
 /* ---- lines fill in as you read them ---- */
 function read(root){var vh=innerHeight;all('[data-p]',root).forEach(function(e){var b=e.getBoundingClientRect();if(!b.height||b.top>vh*1.3||b.bottom<-vh*.3)return;

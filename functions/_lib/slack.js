@@ -33,7 +33,7 @@ export function checklist(s, now = Date.now()) {
   if (s.over === 3) return [{ type: "header", text: { type: "plain_text", text: "Canceled" } }, small("No more messages or reminders. Turn off their call line and dashboard, and take their site down if it isn’t theirs yet.")];
   const B = [{ type: "header", text: { type: "plain_text", text: left.length ? `${st.length - left.length} of ${st.length} done` : "Setup finished" } }];
   const line = x => { const at = S.dueAt(s, x), v = `${s.token}:${x.k}`, c = s.claims[x.k];
-    const when = c ? "*They say it’s done. Check it, then tap.*" : !at ? `after ${S.STEPS.find(y => y.k === x.after).s.toLowerCase()}` : S.ymd(at) < today ? `*Late.* Was due ${S.day(at)}` : S.ymd(at) === today ? "*Today*" : `by ${S.day(at)}`;
+    const when = c ? "*They say it’s done. Check it, then tap.*" : !at ? ({ form: "Starts when their form is in", google: "Starts when we’re in their Google profile", line: "Starts when their call line is tested" })[x.after] : S.ymd(at) < today ? `*Late.* Was due ${S.day(at)}` : S.ymd(at) === today ? "*Today*" : `by ${S.day(at)}`;
     return sec(`${c ? "👀" : at && S.ymd(at) < today ? "🔴" : "⚪"} ${esc(x.s)}\n${when}`, btn("Done", x.k === "line" ? "line" : "done", v, c ? "primary" : undefined)); };
   for (const [t, who] of [["Their part", ["you"]], ["Our part", ["us", "in"]]]) { const a = left.filter(x => who.includes(x.who)); if (a.length) B.push(sec(`*${t}*`), ...a.map(line)); }
   const did = st.filter(x => s.done[x.k]).sort((a, b) => s.done[b.k] - s.done[a.k]);

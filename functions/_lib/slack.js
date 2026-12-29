@@ -4,6 +4,7 @@
 import { API, auth, leadForPhone, sendSms } from "./texting.js";
 import { sendMail } from "./vmail.js";
 import * as S from "./setup.js";
+import { lineOf, offCode, facts, forwardCode, ZONES } from "./callline.js";
 
 const get = async (db, k) => (await db.prepare("SELECT v FROM textback_settings WHERE k=?").bind(k).first())?.v ?? null;
 export const set = (db, k, v) => db.prepare("INSERT INTO textback_settings (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(k, String(v)).run();
@@ -30,11 +31,12 @@ export function brief(s, f) {
 }
 export function checklist(s, now = Date.now()) {
   const st = S.stepsFor(s), today = S.ymd(now), left = st.filter(x => !s.done[x.k]);
-  if (s.over === 3) return [{ type: "header", text: { type: "plain_text", text: "Canceled" } }, small("No more messages or reminders. Turn off their call line and dashboard, and take their site down if it isn’t theirs yet.")];
+  if (s.over === 3) return [{ type: "header", text: { type: "plain_text", text: "Canceled" } }, small("No more messages or reminders. Turn off their call line and dashboard, and take their site down if it isn’t theirs yet." + (s.done.forward ? ` First have them stop forwarding${offCode(s.code) ? ` by dialing ${offCode(s.code)}` : ""}, or their callers reach a dead number.` : ""))];
   const B = [{ type: "header", text: { type: "plain_text", text: left.length ? `${st.length - left.length} of ${st.length} done` : "Setup finished" } }];
+  const L = lineOf(s);
   const line = x => { const at = S.dueAt(s, x), v = `${s.token}:${x.k}`, c = s.claims[x.k];
     const when = c ? "*They say it’s done. Check it, then tap.*" : !at ? ({ form: "Starts when their form is in", google: "Starts when we’re in their Google profile", line: "Starts when their call line is tested" })[x.after] : S.ymd(at) < today ? `*Late.* Was due ${S.day(at)}` : S.ymd(at) === today ? "*Today*" : `by ${S.day(at)}`;
-    return sec(`${c ? "👀" : at && S.ymd(at) < today ? "🔴" : "⚪"} ${esc(x.s)}\n${when}`, btn("Done", x.k === "line" ? "line" : "done", v, c ? "primary" : undefined)); };
+    return sec(`${c ? "👀" : at && S.ymd(at) < today ? "🔴" : "⚪"} ${esc(x.s)}\n${when}`, btn(x.k !== "line" ? "Done" : L.ready ? "It works" : "Set it up", x.k !== "line" ? "done" : L.ready ? "line" : "build", v, c ? "primary" : undefined)); };
   for (const [t, who] of [["Their part", ["you"]], ["Our part", ["us", "in"]]]) { const a = left.filter(x => who.includes(x.who)); if (a.length) B.push(sec(`*${t}*`), ...a.map(line)); }
   const did = st.filter(x => s.done[x.k]).sort((a, b) => s.done[b.k] - s.done[a.k]);
   if (did.length) B.push({ type: "divider" }, small(did.map(x => `✅ ${esc(x.s)}, ${S.day(s.done[x.k])}`).join("\n")), { type: "actions", elements: [btn("Undo the last one", "undo", `${s.token}:${did[0].k}`), quit(s)] });
@@ -77,6 +79,16 @@ export async function formIn(env, s) {
   if (had && !s.channel.startsWith("making:")) await slack(t, "chat.postMessage", { channel: s.channel, text: "Their setup form is in", blocks: [sec("📋 *Their setup form is in.*"), sec(brief(s, await formRow(env.REVIEWS_DB, s)))], unfurl_links: false });
 }
 
+const input = (id, label, value, o = {}) => ({ type: "input", block_id: id, label: { type: "plain_text", text: label }, ...(o.optional ? { optional: true } : {}), element: { type: "plain_text_input", action_id: "t", ...(o.multi ? { multiline: true } : {}), ...(value ? { initial_value: value } : {}) } });
+/** What the assistant will know, to check before anything is bought. */
+export async function buildView(db, s) {
+  const f = await formRow(db, s), a = facts(s, f), opt = z => ({ text: { type: "plain_text", text: z[1] }, value: z[0] });
+  return { type: "modal", private_metadata: "build:" + s.token, title: { type: "plain_text", text: "Set up their call line" }, submit: { type: "plain_text", text: "Buy and set up" }, close: { type: "plain_text", text: "Cancel" }, blocks: [
+    sec("This buys two phone numbers, about $3.15 a month together. Check what the assistant will know first."),
+    { type: "input", block_id: "tz", label: { type: "plain_text", text: "Their time zone" }, element: { type: "static_select", action_id: "t", placeholder: { type: "plain_text", text: "Pick one" }, options: ZONES.map(opt) } },
+    input("area", "Area code", a.area), input("trades", "What they do", a.trades, { multi: true }), input("towns", "Where they work", a.towns, { multi: true }), input("urgent", "What counts as an emergency", a.urgent, { multi: true, optional: true }) ] };
+}
+export { formRow };
 /** Puts a message in Slack to be approved, and keeps those exact words. */
 export async function offer(env, s, k, t) {
   const db = env.REVIEWS_DB; if (!(await S.mark(db, s.id, k, "", "asked"))) return false;

@@ -1,7 +1,9 @@
 // Our Slack app. ?k=<slack_key> on every address, the same way the Stripe one works.
 //   GET  = the connect page Peter opens once.   POST {token} = he pasted the token.   POST from Slack = someone tapped a button.
 import { ensureSetups, bySetup, tick, mark, okCode, saveCode, cancel, NOTES } from "../_lib/setup.js";
-import { slack, set, sync, deliver, offer, ME, esc } from "../_lib/slack.js";
+import { slack, set, sync, say, deliver, offer, buildView, formRow, ME, esc } from "../_lib/slack.js";
+import { buildLine, goLive, lineOf } from "../_lib/callline.js";
+import { pretty } from "../_lib/texting.js";
 const H = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...H, "Content-Type": "application/json" } });
 async function allowed(db, request) {
@@ -46,10 +48,19 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (r.ok) return finish(ch, ts, `✅ *${n} sent.*\n${esc(text).split("\n").map(l => "> " + l).join("\n")}`.slice(0, 2900));
     await slack(t, "chat.postMessage", { channel: ch, text: `⚠️ ${n} did not go out: ${esc(r.detail).slice(0, 300)}` }); };
   if (p.type === "view_submission") {
+    if (p.view.private_metadata.startsWith("build:")) {
+      const s = await fresh(p.view.private_metadata.slice(6)), v = p.view.state.values, t1 = k => (v[k]?.t?.value || "").trim(); if (!s) return new Response("");
+      if (!/^[2-9]\d\d$/.test(t1("area"))) return json({ response_action: "errors", errors: { area: "Three digits, like 253" } });
+      waitUntil((async () => {
+        try { const L = await buildLine(env, s, { tz: v.tz.t.selected_option.value, area: t1("area"), trades: t1("trades"), towns: t1("towns"), urgent: t1("urgent") }, await formRow(db, s)), n = await fresh(s.token);
+          await sync(env, n, t); await say(env, n, `📞 *Their call line is ready to test.*\nCall *${pretty(L.calls)}* from your cell and pretend you need a job done. It should answer as ${esc(s.shop || s.first)}, and the job text should land on your cell from ${pretty(L.texts)}.\nThat number is brand new, so the text can take up to 24 hours to start working. The call works now.\nWhen both work, tap *It works* on the checklist. Until then nothing goes to the customer.`);
+        } catch (e) { await say(env, s, `⚠️ Their call line isn’t finished: ${esc(e.message || e).slice(0, 300)}\nTap Set it up to try again. Anything already bought won’t be bought twice.`); }
+      })()); return new Response("");
+    }
     if (p.view.private_metadata.startsWith("line:")) {   // the call line is tested, and here's the code they dial
       const s = await fresh(p.view.private_metadata.slice(5)), code = (p.view.state.values.b.t.value || "").trim(); if (!s) return new Response("");
       if (!okCode(code)) return json({ response_action: "errors", errors: { b: "Just the code they dial, like *71 253 555 0100" } });
-      await saveCode(db, s.id, code); await tick(db, s.id, "line", true); waitUntil((async () => { const n = await fresh(s.token); await sync(env, n, t); await offer(env, n, "code", t); })()); return new Response("");
+      await goLive(db, s); await saveCode(db, s.id, code); await tick(db, s.id, "line", true); waitUntil((async () => { const n = await fresh(s.token); await sync(env, n, t); await offer(env, n, "code", t); })()); return new Response("");
     }
     const [tok, k, ch, ts] = p.view.private_metadata.split(":"), s = await fresh(tok), text = (p.view.state.values.b.t.value || "").trim();
     if (s && text) waitUntil(go(s, k, text, ch, ts)); return new Response("");
@@ -57,8 +68,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const a = p.actions?.[0]; if (!a) return new Response("");
   const [tok, k] = String(a.value || "").split(":"), s = await fresh(tok), ch = p.channel?.id, ts = p.message?.ts; if (!s) return new Response("");
   if (a.action_id === "done" || a.action_id === "undo") { await tick(db, s.id, k, a.action_id === "done"); waitUntil(sync(env, await fresh(tok), t)); }
+  else if (a.action_id === "build") { if (!s.done.form && s.plan !== "reviews") await say(env, s, "Their setup form isn’t in yet. The assistant needs what they do, where they work and what counts as an emergency."); else await slack(t, "views.open", { trigger_id: p.trigger_id, view: await buildView(db, s) }); }
   else if (a.action_id === "line") await slack(t, "views.open", { trigger_id: p.trigger_id, view: { type: "modal", private_metadata: "line:" + tok, title: { type: "plain_text", text: "Call line is ready" }, submit: { type: "plain_text", text: "Save" }, close: { type: "plain_text", text: "Cancel" },
-    blocks: [{ type: "input", block_id: "b", label: { type: "plain_text", text: "What do they dial to forward missed calls?" }, hint: { type: "plain_text", text: "It shows on their setup page, and a text with it will be ready for you to send." }, element: { type: "plain_text_input", action_id: "t", ...(s.code ? { initial_value: s.code } : {}) } }] } });
+    blocks: [{ type: "input", block_id: "b", label: { type: "plain_text", text: "What do they dial to forward missed calls?" }, hint: { type: "plain_text", text: "Filled in from the phone company on their form. An office phone system has no code, so it is just the number. It shows on their setup page, and a text with it will be ready for you to send." }, element: { type: "plain_text_input", action_id: "t", ...(s.code || lineOf(s).code ? { initial_value: s.code || lineOf(s).code } : {}) } }] } });
   else if (a.action_id === "cancel") { await cancel(db, s.id); waitUntil(sync(env, await fresh(tok), t)); }
   else if (a.action_id === "start") { await db.prepare("UPDATE setups SET over=0 WHERE id=? AND over=2").bind(s.id).run(); waitUntil((async () => { await sync(env, await fresh(tok), t); await finish(ch, ts, `Started: ${esc(s.shop || s.first || "")}`); })()); }
   else if (a.action_id === "send") waitUntil(go(s, k, s.drafts[k]?.text || "", ch, ts));

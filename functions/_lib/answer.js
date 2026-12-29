@@ -14,6 +14,7 @@ export const NUDGE_AFTER = 18 * MIN;      // checked every 5 minutes, so the nud
 export const ASK_AFTER = 2 * DAY;         // "did it book?"
 export const DAILY_CAP = 100;             // per shop, stops a robocall flood running up the bill
 const OURS = ["+14257328729", "+14257994814"];   // our own two lines
+const TEST_LEAD = "lead_YOFtFlhtJwrkUUspBw6d78TFouugAvRYc1ge34eHSmH";
 const REPEAT_CAP = 6;                     // same number, one hour
 const DEMO_REPEAT_CAP = 30;               // the demo line gets called over and over on purpose
 const DAY_START = 8, DAY_END = 20;        // shop's local time: outside this, non-urgent callers are promised a morning call
@@ -58,6 +59,12 @@ export async function verifyRetell(raw, header, key, now = Date.now()) {
 const clientFor = (db, number) => db.prepare("SELECT * FROM textback_clients WHERE answer_number=? AND enabled=1").bind(e164(number) || "").first();
 const cfgOf = c => { try { return JSON.parse(c.answer_cfg || "{}"); } catch { return {}; } };
 
+/** Some phone companies show the shop's own number on a forwarded call. That isn't the caller, so it counts as hidden. */
+const callerOf = (c, client) => { const n = e164(c.from_number); return n && (cfgOf(client).own || []).includes(n) ? null : n; };
+
+/** While a line is being tested the "owner" is Peter. Nothing about the shop's calls or texts reaches the customer. */
+export const testing = c => c && c.answer_mode === 1 && cfgOf(c).test_to ? { ...c, owner_cell: cfgOf(c).test_to, owner_lead_id: TEST_LEAD } : c;
+
 /** When we told the caller to expect a call, and when to nudge. */
 export function deadline(start, urgent, tz) {
   if (urgent || daytime(start, tz)) return { call_by: start + PROMISE, nudge_at: start + NUDGE_AFTER };
@@ -71,7 +78,7 @@ export async function inbound(db, c, now = Date.now()) {
   const client = await clientFor(db, c.to_number);
   if (!client || !client.answer_mode) return { reject: true };
   const cfg = cfgOf(client);
-  const from = e164(c.from_number), since = now - DAY;
+  const from = callerOf(c, client), since = now - DAY;
   const n = await db.prepare("SELECT COUNT(*) n, SUM(CASE WHEN phone=? AND started_at>? THEN 1 ELSE 0 END) same FROM answer_calls WHERE client_id=? AND started_at>?")
     .bind(from || "-", now - HOUR, client.id, since).first();
   if (n.n >= DAILY_CAP || (from && !(cfg.desk && OURS.includes(from)) && n.same >= (cfg.demo === true ? DEMO_REPEAT_CAP : REPEAT_CAP))) return { reject: true };
@@ -139,7 +146,7 @@ export async function saveCall(db, event, c, now = Date.now()) {
   const start = Number(c.start_timestamp) || now, secs = c.end_timestamp && c.start_timestamp ? Math.round((c.end_timestamp - c.start_timestamp) / 1000) : null;
   // call_ended comes first. Saving it means a call is never lost, even if the summary never arrives.
   await db.prepare("INSERT OR IGNORE INTO answer_calls (call_id, client_id, phone, callback, secs, started_at, nudge_at, call_by) VALUES (?,?,?,?,?,?,?,?)")
-    .bind(c.call_id, client.id, e164(c.from_number), e164(c.from_number), secs, start, start + NUDGE_AFTER, start + PROMISE).run();
+    .bind(c.call_id, client.id, callerOf(c, client), callerOf(c, client), secs, start, start + NUDGE_AFTER, start + PROMISE).run();
   if (event === "call_analyzed") {
     const f = readCall(c), d = deadline(start, f.urgent, client.tz);
     await db.prepare(`UPDATE answer_calls SET kind=?, callback=?, name=?, address=?, job=?, details=?, urgent=?, call_by=?, nudge_at=?, secs=COALESCE(?,secs)
@@ -150,6 +157,8 @@ export async function saveCall(db, event, c, now = Date.now()) {
 }
 
 async function textOwner(env, client, text, io) {
+  // A new line being tried out: every text goes to Peter, not to the customer.
+  if (client.answer_mode === 1 && cfgOf(client).test_to) return io.send(env, { from: client.close_number, to: cfgOf(client).test_to, lead_id: TEST_LEAD, text: `Test for ${client.business}. ${text}` });
   if (!client.owner_lead_id) {
     client.owner_lead_id = (await io.lead(env, client.owner_cell, `${client.business} (owner)`, "Answering client owner")).lead_id;
     if (client.owner_lead_id) await env.REVIEWS_DB.prepare("UPDATE textback_clients SET owner_lead_id=? WHERE id=?").bind(client.owner_lead_id, client.id).run();

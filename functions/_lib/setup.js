@@ -20,7 +20,7 @@ export const STEPS = [
   { k: "forward", who: "you", on: [M, C], after: "line", days: 1, t: "Forward the calls you miss", d: "One short code on your phone. We’ll text it to you once your line is tested.", s: "Call forwarding on" },
   { k: "hello", who: "in", on: [M, R, C, W], days: 0, s: "Text or call to say hi" },
   { k: "close", who: "in", on: [M, R, C, W], days: 0, s: "Check Stripe, set the Close lead to Customer" },
-  { k: "line", who: "us", on: [M, C], after: "form", days: 2, t: "Set up and test your call line", s: "Buy the call number, set it up, make a real test call" },
+  { k: "line", who: "us", on: [M, C], after: "form", days: 2, t: "Set up and test your call line", s: "Set up their call line and test it" },
   { k: "dash", who: "us", on: [M, C], after: "form", days: 2, t: "Turn on your live dashboard", s: "Make their live dashboard and send the link" },
   { k: "replies", who: "us", on: [M, R], after: "google", days: 1, t: "Start answering your reviews", s: "First win: answer every new review and start on the newest 20" },
   { k: "asks", who: "us", on: [M, R], after: "google", days: 5, t: "Turn on review texts to your customers", s: "Turn on review texts (test mode first, then live)" },
@@ -47,7 +47,10 @@ export async function ensureSetups(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS setups (
     id INTEGER PRIMARY KEY, token TEXT UNIQUE NOT NULL, key TEXT UNIQUE NOT NULL, plan TEXT NOT NULL, shop TEXT, first TEXT, phone TEXT, email TEXT,
     lead_id TEXT, form_id INTEGER, paid INTEGER NOT NULL DEFAULT 0, consent INTEGER NOT NULL DEFAULT 0, started INTEGER NOT NULL,
-    done TEXT NOT NULL DEFAULT '{}', claims TEXT NOT NULL DEFAULT '{}', notes TEXT NOT NULL DEFAULT '{}', drafts TEXT NOT NULL DEFAULT '{}', code TEXT, past INTEGER, sub TEXT, channel TEXT, list_ts TEXT, over INTEGER NOT NULL DEFAULT 0)`).run();   // over: 1 = finished, 2 = a form with no payment behind it, waiting for Peter to say it's real, 3 = canceled
+    done TEXT NOT NULL DEFAULT '{}', claims TEXT NOT NULL DEFAULT '{}', notes TEXT NOT NULL DEFAULT '{}', drafts TEXT NOT NULL DEFAULT '{}', code TEXT, past INTEGER, sub TEXT, channel TEXT, list_ts TEXT, over INTEGER NOT NULL DEFAULT 0)`).run();
+  const have = new Set((await db.prepare("PRAGMA table_info(setups)").all()).results.map(c => c.name));
+  for (const [k, t] of [["line", "TEXT"], ["line_busy", "INTEGER"]]) if (!have.has(k)) try { await db.prepare(`ALTER TABLE setups ADD COLUMN ${k} ${t}`).run(); } catch {}   // two at once: the other one added it
+  // over: 1 = finished, 2 = a form with no payment behind it, waiting for Peter to say it's real, 3 = canceled
 }
 const J = s => { try { return JSON.parse(s) || {}; } catch { return {}; } };
 export const load = r => r && { ...r, done: J(r.done), claims: J(r.claims), notes: J(r.notes), drafts: J(r.drafts) };
@@ -85,7 +88,7 @@ export async function claim(db, s, k, now = Date.now()) {
   return !!(await db.prepare(`UPDATE setups SET claims=json_set(claims,'$.${k}',?) WHERE id=? AND json_extract(claims,'$.${k}') IS NULL`).bind(now, s.id).run()).meta?.changes;
 }
 /** The code they dial to send us the calls they miss. Their step opens once it's saved. */
-export const okCode = c => /^[*#0-9][*#0-9 ()+-]{3,39}$/.test(c || "");
+export const okCode = c => /^[*#0-9(+][*#0-9 ()+-]{3,39}$/.test(c || "");
 export const saveCode = (db, id, c) => db.prepare("UPDATE setups SET code=? WHERE id=?").bind(c, id).run();
 export const cancel = (db, id) => db.prepare("UPDATE setups SET over=3 WHERE id=?").bind(id).run();
 /** What Peter saw is what gets sent, even if something is ticked in between. */
@@ -110,6 +113,7 @@ const listing = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " a
 const DID = { line: "set up and tested your call line", dash: "turned on your live dashboard", replies: "started answering your reviews", asks: "turned on review texts to your customers", site: "put your new website live", profile: "fixed up your Google profile", lists: "got you listed on Apple Maps, Yelp and Bing" };
 const NEED = { form: "your setup form", google: "access to your Google profile", forward: "call forwarding turned on" }, FIRST = { google: "letting us into your Google profile", forward: "turning on call forwarding" };
 const MANAGE = "https://billing.stripe.com/p/login/eVq9AU6yZ67U6kW23zdAk00";
+const texts = s => { try { const n = JSON.parse(s.line || "{}").texts; return n ? `(${n.slice(2, 5)}) ${n.slice(5, 8)}-${n.slice(8)}` : null; } catch { return null; } };
 export function write(s, k, now = Date.now()) {
   const hi = `Hi ${s.first || "there"}`, p = PLANS[s.plan], st = stepsFor(s), charge = chargeAt(s), url = link(s);
   const did = st.filter(x => x.who === "us" && s.done[x.k]).map(x => DID[x.k]), need = st.filter(x => x.who === "you" && !s.done[x.k] && !s.claims[x.k] && open(s, x)).map(x => x.k);
@@ -120,7 +124,7 @@ export function write(s, k, now = Date.now()) {
       st.some(x => x.k === "form") && !s.done.form ? `Start with the setup form. It takes about 5 minutes: ${formLink(s)}` : need.length ? `Start by ${FIRST[need[0]]}. The steps are on that page.` : "",
       charge ? `You won’t be charged until ${day(charge, true)}.` : "", "Questions? Text or call me at (425) 732-8729.", "Peter\nNitso AI"],
     form1: [`${hi},`, `I’m ready to start on ${s.shop || "your setup"}. I just need your setup form first. It takes about 5 minutes: ${formLink(s)}`, "Would it be easier to answer the questions by phone? Tell me when’s good and I’ll call you.", "Peter\nNitso AI\n(425) 732-8729"],
-    code: [`${hi}, Peter from Nitso AI. Your call line is tested and ready.`, `From your business phone, dial ${s.code} and press call. That sends us the calls you miss.`, `Then tap “I turned it on” here: ${url}`],
+    code: [`${hi}, Peter from Nitso AI. Your call line is tested and ready.`, /[*#]/.test(s.code || "") ? `From your business phone, dial ${s.code} and press call. That sends us the calls you miss. On an iPhone, turn off Live Voicemail first (Settings, Phone, Live Voicemail).` : `In your phone system’s settings, send the calls you miss to ${s.code}. Stuck? Tell me which system you use and I’ll walk you through it.`, texts(s) ? `Your job texts will come from ${texts(s)}, so save that number.` : "", `Then tap “I turned it on” here: ${url}`],
     day3: [`${hi}, Peter from Nitso AI. Quick day 3 update.`, sofar, next ? ymd(dueAt(s, next)) < ymd(now) ? `Next up: ${low(next.t)}. We’re on it now.` : `Next up: ${low(next.t)}, by ${day(dueAt(s, next))}.` : "", ask, `It’s all here: ${url}`],
     day7: [`${hi}, Peter from Nitso AI. You’re one week in.`, sofar, ask, "How’s it going so far? Anything you expected that you’re not seeing? Just text me back."],
     day12: [`${hi}, Peter from Nitso AI. You’re 12 days in.`, sofar, `It’s all here: ${url}`, charge ? `Your ${p.name.replace(/ Plan$/, "")} plan continues at $${p.price} on ${day(charge)}. Nothing to do. Not for you? Cancel here before then and pay nothing: ${MANAGE}` : ""],

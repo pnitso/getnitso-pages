@@ -3,7 +3,7 @@
 
 import { API, auth, ensureTables, e164, pretty, fill, leadForPhone, sendSms, hmacHex } from "../_lib/texting.js";
 import { stopForReply } from "../_lib/reviewtexts.js";
-import { ownerReply, callerReply } from "../_lib/answer.js";
+import { ownerReply, callerReply, testing } from "../_lib/answer.js";
 import { deskSms, LINE } from "../_lib/desktext.js";
 
 const MISSED = new Set(["no-answer", "vm-left", "vm-answer", "busy", "abandoned"]);
@@ -33,8 +33,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const to = e164(c.local_phone), caller = e164(c.remote_phone);
   if (!to || !caller) return ok({ skipped: "phones" });
 
-  const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
+  const client = testing(await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first());
   if (!client || caller === client.owner_cell) return ok({ skipped: "no client" });
+  // This number rolls over to the assistant, who takes the call and does the texting. A second text would be one too many.
+  if (client.answer_mode) try { if (JSON.parse(client.answer_cfg || "{}").fwd) return ok({ skipped: "assistant has it" }); } catch {}
 
   // one per call, and at most one per caller per 12 hours
   const recent = await db.prepare("SELECT 1 FROM textback_log WHERE client_id=? AND phone=? AND kind='missed' AND ok=1 AND at > datetime('now','-12 hours')").bind(client.id, caller).first();
@@ -72,7 +74,7 @@ async function forwardReply(env, m) {
   const db = env.REVIEWS_DB;
   const to = e164(m.local_phone), from = e164(m.remote_phone), text = String(m.text || "").trim();
   if (!to || !from || !text) return ok({ skipped: "empty" });
-  const client = await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first();
+  const client = testing(await db.prepare("SELECT * FROM textback_clients WHERE close_number=? AND enabled=1").bind(to).first());
   if (client) await stopForReply(db, client.id, from, text);   // any reply ends the review texts
   if (client && client.answer_mode && from === client.owner_cell) {   // C, Y or N about a call we answered
     const once = await db.prepare("INSERT OR IGNORE INTO textback_log (client_id, kind, phone, call_id, ok, detail) VALUES (?,'owner',?,?,1,?)").bind(client.id, from, m.id, text.slice(0, 40)).run();

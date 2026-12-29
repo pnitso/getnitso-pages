@@ -88,6 +88,8 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 - Messages wait in Slack until Peter taps Send. Never make them send by themselves unless he says so. Never tell a customer to text the word "cancel": phone companies treat it as STOP.
 - The 5-minute run (`runSetups`) makes missing channels, offers due messages and posts the 8 a.m. list.
 
+**Their call line** (`functions/_lib/callline.js`). *Set it up* on the Slack checklist opens a window filled in from the setup form. Submitting it buys two numbers, about $3.15 a month: a Close number (job texts come from it) and a Retell number (missed calls go to it). It starts in test mode: `answer_cfg.test_to` sends every text to Peter's cell and none to the customer. *It works* turns it live and queues the forwarding code for him to send. The first real forwarded call ticks the forwarding step. Numbers are saved as they're bought (`setups.line`), so a retry never buys twice. Canceling does not release the numbers: do that by hand in Close and Retell, after they stop forwarding.
+
 ## DOMAINS + TEXTING REGISTRATION (Peter, Dec 17 2026) — check before ANY domain/redirect change
 - getnitso.com is the PRIMARY site for the Close texting (A2P 10DLC) registration. Registered brand: Nitso AI.
 - These must always load on getnitso.com with NO redirect: / (homepage), /free-preview/ (opt-in form), /privacy/, /terms/.

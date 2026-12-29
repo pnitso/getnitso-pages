@@ -65,6 +65,18 @@ export function fromGoogle(items, { name, city, state, phones = [] }) {
   }
   return second;
 }
+/** Google often gives its own redirect link instead of the page's address. This follows it for the few results that look like the shop. */
+export async function realUrls(items, name) {
+  const need = words(name), out = [];
+  for (const i of items || []) {
+    if (!/^https?:\/\/(www\.)?google\.com\/(goto|url)\?/.test(i?.url || "")) { out.push(i); continue; }
+    const t = words(`${i.title || ""}`); if (out.filter(x => x.was).length >= 4 || need.filter(w => t.includes(w)).length < Math.max(1, Math.ceil(need.length / 2))) { out.push({ ...i, url: "" }); continue; }
+    let u = ""; try { const r = await fetch(i.url, { redirect: "manual", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" } });
+      u = r.headers.get("location") || (/https?:\/\/[\w.-]*facebook\.com\/[^"'<>\\\s]+/.exec(await r.text()) || [])[0] || `status ${r.status}`; } catch (e) { u = String(e).slice(0, 60); }
+    out.push({ ...i, was: 1, url: u });
+  }
+  return out;
+}
 /** "Scott Ware. Owner/Electrician at S&S Electric" is how some of them say who owns it. Only the name is used. */
 export function ownerIn(items, name) {
   const need = words(name).join(" ");
@@ -137,8 +149,9 @@ export async function runFb(env, { now = Date.now() } = {}) {
         if (!env.DATAFORSEO_LOGIN || await spent(db) > DAY_CAP - 1) { await end("retry", { shop: l.name }); continue; }   // the last dollar of the day is for shops running their own scan
         const r = await dfs(env, "serp/google/organic/live/regular", { keyword: `site:facebook.com ${g.name} ${city}`.replace(/\s+/g, " ").trim(), location_code: 2840, language_code: "en", depth: 10 }, { guess: .01 });
         if (!r.result && r.code !== 20000) throw new Error("search " + r.code);
-        why = `${r.code}: ` + (r.result?.items || []).slice(0, 8).map(i => `${i.type} ${String(i.title || "").slice(0, 50)} ${String(i.url || "").slice(0, 70)}`).join(" | ");
-        page = fromGoogle(r.result?.items, { name: g.name, city, state, phones: g.phones }); who = ownerIn(r.result?.items, g.name);
+        const found = await realUrls(r.result?.items, g.name);
+        why = `${r.code}: ` + found.slice(0, 8).map(i => `${i.type} ${String(i.title || "").slice(0, 50)} ${String(i.url || "").slice(0, 70)}`).join(" | ");
+        page = fromGoogle(found, { name: g.name, city, state, phones: g.phones }); who = ownerIn(found, g.name);
       }
       if (!page) { await end("none", { shop: l.name }); await db.prepare("UPDATE fb_posts SET why=? WHERE lead_id=?").bind(why.slice(0, 900), shopId).run(); out.none++; continue; }
       const known = (l.contacts || []).map(x => person(x.name)).find(Boolean) || who; let name = known; if (!name) try { name = greeter(await hear(env, c)); } catch (e) { console.log("fb hear", String(e)); }

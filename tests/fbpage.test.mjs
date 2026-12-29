@@ -64,3 +64,8 @@ test("I sent it, They replied and Undo, each once, noted in Close and counted by
     await tap("fbundo"); assert.equal(row().replied_at, null); assert.ok(row().sent_at); await tap("fbundo"); assert.equal(row().sent_at, null); assert.equal(notes.length, 0); assert.match(JSON.stringify(ups.at(-1).blocks), /I sent it/);
   } finally { globalThis.fetch = real; }
 });
+test("Google's redirect links are followed to the real page", async () => {
+  const real = globalThis.fetch; let n = 0; globalThis.fetch = async u => { n++; return new Response("", { status: 302, headers: { location: "https://www.facebook.com/p/Red-Beard-Electrical-Services-61587483887539/" } }); };
+  try { const it = [{ type: "organic", title: "Dillsburg Building Supply", description: "", url: "https://google.com/goto?url=a" }, { type: "organic", title: "Red Beard Electrical Services | Dillsburg PA", description: "", url: "https://google.com/goto?url=b" }], f = await X.realUrls(it, "Red Beard Electrical Services");
+    assert.equal(n, 1); assert.match(X.fromGoogle(f, { name: "Red Beard Electrical Services", city: "Dillsburg", state: "PA" }), /61587483887539$/); } finally { globalThis.fetch = real; }
+});

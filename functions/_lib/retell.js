@@ -30,6 +30,8 @@ This is a conversation, not a form. Listen to what they said, picture the job in
 - Connect the dots. If something they say affects the callback or the visit, deal with it. If they won't be free when the call is due, ask when is better. If there's a dog that bites or a locked gate, ask how to handle it.
 - Never ask for something they already told you. If they're in a hurry or upset, ask less and move faster.
 - If a noise or something you can't make out interrupts you, carry on with what you were saying. Only ask them to repeat it if you were waiting for an answer.
+- What they say reaches you through a phone line and is sometimes misheard. If the words don't fit the question you just asked, you probably heard wrong. Don't play along with the odd words and never just say you're listening. Take the blame and ask your question again, shorter and in a way they can answer in a word. For example, you asked if the puddle is still growing and heard "Can I start?": say "Sorry, I didn't catch that. Is the puddle still spreading, yes or no?" If it happens again on the same question, let it go and move on to the next thing you need.
+- Once they've answered something, it's settled. Don't ask about it again in other words. After the water is shut off, one question about it is plenty.
 
 # What you need before the call ends
 The problem, their name, the street address or at least the town, and the best number to call back. Work these in naturally. If the caller's number is shown above, just check that it's a good one. If it says "not shown", ask for a number and read it back.
@@ -228,6 +230,24 @@ export async function createAgent(env, { hook, copyFrom, desk = false }) {
   await retell(env, "POST", `/publish-agent-version/${agent.agent_id}`, { version: agent.version ?? 0 });
   return { agent_id: agent.agent_id, llm_id: llm.llm_id };
 }
+
+/** Puts the current shop script on the agent that answers for every shop, and has it listen for accuracy over speed.
+ *  Peter's test call on Dec 28: "not really" was heard as "can I start?" and the call went sideways. */
+export const SHOP_EARS = { stt_mode: "accurate", boosted_keywords: ["{{business}}", "{{owner}}"] };
+export async function updateShop(env, agent_id) {
+  let a = await retell(env, "GET", `/get-agent/${agent_id}`); const q = e => Number.isInteger(e.version) ? "?version=" + e.version : "";
+  const llm = await retell(env, "GET", `/get-retell-llm/${a.response_engine.llm_id}${q(a.response_engine)}`), was = { stt_mode: a.stt_mode, version: a.version };
+  const same = llm.general_prompt === PROMPT && Object.entries(SHOP_EARS).every(([k, v]) => JSON.stringify(a[k]) === JSON.stringify(v));
+  if (same && a.is_published !== false) return { version: a.version, changed: false };
+  if (a.is_published !== false) a = await retell(env, "POST", `/create-agent-version/${agent_id}`, { base_version: a.version ?? 0 });
+  const e = a.response_engine;
+  await retell(env, "PATCH", `/update-retell-llm/${e.llm_id}${q(e)}`, { general_prompt: PROMPT });
+  await retell(env, "PATCH", `/update-agent/${agent_id}?version=${a.version}`, SHOP_EARS);
+  await retell(env, "POST", `/publish-agent-version/${agent_id}`, { version: a.version });
+  return { version: a.version, changed: true, was };
+}
+/** A practice call in writing with the shop assistant. Nobody is called or texted. */
+export const shopTry = (env, agent_id, d) => retell(env, "POST", `/agent-playground-completion/${agent_id}`, { messages: (d.messages || []).slice(-40), dynamic_variables: { business: "Nitso AI Test Shop", owner: "Peter", trades: "plumbing, drains and water heaters", towns: "Seattle, Redmond, Bellevue and Kirkland", urgent: "water that won't stop, a burst pipe, sewage backing up", promise: "Peter will call back within 30 minutes", promise_urgent: "Peter will call back within 30 minutes", caller_number: "(206) 555-0142", shop_time: "Tuesday 2:10 PM" } });
 
 // The hello plays all the way through. Peter's own test call cut it to pieces: his speaker fed it back and it kept starting over.
 const DESK_TALK = { allow_begin_message_interruption: false, general_tools: [

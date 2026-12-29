@@ -5,7 +5,7 @@
 // POST ?action=review_client {slug,review_url,sender_name,tz?,review_mode} -> review texts for a client (0 off, 1 test: owner only, 2 live); returns the form link
 // GET  ?action=review_status     -> last 30 review sequences
 // POST ?action=answer_client {slug, mode, cfg:{trades,towns,urgent}, number?} -> missed-call answering for a client (0 off, 1 test: texts only the owner, 2 live)
-// POST ?action=answer_setup      -> creates the Retell agent once (needs RETELL_API_KEY)
+// POST ?action=answer_setup      -> creates the Retell agent once (needs RETELL_API_KEY). {update:true} puts the current shop script on it; {messages} is a practice call in writing
 // POST ?action=answer_number {slug, area_code} -> buys that client a number ($2 a month) and connects it
 // POST ?action=answer_desk       -> our own front desk: creates its agent, buys its number ($2 a month) and switches it on. Safe to run again.
 // POST ?action=answer_voices    -> the front desk's voice now, and the English voices to pick from
@@ -28,7 +28,7 @@ import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
 import { due, sender, sendMail } from "../_lib/vmail.js";
 import { simTexts } from "../_lib/desktext.js";
-import { makeTextBrain, createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
+import { makeTextBrain, updateShop, shopTry, createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 export async function onRequest({ request, env }) {
@@ -135,6 +135,9 @@ export async function onRequest({ request, env }) {
       if (action === "answer_texts") return json({ ok: true, ...(await simTexts(env, await body())) });
       if (action === "answer_setup") {
         const have = await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first();
+        const d = have ? await body().catch(() => ({})) : {};
+        if (have && d.update) return json({ ok: true, ...(await updateShop(env, have.v)) });
+        if (have && d.messages) return json({ ok: true, ...(await shopTry(env, have.v, d)) });
         if (have) return json({ ok: true, already: have.v });
         const a = await createAgent(env, { hook, copyFrom: "agent_58da92dbb5d40f57a42c930ed1" });
         await db.prepare("INSERT OR REPLACE INTO textback_settings (k,v) VALUES ('retell_agent',?)").bind(a.agent_id).run();

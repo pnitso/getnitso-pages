@@ -3,6 +3,7 @@
 import { push } from "../_lib/push.js";
 import { ensureLooks } from "../_lib/cold.js";
 import { get } from "../_lib/scan.js";
+import { scanStep } from "../_lib/scanlead.js";
 const PAGES = { answer: "the missed calls page", dashboard: "the sample dashboard", scan: "their shop scan" }, HALF = 1800000, QUIET = 12 * 3600000;
 // The scan link in the cold emails. Those shops aren't in vm_emails, only in scan_cache as go:<code>. Same rule: buzz the first time, then only after 12 quiet hours.
 async function scanOpened(env, code, now, waitUntil) {
@@ -18,6 +19,11 @@ const ok = () => new Response(null, { status: 204 });
 export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return ok(); }
   const human = !/bot|crawl|spider|preview|scan|headless/i.test(request.headers.get("user-agent") || "");
+  // The scan results page says how far they got (r is the scan's link id).
+  if (b?.r !== undefined) {
+    if (human && env.REVIEWS_DB) { const p = scanStep(env, String(b.r), String(b.step), b.usd).catch(e => console.log("scan step", String(e))); if (waitUntil) waitUntil(p); else await p; }
+    return ok();
+  }
   // A shop looked at its own review-replies page (/replies/?b=...). Only pages that really exist count.
   if (/^[a-z0-9-]{3,80}$/.test(b?.b || "")) {
     if (human && env.REVIEWS_DB && env.ASSETS) try {

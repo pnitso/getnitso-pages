@@ -97,6 +97,9 @@ One row per customer in D1 `setups`, started by Stripe checkout (`functions/api/
 - Never redirect getnitso.com to nitso.ai again (that broke the registration). www.getnitso.com redirects to getnitso.com (Cloudflare rule) — fine.
 - Before changing any domain, redirect, Cloudflare rule, robots.txt or those four pages: check it doesn't break the texting registration.
 
+## Who ran a scan
+`functions/_lib/scanlead.js`: a finished scan is saved in D1 `scan_leads` (one row per shop: public number, leaks, furthest step, their missed-call number) and buzzes Peter's phone. So do Start free, Text Peter, Call Peter and coming back to the link. Once per 12 hours each, 40 a day at most. Reaching the offer is only written down. Open getnitso.com/?me=1 once on your own phone or computer to test without buzzing him. The number is the shop's public listing: a person can call it, but never text it automatically, they haven't agreed to that.
+
 ## The 3D bucket (homepage and scan)
 `bucket3d/bucket.js` draws the leaking bucket in the homepage story, the scan's loading screen and the scan results. Source: `tools/bucket3d/` (`scene.js` is the look and physics, `main.js` the calls index.html makes). After a change run `sh tools/bucket3d/build.sh` and raise `?v=` in index.html. The flat bucket inside index.html is the backup when a phone can't run 3D: keep it.
 

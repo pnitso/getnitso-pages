@@ -689,7 +689,11 @@ var b2=bucket($('stage2'),function(s){if(labels){s.say(labels);s.name(esc2(shop0
 function paint(us){if(!b2.sim)return;var k=us||0;b2.sim.state(HO.map(function(i,h){return h<drill&&(leaks(i)||plugged(i)||h<k)}),HO.map(function(i,h){return plugged(i)||h<k}),drill<4||k?-1:active)}
 /* on a phone the bucket isn't pinned: it scrolls away with the first screen and is waiting above the offer, where the plugs go in */
 function park(home){var s=$('slot'),b=$('stage2'),t=!home&&s&&innerWidth<=820&&$('end').getBoundingClientRect().top<innerHeight*1.4?s:$('host');if(b.parentNode!==t)t.appendChild(b)}
-function scanScroll(){if(!FD)return;park();if(B.classList.contains('typing')){var yn=document.querySelector('.yn').getBoundingClientRect();if(yn.bottom<100||yn.top>innerHeight){B.classList.remove('typing');if(document.activeElement)document.activeElement.blur()}}read($('res'));var vh=innerHeight,line=vh*(.55),a=-1;all('.stepx[data-h]').forEach(function(s){var b=s.getBoundingClientRect();if(b.top<line&&b.bottom>line)a=+s.dataset.h});
+/* Peter's phone hears when a shop finishes a scan, reaches the offer or taps a button (functions/_lib/scanlead.js). Open getnitso.com/?me=1 once to keep your own phone out of it. */
+var GO=/[?&]go=/.test(location.search),mine=(function(){try{if(/[?&]me=1/.test(location.search))localStorage.setItem('mine','1');return !!localStorage.getItem('mine')}catch(e){return false}})(),told={};
+function tell(step){if(!sid||mine||told[sid+step])return;told[sid+step]=1;var b=JSON.stringify({r:sid,step:step,usd:money>0?money:0});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/seen',b)))fetch('/api/seen',{method:'POST',body:b,keepalive:true}).catch(function(){})}
+document.addEventListener('click',function(e){var a=FD&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/buy\.stripe\.com/.test(h))tell('start');else if(/^sms:\+?1?4257328729/.test(h))tell('text');else if(/^tel:\+?1?4257328729/.test(h))tell('call')},true);
+function scanScroll(){if(!FD)return;park();if($('end')&&$('end').getBoundingClientRect().top<innerHeight*.5)tell('offer');if(B.classList.contains('typing')){var yn=document.querySelector('.yn').getBoundingClientRect();if(yn.bottom<100||yn.top>innerHeight){B.classList.remove('typing');if(document.activeElement)document.activeElement.blur()}}read($('res'));var vh=innerHeight,line=vh*(.55),a=-1;all('.stepx[data-h]').forEach(function(s){var b=s.getBoundingClientRect();if(b.top<line&&b.bottom>line)a=+s.dataset.h});
   if(a!==active){active=a;if(a===2&&!G.asked&&FD.R.no&&FD.cid){G.asked=1;reply()}}
   var e=$('end').getBoundingClientRect();paint(calm?4:Math.max(0,Math.min(4,Math.floor((vh*.62-e.top)/(vh*.09)))));}
 function jobs3(){ /* what the scan found, turned into what we'd do */
@@ -846,7 +850,7 @@ function scan(cid,name){
   function drained(){return new Promise(function(ok){(function w(){me!==run||(!q.length&&!busyq)?ok():setTimeout(w,60)})()})}
   Promise.all([cap(one('profile'),45000).then(tk(0,google)),safe(cap(getReviews(cid,Date.now()+90000),95000),'We couldn’t read your reviews').then(tk(1,revw)),safe(cap(one('website'),45000),'We couldn’t check your website').then(tk(2,site3)),cap(one('demand'),45000).catch(function(){return null}).then(tk(3,water))]).then(function(r){over=true;return drained().then(function(){return r})}).then(function(r){
     if(me!==run)return;return wait(calm?0:200).then(function(){if(me!==run)return;sid='';done(true);show(name,r[0],r[1],r[2],r[3],0,cid);scrollTo(0,0);tick();
-      api({cid:cid,part:'share'}).then(function(x){if(me===run&&x.ok){sid=x.id;texts();try{history.replaceState(null,'','?s='+sid)}catch(e){}}}).catch(function(){})})
+      api({cid:cid,part:'share',quiet:mine||GO}).then(function(x){if(me===run&&x.ok){sid=x.id;texts();try{history.replaceState(null,'','?s='+sid)}catch(e){}}}).catch(function(){})})
   }).catch(function(){if(me===run){done();err('x');$('q').focus()}});
 }
 function link(){var n=['mc','wr','aj'].map(function(i){return $(i).value});return location.origin+'/'+(sid?'?s='+sid+(n.every(function(x){return x!==''})?'&n='+n.join('-'):''):'')}
@@ -880,7 +884,7 @@ $('sf').onsubmit=function(e){e.preventDefault();hide();if(navigator.vibrate)try{
   if(g){open();busy(true);$('scn').hidden=false;
     api({go:g}).then(function(r){if(!r.ok){done();return err(r.reason)}if(r.cid)return start(r);done();$('q').value=r.q;$('go').click()}).catch(function(){done();err('x')});return}
   if(!s)return;var n=(a.get('n')||'').split('-');
-  api({share:s}).then(function(v){if(!v.ok){err('old');return}run++;open();sid=s;show(v.name,v.P,v.R,v.W,v.D,v.at,v.cid);if(n.length===3){['mc','wr','aj'].forEach(function(i,k){$(i).value=Math.max(0,parseFloat(n[k])||0)});calc()}texts();scrollTo(0,0);tick()}).catch(function(){err('x')})})();
+  api({share:s}).then(function(v){if(!v.ok){err('old');return}run++;open();sid=s;show(v.name,v.P,v.R,v.W,v.D,v.at,v.cid);if(n.length===3){['mc','wr','aj'].forEach(function(i,k){$(i).value=Math.max(0,parseFloat(n[k])||0)});calc()}texts();scrollTo(0,0);tick();setTimeout(function(){tell('back')},4000)}).catch(function(){err('x')})})();
 /* ---- about to leave: one friendly ask, once a week at most ---- */
 (function(){var d=$('bye'),t0=Date.now(),phone=matchMedia('(max-width:820px)'),KEY='byeSeen',off=false,deep=0,trail=[],sent=0;
   try{off=Date.now()-(+localStorage.getItem(KEY)||0)<6048e5}catch(e){}

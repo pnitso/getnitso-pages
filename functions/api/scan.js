@@ -2,6 +2,7 @@
 import { ensure, get, put, spent, logScan, dfs, shop, profile, reviews, website, checkSite, demand, unanswered, DAY_CAP, HOUR } from "../_lib/scan.js";
 import { onRequestPost as writeReply } from "./reply.js";
 import { API, auth } from "../_lib/texting.js";
+import { scanDone } from "../_lib/scanlead.js";
 import { goRecord } from "../_lib/vmail.js";
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const PER_HOUR = 12, TYPING = 40;
@@ -12,7 +13,7 @@ async function tooMany(env, request, soft) {
   try { return ((await env.RL.prepare("INSERT INTO hits (k, n, hour) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(`scan${soft ? "t" : ""}:${request.headers.get("cf-connecting-ip") || "?"}:${hour}`, hour).first())?.n || 0) > (soft ? TYPING : PER_HOUR); } catch { return true; }
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   let b; try { b = await request.json(); } catch { return J({ ok: false, reason: "bad" }, 400); }
   if (!env.DATAFORSEO_LOGIN || !env.DATAFORSEO_PASSWORD) return J({ ok: false, reason: "off" });
   const db = env.REVIEWS_DB; await ensure(db);
@@ -72,10 +73,13 @@ export async function onRequestPost({ request, env }) {
   const s = await get(db, "s:" + cid); if (!s) return J({ ok: false, reason: "gone" });
   if (b.part === "profile") { try { await logScan(db, s); } catch {} return J({ ok: true, name: s.name, rating: s.rating, votes: s.votes, ...profile(s) }); }
   if (b.part === "share") {
-    const had = await get(db, "sh:" + cid); if (had) return J({ ok: true, id: had });
+    // The page asks for its link the moment a scan is finished, so this is also where Peter hears about it.
+    const human = !/bot|crawl|spider|headless/i.test(request.headers.get("user-agent") || "");
+    const heard = (v, id) => { if (!human) return; const p = scanDone(env, s, v, id, { quiet: b.quiet === true }).catch(e => console.log("scan lead", String(e))); return waitUntil ? waitUntil(p) : p; };
+    const had = await get(db, "sh:" + cid), old = had && await get(db, "share:" + had); if (old) { await heard(old, had); return J({ ok: true, id: had }); }
     const id = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join(""), w = await get(db, "w:" + cid);
-    await put(db, "share:" + id, { name: s.name, cid, at: new Date().toISOString(), P: { rating: s.rating, votes: s.votes, ...profile(s) }, R: await get(db, "r:" + cid) || reviews(s, []), W: website(w || { kind: "blocked" }), D: await demand(env, s) }, 180 * 864e5);
-    await put(db, "sh:" + cid, id, HOUR); return J({ ok: true, id });
+    const v = { name: s.name, cid, at: new Date().toISOString(), P: { rating: s.rating, votes: s.votes, ...profile(s) }, R: await get(db, "r:" + cid) || reviews(s, []), W: website(w || { kind: "blocked" }), D: await demand(env, s) };
+    await put(db, "share:" + id, v, 180 * 864e5); await put(db, "sh:" + cid, id, HOUR); await heard(v, id); return J({ ok: true, id });
   }
   if (b.part === "demand") return J({ ok: true, ...await demand(env, s) });
   if (b.part === "website") {

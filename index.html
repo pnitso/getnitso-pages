@@ -887,6 +887,6 @@ $('sf').onsubmit=function(e){e.preventDefault();hide();var b=$('go'),q=$('q').va
 (function(){var g=document.getElementById('grand');if(!g||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var o=new IntersectionObserver(function(es){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;
     requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1500);g.textContent='$'+Math.round(1000*(1-Math.pow(1-p,3))).toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})},{threshold:1,rootMargin:'0px 0px -12% 0px'});
-  g.textContent='$0';o.observe(g);addEventListener('beforeprint',function(){o.disconnect();g.textContent='$1,000'})})();
+  var z=new IntersectionObserver(function(es){if(es[es.length-1].isIntersecting){z.disconnect();g.textContent='$0';o.observe(g)}},{rootMargin:'300px 0px'});z.observe(g);addEventListener('beforeprint',function(){z.disconnect();o.disconnect();g.textContent='$1,000'})})();
 </script>
 <script src="/tel.js" defer></script><script src="/seen.js" defer></script></body></html>

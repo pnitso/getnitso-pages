@@ -121,7 +121,7 @@ a{color:#0B2E66}a:hover{color:#1450BF}
 .wc .pic{flex:none;width:68px;height:68px;border-radius:16px;object-fit:cover;background:#1450BF;color:#fff;display:grid;place-items:center;font:600 30px Archivo,sans-serif}.wc .bn{flex:none;font:600 38px/1 Archivo,sans-serif;letter-spacing:-.03em}.wc .srs{display:flex;align-items:center;gap:2px}.wc .srs svg{width:17px;height:17px;color:#E9A400}.wc .srs u{margin-left:5px;text-decoration:none}
 .wc .tel{flex:none;position:relative;width:50px;height:78px;box-sizing:border-box;border:4px solid #0B2E66;border-radius:11px;background:#F1F1EE;display:grid;place-items:center;overflow:hidden}.wc .tel::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid #CFCFC9;border-top-color:#1450BF;animation:wspin .8s linear infinite}.wc .tel.in::before{content:"";width:100%;height:100%;border:0;border-radius:0;animation:none;background:linear-gradient(#1450BF 34%,#fff 0)}.wc .tel.no::before{border:0;animation:none;width:auto;height:auto;content:"?";font:600 28px Archivo,sans-serif;color:#A32A1A}.wc .clk{font:600 34px/1 Archivo,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#0B2E66}
 .wc .sq{flex:none;display:grid;grid-template-columns:repeat(5,13px);gap:4px}.wc .sq i{height:13px;border-radius:3px;background:#E4E4DF;transition:background .15s}.wc .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wc .puls i{animation:wpul 1.2s ease-in-out infinite alternate}.wc .puls i:nth-child(3n){animation-delay:.3s}.wc .puls i:nth-child(4n+1){animation-delay:.6s}@keyframes wpul{to{background:#C9CDD6}}.wc .sq .y{background:#FFC72C}.wc .sq .n{background:#fff;box-shadow:inset 0 0 0 2px #E5533D}
-@media (max-width:820px){.wc .who{display:none}}@media (max-width:380px){.wc{padding:12px 14px;gap:12px}.wc b{font-size:17px}.wc .bn{font-size:36px}.wc .bad,.wc .ok{font-size:14px;gap:5px}}
+@media (max-width:820px){.wc .rwho{display:none}}@media (max-width:380px){.wc{padding:12px 14px;gap:12px}.wc b{font-size:17px}.wc .bn{font-size:36px}.wc .bad,.wc .ok{font-size:14px;gap:5px}}
 @keyframes wspin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.wc .tel::before,.wc .puls i{animation:none}}
 .ws{position:relative;height:clamp(250px,43vh,440px);margin:0 calc(clamp(20px,4vw,48px)*-1);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.ws canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -793,6 +793,27 @@ addEventListener('pagehide',function(){if(tcall)tcall.end()});
 function cap(p,ms){return Promise.race([p,wait(ms).then(function(){throw 0})])}
 function wait(ms){return new Promise(function(f){setTimeout(f,ms)})}
 function getReviews(cid,end){return api({cid:cid,part:'reviews'}).then(function(r){if(!r.ok)throw 0;return r.wait?Date.now()>end?{st:'u',h:'We couldn’t read your reviews',n:0,no:0,cells:[],finds:[]}:wait(3000).then(function(){return getReviews(cid,end)}):r})}
+/* the screen's edges glow while a scan runs, and fade out when the leaks are ready. Drawn tiny and stretched, so it's soft and cheap on a phone. */
+(function(){var c=null,x,im,W,H,S=5,on=false,a=0,raf=0,last=0,T=0;
+  function size(){W=Math.ceil(innerWidth/S);H=Math.ceil(innerHeight/S);c.width=W;c.height=H;im=x.createImageData(W,H)}
+  function draw(){var D=im.data,per=2*(innerWidth+innerHeight),b=Math.min(19,8.5+innerWidth*.0105),k=0,sp=function(p,at){var d=Math.abs(p-(at%1));d=Math.min(d,1-d);return Math.exp(-d*d*190)};
+    for(var j=0;j<H;j++)for(var i=0;i<W;i++,k+=4){var px=(i+.5)*S,py=(j+.5)*S,l=px,r=innerWidth-px,t=py,u=innerHeight-py,m=Math.min(l,r,t,u);if(m>b*4.5){D[k+3]=0;continue}
+      /* round the inside corners */
+      var R=b*3,qx=Math.min(l,r),qy=Math.min(t,u),d=qx<R&&qy<R?R-Math.hypot(R-qx,R-qy):m;if(d<0)d=0;
+      /* where we are around the edge, smooth through the corners */
+      var U=px/innerWidth*2-1,V=py/innerHeight*2-1,A=Math.abs(U),C=Math.abs(V),K=Math.max(A,C),X=(U/K+1)/2*innerWidth,Y=(V/K+1)/2*innerHeight,p=(C>=A?V<0?X:innerWidth+innerHeight+innerWidth-X:U>0?innerWidth+Y:2*innerWidth+innerHeight+innerHeight-Y)/per;
+      var h=sp(p,T*.075)+sp(p,T*.075+.5),w=b*(.8+.16*Math.sin(p*25.13+T*1.5)+.12*Math.sin(p*43.98-T*1.1)+.8*h),e=Math.exp(-Math.pow(d/w,1.25)),g=Math.min(1,h*1.25)*Math.exp(-Math.pow(d/(w*.95),2)),y=Math.max(0,g*2-1),f=Math.min(1,g*2)-y;
+      var q=Math.min(1,e*1.15),cr=94+(20-94)*q,cg=144+(80-144)*q,cb=242+(191-242)*q;
+      /* blue to gold by way of pale sky, or the two go muddy */
+      D[k]=cr+(178-cr)*f+(255-cr)*y;D[k+1]=cg+(212-cg)*f+(199-cg)*y;D[k+2]=cb+(255-cb)*f+(44-cb)*y;D[k+3]=255*Math.min(1,e*.95)}
+    x.putImageData(im,0,0)}
+  function loop(t){raf=0;var dt=Math.min(.1,(t-(last||t))/1000);if(!last||t-last>30){last=t;T+=dt;a=on?Math.min(1,a+dt/.7):Math.max(0,a-dt/1.1);c.style.opacity=a*a*(3-2*a);draw()}if(on||a>0)raf=requestAnimationFrame(loop);else{c.hidden=true;last=0}}
+  function set(){var v=$('res').classList.contains('busy')&&!$('scn').hidden;if(v===on)return;on=v;
+    if(!c){c=document.createElement('canvas');c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:90;pointer-events:none;opacity:0';x=c.getContext('2d');B.appendChild(c);addEventListener('resize',function(){if(!c.hidden)size()})}
+    if(on){c.hidden=false;size()}
+    if(calm){T=2;draw();c.style.opacity=on?1:0;return}
+    if(!raf){last=0;raf=requestAnimationFrame(loop)}}
+  var o=new MutationObserver(set);o.observe($('res'),{attributes:true,attributeFilter:['class']});o.observe($('scn'),{attributes:true,attributeFilter:['hidden']})})();
 /* the wait: their own bucket fills up, and each real finding pops a hole in it */
 var b3=bucket($('stage3'),function(s){s.low();if(w3)w3(s)}),w3=null;
 $('stage3').addEventListener('pointerdown',function(e){if(b3.sim&&!calm){var b=this.getBoundingClientRect();b3.sim.drop(1,e.clientX-b.left)}});
@@ -821,7 +842,7 @@ function scan(cid,name){
     if(!r.sec){say('Opening your website.','<div class="tel no" aria-hidden="true"></div><div id="wr1"><span>On a phone, like your customers do.</span></div>');live(function(){var t=pops(1,r);if($('wr1'))$('wr1').innerHTML='<b>'+esc(t||'It works on a phone')+'</b>'},qk(700));return qk(700)+HOLDMS}
     say('Timing your website.','<div class="tel" aria-hidden="true"></div><div><div class="clk" id="clk" aria-hidden="true">0.0s</div><div id="wr1"><span>On a phone, with a slower connection.</span></div></div>');
     var s0=Date.now(),len=calm?1:over?1000:Math.min(1900,600+r.sec*130);(function go(){var c=$('clk');if(!c||me!==run)return;var p=Math.min(1,(Date.now()-s0)/len);c.textContent=(r.sec*p).toFixed(1)+'s';if(p<1)return requestAnimationFrame(go);$('wc').querySelector('.tel').classList.add('in');var t=pops(1,r);$('wr1').innerHTML=row(!t?'That’s fast. Nice.':/seconds to show up/.test(t)?(r.sec>4?'Google calls over 4 seconds poor':'Google wants 2.5 or less'):t,!t)})();return len+HOLDMS}
-  function quote(p){return'<span class="q">“'+esc(p.text)+'”</span><span class="who">'+esc(p.who)+'</span>'}
+  function quote(p){return'<span class="q">“'+esc(p.text)+'”</span><span class="rwho">'+esc(p.who)+'</span>'}
   function revw(r){if(r.st==='u')return skip('your reviews');if(!r.n){say('Reading your reviews.',tile+'<div id="wr2"><b>'+esc(nm)+'</b></div>');live(function(){var t=pops(2,r);if($('wr2'))$('wr2').innerHTML='<b>'+esc(t||'Your reviews')+'</b>'},qk(600));return qk(600)+HOLDMS}
     var Q=(r.quotes&&r.quotes.length?r.quotes:r.pick?[r.pick]:[]),p=Q[0],T=qk(Math.max(1500,950*Q.length));say('Reading your reviews.','<div class="sq" aria-hidden="true">'+r.cells.map(function(){return'<i></i>'}).join('')+'</div><div>'+(p?'<div id="wq">'+quote(p)+'</div>':'<b>Your last '+r.n+'</b>')+'<div id="wr2"></div></div>');
     var S=all('.sq i',$('wc'));S.forEach(function(e,i){live(function(){e.className=r.cells[i]?'y':'n'},150+i*(T-300)/20)});Q.slice(1).forEach(function(x,i){live(function(){var w=$('wq');if(!w)return;w.innerHTML=quote(x);if(!calm&&w.animate)w.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})},(i+1)*T/Q.length)});
@@ -872,7 +893,7 @@ $('sf').onsubmit=function(e){e.preventDefault();hide();var b=$('go'),q=$('q').va
   try{off=Date.now()-(+localStorage.getItem(KEY)||0)<6048e5}catch(e){}
   if(!d.show)return;
   function never(){off=true;try{localStorage.setItem(KEY,Date.now())}catch(e){}}
-  function ask(){var a=document.activeElement;if(off||d.open||Date.now()-t0<8000||B.classList.contains('busy')||B.classList.contains('typing')||(a&&/INPUT|TEXTAREA/.test(a.tagName))||tcall)return;never();
+  function ask(){var a=document.activeElement;if(off||d.open||Date.now()-t0<8000||$('res').classList.contains('busy')||B.classList.contains('typing')||(a&&/INPUT|TEXTAREA/.test(a.tagName))||tcall)return;never();
     $('byeh').textContent=B.classList.contains('scanned')?'So, what do you think of your scan?':'So, what do you think?';phone.matches?d.show():d.showModal();if(document.activeElement)document.activeElement.blur()}
   $('byx').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d&&!phone.matches){var b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}});
   /* already reaching out or paying: leave them alone */

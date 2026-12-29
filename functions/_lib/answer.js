@@ -43,6 +43,9 @@ export const clean = (v, n) => {
     .replace(/[\u0000-\u001f<>{}]/g, " ").replace(/\s+/g, " ").trim();
   return /^(n\/?a|none|null|unknown|not (given|provided|mentioned|stated)\.?)$/i.test(s) ? "" : s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
 };
+// "One four two zero Oak Street" is how it's said, not how it's read. Two or more spoken digits in a row become a number.
+const DIGIT = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+export const digits = v => String(v ?? "").replace(/\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)(?:[\s-]+(?:zero|oh|one|two|three|four|five|six|seven|eight|nine))+\b/gi, m => m.toLowerCase().split(/[\s-]+/).map(w => DIGIT[w]).join(""));
 const when = (ms, tz, o) => new Date(ms).toLocaleString("en-US", { timeZone: tz || "America/Los_Angeles", ...o });
 const clock = (ms, tz) => when(ms, tz, { hour: "numeric", minute: "2-digit" });
 const hourOf = (ms, tz) => Number(new Intl.DateTimeFormat("en-US", { timeZone: tz || "America/Los_Angeles", hour: "numeric", hourCycle: "h23" }).format(new Date(ms)));
@@ -105,7 +108,7 @@ export function readCall(c) {
   const D = { interested: "new_job", client: "existing_customer", take_me_off: "other", someone_else: "other" };
   if ("business" in a || a.caller_type in D) a = { ...a, urgent: a.caller_type === "take_me_off", caller_type: D[a.caller_type] || a.caller_type, address: a.business };
   const phone = e164(c.from_number), said = /(^|\n)\s*user:\s*\S/i.test(c.transcript || "");
-  const f = { phone, callback: e164(a.callback_number) || phone, name: clean(a.caller_name, 40), address: clean(a.address, 90),
+  const f = { phone, callback: e164(a.callback_number) || phone, name: clean(a.caller_name, 40), address: clean(digits(a.address), 90),
     job: clean(a.job, 60), details: clean(a.details, 320), urgent: a.urgent === true || a.urgent === "true" ? 1 : 0 };
   const t = String(a.caller_type || "");
   let kind = t === "spam" ? "spam" : t === "new_job" ? "job" : t === "existing_customer" ? "existing" : t === "hung_up" ? "hangup" : t === "wrong_number" ? "wrong" : "other";

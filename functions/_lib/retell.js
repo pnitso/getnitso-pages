@@ -286,9 +286,10 @@ export async function deskSim(env, agent_id, d) {
 }
 
 /** What was said on one of our own front desk calls. */
-export async function deskCall(env, agent_id, call_id) {
+export async function deskCall(env, agent_id, call_id, full) {
   const c = await retell(env, "GET", `/v2/get-call/${encodeURIComponent(call_id)}`);
   if (c.agent_id !== agent_id) throw new Error("not a front desk call");
+  if (full) return { secs: Math.round((c.duration_ms || 0) / 1000), ended: c.disconnection_reason, latency: c.latency?.e2e, recording: !!c.recording_url, said: (c.transcript_object || []).map(t => ({ who: t.role, from: t.words?.[0]?.start, to: t.words?.at(-1)?.end, text: t.content })) };
   return { secs: Math.round((c.duration_ms || 0) / 1000), ended: c.disconnection_reason, version: c.agent_version, latency: c.latency?.e2e, transcript: c.transcript };
 }
 

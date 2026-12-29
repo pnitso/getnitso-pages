@@ -146,7 +146,13 @@ export async function onRequest({ request, env }) {
         if (action === "answer_voice") return json({ ok: true, ...(await setVoice(env, desk, await body())) });
         if (action === "answer_sim") return json({ ok: true, ...(await deskSim(env, desk, await body())) });
         if (action === "answer_try") return json({ ok: true, ...(await deskTry(env, desk, await body())) });
-        if (action === "answer_call") return json({ ok: true, ...(await deskCall(env, desk, String((await body()).call_id || ""))) });
+        if (action === "answer_call") {
+          const d = await body(), id = String(d.call_id || "");
+          // Our own test shop's calls too, never a customer's.
+          const ours = d.test && await db.prepare("SELECT 1 FROM answer_calls a JOIN textback_clients c ON c.id=a.client_id WHERE a.call_id=? AND c.slug='nitso-test'").bind(id).first();
+          if (d.test && !ours) return json({ error: "not a test shop call" }, 400);
+          return json({ ok: true, ...(await deskCall(env, ours ? (await db.prepare("SELECT v FROM textback_settings WHERE k='retell_agent'").first())?.v : desk, id, !!ours)) });
+        }
         const a = await retell(env, "GET", `/get-agent/${desk}`), v = await retell(env, "GET", "/list-voices");
         return json({ now: sound(a), voices: v });
       }

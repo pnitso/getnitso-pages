@@ -411,7 +411,7 @@ a{color:#0B2E66}a:hover{color:#1450BF}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 40px 64px; align-items: center">
 <div>
 <h2 class="ln" data-p="line" style="font-family: Archivo, sans-serif; font-weight: 600; font-size: clamp(30px, 3.9vw, 51px); line-height: 1.05; letter-spacing: -0.035em; "><span style="display: block"><span class="lt">And if it doesn’t work?</span></span><span style="display: block"><span class="lt lt2">You get your money back.</span></span></h2>
-<p style="font-family: Archivo, sans-serif; font-weight: 600; font-size: clamp(74px, 8.6vw, 120px); line-height: 1; letter-spacing: -0.055em; margin-top: 24px">$1,000</p>
+<p id="grand" style="font-family: Archivo, sans-serif; font-weight: 600; font-size: clamp(74px, 8.6vw, 120px); line-height: 1; letter-spacing: -0.055em; margin-top: 24px; font-variant-numeric: tabular-nums">$1,000</p>
 <p style="font-size: 20px; font-weight: 600; margin-top: 6px">in job requests your first paid month, or your money back.</p>
 <p style="margin-top: 12px; font-size: 16px; color: #0B2E66; max-width: 34em">Your paid month starts after the 14 free days. We count the new-job calls and quote requests on your dashboard, times the average job price you give us. Your calls must forward to us.</p>
 </div>
@@ -884,5 +884,9 @@ $('sf').onsubmit=function(e){e.preventDefault();hide();var b=$('go'),q=$('q').va
   var jump=0;document.addEventListener('click',function(){jump=1;setTimeout(function(){jump=0},1500)},true);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&phone.matches&&deep>innerHeight){if(sent){sent=0;return}setTimeout(ask,400)}})})();
 })();
+(function(){var g=document.getElementById('grand');if(!g||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var o=new IntersectionObserver(function(es){if(!es[es.length-1].isIntersecting)return;o.disconnect();var t0=0;
+    requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1500);g.textContent='$'+Math.round(1000*(1-Math.pow(1-p,3))).toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})},{threshold:1,rootMargin:'0px 0px -12% 0px'});
+  g.textContent='$0';o.observe(g);addEventListener('beforeprint',function(){o.disconnect();g.textContent='$1,000'})})();
 </script>
 <script src="/tel.js" defer></script><script src="/seen.js" defer></script></body></html>

@@ -149,7 +149,7 @@ export function website(w) {
   }
   if (!f.length) return { st: "u", h: "We couldn't check your website", sec: null, kind: w.kind, finds: [] };
   const st = worst(f);
-  return { st, sec: w.sec, kind: w.kind, finds: f.slice(0, 4), h: st === "ok" ? "Your website is holding" : w.form === false ? "They leave, and you never know their name" : w.sec > 4 ? "Your site loses them while it loads" : "Your website is making it hard" };
+  return { st, sec: w.sec, kind: w.kind, finds: f.slice(0, 4), h: st === "ok" ? "Your website is holding" : w.form === false ? "They find your website, want a price, and there's no quote form" : w.sec > 4 ? "Your website loses them while it loads" : "Your website is making it hard" };
 }
 
 export function searchWords(category) {

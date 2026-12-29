@@ -2,7 +2,7 @@ import { test } from "node:test"; import assert from "node:assert/strict"; impor
 const F = new URL("../functions/", import.meta.url).href, L = await import(F + "_lib/scanlead.js"), S = await import(F + "_lib/scan.js"), SN = await import(F + "api/seen.js"), A = await import(F + "api/scan.js");
 const d1 = () => { const raw = new DatabaseSync(":memory:"), db = { raw, prepare: q => { let a = []; const st = { bind: (...x) => (a = x, st), run: async () => ({ meta: { changes: Number(raw.prepare(q).run(...a).changes) } }), first: async () => raw.prepare(q).get(...a) || null, all: async () => ({ results: raw.prepare(q).all(...a) }) }; return st; }, batch: async l => { for (const s of l) await s.run(); } }; return db; };
 const shop = { cid: "1797269780994265452", name: "Fernhollow Electric", city: "Tacoma", phone: "+12535550100", rating: 4.8, votes: 72, photos: 4, category: "Electrician" };
-const found = { name: shop.name, cid: shop.cid, P: { st: "w", finds: [{ s: "ok", t: "Claimed" }, { s: "w", t: "No hours listed" }] }, R: { st: "x", finds: [{ s: "x", t: "17 of 20 have no reply" }] }, W: { st: "ok", finds: [] } }, sid = "abcdef0123456789", H = 3600000;
+const found = { name: shop.name, cid: shop.cid, P: { st: "w", finds: [{ s: "ok", t: "Claimed" }, { s: "w", t: "No hours listed" }] }, R: { st: "x", n: 20, no: 17, finds: [{ s: "x", t: "17 of 20 have no reply" }] }, W: { st: "ok", finds: [] } }, sid = "abcdef0123456789", H = 3600000;
 const world = async () => { const db = d1(), env = { REVIEWS_DB: db }, said = []; await S.ensure(db); return { db, env, said, tell: async (_, m) => { said.push(m); } }; };
 
 test("a finished scan buzzes once with the shop, its leaks and its number, then stays quiet for 12 hours", async () => {
@@ -51,10 +51,11 @@ test("a new shop: one text with its own leaks and link, a Close lead with the co
   assert.match(w.calls.find(c => c[1] === "/activity/note/")[2].note, /Text consent: yes, 20.*I agree to get texts/s); assert.deepEqual(w.said, [{ title: "Fernhollow Electric wants their leaks by text", body: "Cell: (425) 555-0123. It just went out. Good time to call." }]);
   assert.equal(w.db.raw.prepare("SELECT dir, kind FROM desk_texts").get().kind, "scan"); assert.match(w.db.raw.prepare("SELECT consent FROM scan_texts").get().consent, /STOP to opt out/);
   assert.equal((await w.go()).again, true); assert.equal(w.sent.length, 1);
+  const q = w.db.raw.prepare("SELECT * FROM scan_follow").get(); assert.equal(q.lead_id, "lead_new"); assert.equal(q.sent, 0);
 });
 test("a shop already in Close keeps its lead: the cell is added and it moves to Interested, but a customer stays a customer", async () => {
   let w = await texting({ "+12535550100": { id: "lead_old", status_id: "stat_x", contacts: [{ id: "c1", phones: [] }] } }); await w.go(); assert.equal(w.sent[0].lead_id, "lead_old"); assert.equal(w.sent[0].contact_id, "cont_new"); assert.ok(w.calls.some(c => c[0] === "PUT" && c[1] === "/lead/lead_old/")); assert.ok(!w.calls.some(c => c[0] === "POST" && c[1] === "/lead/"));
-  w = await texting({ "+14255550123": { id: "lead_c", status_id: "stat_qu1RGBLmmxywzxBF05QNLANR9tI9FFbGvKHqQiXw00A", contacts: [{ id: "c9", phones: [{ phone: "+14255550123" }] }] } }); await w.go(); assert.equal(w.sent[0].contact_id, "c9"); assert.ok(!w.calls.some(c => c[0] === "PUT"));
+  w = await texting({ "+14255550123": { id: "lead_c", status_id: "stat_qu1RGBLmmxywzxBF05QNLANR9tI9FFbGvKHqQiXw00A", contacts: [{ id: "c9", phones: [{ phone: "+14255550123" }] }] } }); await w.go(); assert.equal(w.sent[0].contact_id, "c9"); assert.throws(() => w.db.raw.prepare("SELECT * FROM scan_follow").get()); assert.ok(!w.calls.some(c => c[0] === "PUT"));
 });
 test("it can't be used to pester anyone, and a failed send says so and can be tried again", async () => {
   const w = await texting(); for (let i = 0; i < 6; i++) await w.go({ cell: "425555010" + i }); assert.equal(w.sent.length, 3);

@@ -9,6 +9,7 @@ import { push } from "./push.js";
 import { get } from "./scan.js";
 import { API, auth, e164, pretty, sendSms } from "./texting.js";
 import { LINE, ensureDesk } from "./desktext.js";
+import { plan } from "./scanfollow.js";
 export const STEPS = { back: 1, offer: 2, call: 3, text: 4, start: 5 }; // "cell" (left their number) is written by scanText below, never by the page
 const QUIET = 12 * 3600000, DAY_MAX = 40;
 const SAY = { back: ["came back to their scan", "Second look. They're warm."], call: ["tapped Call Peter", "Your phone should ring any second."], text: ["tapped Text Peter", "Watch for their text."], start: ["tapped Start free", "They're on the checkout page right now."] };
@@ -61,7 +62,7 @@ async function closeLead(env, cell, s, v, quiet, f = fetch) {
   if (!lead && (lead = await find(shop))) contact = (await send("/contact/", "POST", { lead_id: lead.id, name: `${v.name} (from their scan)`, phones: [{ phone: cell, type: "mobile" }] })).id;
   if (!lead) { lead = await send("/lead/", "POST", { name: v.name, status_id: INTERESTED, description: `Ran the free scan on getnitso.com and asked for it by text.${s.city ? ` City: ${s.city}.` : ""}`, contacts: [{ name: v.name, phones: [{ phone: cell, type: "mobile" }, ...(shop && shop !== cell ? [{ phone: shop, type: "office" }] : [])] }] }); contact = lead.contacts?.[0]?.id; }
   else if (!quiet && lead.status_id !== CUSTOMER && lead.status_id !== INTERESTED) await send(`/lead/${lead.id}/`, "PUT", { status_id: INTERESTED });
-  return { lead_id: lead.id, contact_id: contact || lead.contacts?.[0]?.id, note: note => send("/activity/note/", "POST", { lead_id: lead.id, note }) };
+  return { customer: lead.status_id === CUSTOMER, lead_id: lead.id, contact_id: contact || lead.contacts?.[0]?.id, note: note => send("/activity/note/", "POST", { lead_id: lead.id, note }) };
 }
 
 /** Texts someone their own scan because they asked. b: { r: scan link id, cell, ok, n: their missed-call numbers }. */
@@ -85,6 +86,7 @@ export async function scanText(env, b, { ip = "?", quiet = false, now = Date.now
     async () => { await db.prepare("UPDATE scan_leads SET step=CASE WHEN step IN ('text','start') THEN step ELSE 'cell' END, step_at=? WHERE cid=?").bind(now, String(v.cid)).run(); },
     async () => { if (!quiet) await who.note(`Asked for their scan by text on getnitso.com. Cell: ${pretty(cell)}. Scan: ${url}\nText consent: yes, ${new Date(now).toISOString()} (checkbox: "${CONSENT}")`); },
     async () => { if (!quiet) await tell(env, { title: `${v.name} wants their leaks by text`, body: `Cell: ${pretty(cell)}. It just went out. Good time to call.` }); },
+    async () => { if (!quiet && !who.customer) await plan(db, { cell, v, address: s.address, url, who, now }); },   // the next-day and day-4 texts, _lib/scanfollow.js
   ];
   for (const a of after) try { await a(); } catch (e) { console.log("scan text after", String(e)); }
   return { ok: true, to: pretty(cell) };

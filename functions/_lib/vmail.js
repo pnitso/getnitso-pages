@@ -1,10 +1,11 @@
 // Robert calls a shop and gets voicemail. Ten minutes later the shop gets one short email from Peter: we called, nobody
-// picked up, so here's Nitsos and their free scan. No prices: they're on the scan page. One email per shop, ever. It goes from Peter's address because Close's Send As
+// picked up. Reviews shops get a rough dollar figure for their town, the math behind it, and their free scan. If the math comes out under $1,000
+// (small towns) or we don't know the trade, there's no figure. Peter approved the wording on Dec 29. No prices: they're on the scan page. One email per shop, ever. It goes from Peter's address because Close's Send As
 // (sending as Robert) needs a bigger plan.
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
 import { API, auth, ensureTables } from "./texting.js";
-import { ensure as ensureScan, put } from "./scan.js";
+import { ensure as ensureScan, put, demand } from "./scan.js";
 
 const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
@@ -24,9 +25,26 @@ const first = n => { const s = String(n || "").trim(); if (!s || /owner|manager|
 export const goRecord = l => { const city = (/ in ([^·|★]+?) ·/.exec(l.description || "") || [])[1] || l.addresses?.[0]?.city || ""; let host = ""; try { host = new URL(l.url || "").hostname.replace(/^www\./, ""); } catch {}
   return { name: shopName(l.name), q: `${shopName(l.name)} ${city}`.trim(), host, phones: (l.contacts || []).flatMap(c => c.phones || []).map(p => String(p.phone || "").replace(/\D/g, "").slice(-10)).filter(p => p.length === 10) }; };
 
+const STATES = Object.fromEntries("AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming".split("|").map(x => [x.slice(0, 2), x.slice(3)]));
+// job = a typical repair bill, from Angi's national averages (electrical $350, plumbing $341, roof repair about $1,160) and Thumbtack's range for HVAC ($191 to $842).
+// most = the most extra jobs we'll ever claim, so a big city doesn't turn into a silly number.
+const TRADES = [[/^electric/i, { who: "an electrician", job: 350, most: 5 }], [/^plumb/i, { who: "a plumber", job: 340, most: 5 }], [/^(hvac|heating|air condition)/i, { who: "an HVAC company", job: 350, most: 5 }], [/^roof/i, { who: "a roofer", job: 1150, most: 3 }]];
+/** Trade and town, from the first line on the lead: "1 EASTERN · Electrician in Bethlehem, PA · 5★". */
+export function place(lead) {
+  const m = /(?:^|·)\s*([^·|★]+?) in ([^·|★,]+), ([A-Z]{2})\s*(?:·|$)/.exec(lead.description || ""); if (!m) return null;
+  return { category: m[1].trim(), city: m[2].trim(), region: STATES[m[3]] || "", trade: (TRADES.find(([re]) => re.test(m[1].trim())) || [])[1] || null };
+}
+/** The dollar figure: 1 in 100 of the town's monthly searches, times a typical job. Null when it isn't worth saying. */
+export function figure(p, d) {
+  if (!p?.trade || !(d?.n > 0) || !d.word) return null;
+  const one = Math.round(d.n / 100), jobs = Math.min(one, p.trade.most), usd = jobs * p.trade.job;
+  return jobs >= 2 && usd >= 1000 ? { n: d.n, word: d.word, jobs, job: p.trade.job, usd, capped: one > p.trade.most } : null;
+}
+const guess = async (env, lead) => { const p = place(lead); if (!p?.trade || !p.region) return null; try { await ensureScan(env.REVIEWS_DB); return figure(p, await demand(env, p)); } catch (e) { console.log("figure", String(e)); return null; } };
+
 /** Each shop's own code, on the end of the links, so we can see who clicked. */
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
-export function letter(call, lead, contact, code) {
+export function letter(call, lead, contact, code, fig = null) {
   const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|\bWA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
   const clock = t ? t.replace(/ [AP]M/i, "") : null, part = hour === null ? "today" : hour < 12 ? "this morning" : hour < 17 ? "this afternoon" : "this evening";
@@ -47,15 +65,25 @@ Nitso AI
 (425) 732-8729
 
 704 228th Ave NE #1038, Sammamish, WA 98074. Reply "no thanks" and I won't email again.` };
+  const p = place(lead), link = `https://getnitso.com/${code ? `?go=${code}` : ""}`, $ = n => n.toLocaleString("en-US"), whom = p?.trade?.who || "someone who does what you do";
+  const body = fig ? `I looked up how many people search for ${whom} in ${p.city}. Based on that, I think you're probably missing out on around $${$(fig.usd)} a month.
+
+Here's how I got to that number:
+
+People there search "${fig.word}" about ${$(fig.n)} times a month.
+${fig.capped ? `If just ${fig.jobs} of them picked you, that's ${fig.jobs} more jobs.` : `If you won just 1 in 100 of them, that's about ${fig.jobs} more jobs.`}
+At $${$(fig.job)} a job, that's $${$(fig.usd)}.
+
+It's a rough guess, and you know your prices better than I do. But I can show you what's sending those people to someone else, and I can help fix it.
+
+See where those jobs are going instead: ${link}` : `Could you handle 3 to 5 more jobs a month?
+
+When people${p?.city ? ` in ${p.city}` : ""} need ${whom}, a lot of them look on Google first. I can show you what's sending them to someone else, and I can help fix it.
+
+See where those jobs are going instead: ${link}`;
   return { subject, text: `Hi${who ? " " + who : ""},
 
-${mine ? "I" : "Robert on my team"} called ${shop}${clock ? ` at ${clock}` : ""} ${part} and ${full ? "your voicemail was full" : "got your voicemail"}.
-
-So I'm sending a Greek guy with a big white beard instead.
-
-His name is Nitsos. In about 15 seconds he checks your Google profile, reviews and website, then shows you where you could be getting more jobs: https://getnitso.com/${code ? `?go=${code}` : ""}
-
-It's free, and he's kind of fun.
+${body}
 
 Peter
 Nitso AI
@@ -84,7 +112,7 @@ export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {
     const contact = (lead.contacts || []).find(x => x.id === c.contact_id && x.emails?.length) || (lead.contacts || []).find(x => x.emails?.length), email = contact?.emails?.[0]?.email;
     if (!email) { why("no email"); continue; }
     if ((await get(env, `/activity/email/?lead_id=${lead.id}&_limit=20&_fields=id,direction,status`)).data?.some(e => e.direction === "incoming" || e.status === "sent" || e.status === "outbox")) { why("already emailing with them"); continue; }
-    const code = newCode(); go.push({ call: c, lead, contact, email, code, ...letter(c, lead, contact, code) });
+    const code = newCode(); go.push({ call: c, lead, contact, email, code, ...letter(c, lead, contact, code, site ? null : await guess(env, lead)) });
   }
   return { go, skip, looked: calls.length };
 }

@@ -74,7 +74,7 @@ test("Robert's app: best news per shop, only shops he called, and never what a s
   assert.deepEqual(out.map(o => [o.id, o.hot || null]), [["a", "Peter's on it"], ["b", "Call them again"], ["c", null]]); assert.ok(!JSON.stringify(out).includes("lie"));
   assert.deepEqual(R.tally([...mk("2026-12-23", 3), ...mk("2026-12-23", 1, "Contacted Co-owner")]), { calls: 4, people: 1, owners: 1 });
 });
-test("voicemail email: website shops get their own preview site, everyone else a free scan and the Master Plan", async () => {
+test("voicemail email: website shops get their own preview site, everyone else a free scan", async () => {
   const V = await import(F + "_lib/vmail.js"), { ensureTables } = await import(F + "_lib/texting.js"), db = d1(), env = { REVIEWS_DB: db, CLOSE_API_KEY: "x" }; await ensureTables(db); await V.runVm(env);
   const now = Date.parse("2026-12-23T18:30:00Z"), L = (id, line, description, status_label = "Potential", name = "Shop " + id) => ({ id, name, description, status_label, custom: { "Business line": line }, contacts: [{ id: "c" + id, name, emails: [{ email: id + "@x.com" }] }] });
   const leads = { w: L("w", "Websites", "Electrician, Tacoma WA. No website. Site: https://getnitso.com/vets-electric-co/site/ | 158 reviews"), warm: L("warm", ["Websites"], "Plumber, Seattle WA. Site: https://getnitso.com/a-b/site/", "Opened Site (Warm)"), old: L("old", "Websites", "Plumber, Seattle WA. Preview site: https://designedsite.dev/old"), r: L("r", "Reviews", "1 EASTERN · Plumber. Page with their replies: https://getnitso.com/replies/?b=r-1"), no: L("no", "Websites", "Site: https://getnitso.com/n/site/", "Not Interested") };
@@ -83,7 +83,7 @@ test("voicemail email: website shops get their own preview site, everyone else a
   let d; try { d = await V.due(env, { now }); } finally { globalThis.fetch = real; }
   const by = Object.fromEntries(d.go.map(g => [g.lead.id, g])); assert.deepEqual(Object.keys(by).sort(), ["r", "w", "warm"]);
   assert.match(by.w.text, /getnitso\.com\/vets-electric-co\/site\/\n/); assert.match(by.w.text, /\$199/); assert.doesNotMatch(by.w.text, /\$149|\/answer\/|go=|null|undefined/); assert.match(by.w.text, /^Hi,/); assert.equal(by.w.subject, "We called you at 10:05");
-  assert.match(by.r.text, /sending a Greek guy with a big white beard instead[\s\S]*more jobs: https:\/\/getnitso\.com\/\?go=/); assert.doesNotMatch(by.r.text, /\$|undefined|null/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
+  assert.match(by.r.text, /3 to 5 more jobs a month\?[\s\S]*See where those jobs are going instead: https:\/\/getnitso\.com\/\?go=/); assert.doesNotMatch(by.r.text, /\$|undefined|null/); assert.equal(by.r.text.match(/https:/g).length, 1); assert.doesNotMatch(by.r.text, /\$199/); assert.ok(d.skip.some(x => x[1] === "no preview site on the lead"));
 });
 const W = await import(F + "_lib/world.js"), WP = await import(F + "_lib/worldpage.js");
 test("HQ map in 3D: the page loads the packed map, and the packed map is there with its robot", async () => {

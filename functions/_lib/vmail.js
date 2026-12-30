@@ -41,15 +41,15 @@ export function figure(p, d) {
   return jobs >= 2 && usd >= 1000 ? { n: d.n, word: d.word, jobs, job: p.trade.job, usd, capped: one > p.trade.most } : null;
 }
 const LOOK = 20;   // how far down Google Maps we look
-/** Where the shop comes up among Google Maps results. 0 = not in the first 20. Null when we can't be sure (too few results came back, or nothing to match on). */
+/** Where the shop comes up in Google's local list: the one behind "More places" on a normal search, which starts with the 3 shops on the main page. Not the Maps app, which sorts differently (it left out a 321-review shop that is really 15th). 0 = not in the first 20. Null when we can't be sure (too few results came back, or nothing to match on). */
 export function spot(items, r) {
-  const list = (items || []).filter(i => i.type === "maps_search").slice(0, LOOK), ten = v => String(v || "").replace(/\D/g, "").slice(-10), host = u => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } }, plain = n => shopName(n).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
-  const at = list.findIndex(i => (r.phones || []).includes(ten(i.phone)) || (r.host && host(i.url || i.domain) === r.host.toLowerCase()) || (plain(r.name).length > 4 && plain(i.title) === plain(r.name)));
+  const list = (items || []).filter(i => i.type === "local_pack" || i.type === "maps_search").slice(0, LOOK), ten = v => String(v || "").replace(/\D/g, "").slice(-10), host = u => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } }, plain = n => shopName(n).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+  const at = list.findIndex(i => (r.phones || []).includes(ten(i.phone)) || (r.host && [i.url, i.domain].some(u => host(u) === r.host.toLowerCase())) || (plain(r.name).length > 4 && plain(i.title) === plain(r.name)));
   return at >= 0 ? at + 1 : list.length >= LOOK && ((r.phones || []).length || r.host) ? 0 : null;
 }
 async function rank(env, lead, p, word) {   // about a fifth of a cent
   if (await spent(env.REVIEWS_DB) > DAY_CAP - .1) return null;
-  const r = await dfs(env, "serp/google/maps/live/advanced", { keyword: word, location_name: `${p.city},${p.region},United States`, language_code: "en", depth: LOOK }, { guess: .002 });
+  const r = await dfs(env, "serp/google/local_finder/live/advanced", { keyword: word, location_name: `${p.city},${p.region},United States`, language_code: "en", depth: LOOK }, { guess: .002 });
   return spot(r.result?.items, goRecord(lead));
 }
 export const guess = async (env, lead) => {
@@ -89,7 +89,7 @@ Nitso AI
 Here's how I got to that number:
 
 People in ${p.city} search "${fig.word}" about ${$(fig.n)} times a month.
-${fig.at > 3 ? `You came up ${nth(fig.at)} on Google Maps when we checked. The main Google page shows the top 3.\n` : fig.at === 0 ? `You weren't in the first ${LOOK} on Google Maps when we checked. The main Google page shows the top 3.\n` : ""}${fig.capped ? `If just ${fig.jobs} of them picked you` : `If you won just 1 in 100 of them, that's about ${fig.jobs} jobs`}${fig.capped ? "," : "."} ${fig.capped ? "at" : "At"} $${$(fig.job)} a job, that's $${$(fig.usd)}.
+${fig.at > 3 ? `You came up ${nth(fig.at)} in Google's local list when we checked. The main Google page shows the top 3.\n` : fig.at === 0 ? `You weren't in the first ${LOOK} in Google's local list when we checked. The main Google page shows the top 3.\n` : ""}${fig.capped ? `If just ${fig.jobs} of them picked you` : `If you won just 1 in 100 of them, that's about ${fig.jobs} jobs`}${fig.capped ? "," : "."} ${fig.capped ? "at" : "At"} $${$(fig.job)} a job, that's $${$(fig.usd)}.
 
 It's a rough guess, and you know your prices better than I do. But I can show you what's sending those people to someone else, and I can help fix it.
 

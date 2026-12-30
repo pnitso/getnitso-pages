@@ -141,6 +141,14 @@ export async function written(env, ids) {
   return out;
 }
 
+/** The Google Maps results behind the ranking line, a few ways of asking, to check it against. Sends nothing. */
+export async function looked(env, id, tries) {
+  const lead = await get(env, `/lead/${id}/?_fields=id,name,description,contacts,url,addresses`), p = place(lead), rec = goRecord(lead), out = [];
+  for (const t of tries.slice(0, 5)) { const r = await dfs(env, t.finder ? "serp/google/local_finder/live/advanced" : "serp/google/maps/live/advanced", { keyword: String(t.q).slice(0, 80), location_name: `${p.city},${p.region},United States`, language_code: "en", depth: t.depth === 100 ? 100 : 20 }, { guess: .004 });
+    const items = r.result?.items || []; out.push({ t, code: r.code, n: items.length, types: [...new Set(items.map(i => i.type))], spot: spot(items, rec), url: r.result?.check_url, list: items.slice(0, 24).map(i => [i.rank_group, i.title, i.phone, i.domain, i.rating?.votes_count, String(i.address || "").slice(0, 50)].join(" | ")) }); }
+  return { rec, out };
+}
+
 /** Can the key we have send as Robert? */
 export async function sender(env) {
   const me = await get(env, "/me/?_fields=id,email"), out = { me: me.email, accounts: [], send_as: null };

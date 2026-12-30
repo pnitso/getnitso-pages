@@ -26,7 +26,7 @@ import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
-import { due, sender, sendMail, written } from "../_lib/vmail.js";
+import { due, sender, sendMail, written, looked } from "../_lib/vmail.js";
 import { simTexts } from "../_lib/desktext.js";
 import { makeTextBrain, updateShop, shopTry, createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -123,6 +123,7 @@ export async function onRequest({ request, env }) {
       }
       if (action === "answer_vm") {
         const d = await body(); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER, code TEXT UNIQUE, clicked_at INTEGER, clicks INTEGER, clicked_page TEXT)").run();
+        if (d.op === "looked" && /^lead_[A-Za-z0-9]{20,80}$/.test(d.lead || "") && Array.isArray(d.tries)) return json({ ok: true, ...(await looked(env, d.lead, d.tries)) });
         if (d.op === "written") return json({ ok: true, list: await written(env, (Array.isArray(d.leads) ? d.leads : []).filter(x => /^lead_[A-Za-z0-9]{20,80}$/.test(x))) });
         if (d.op === "sender") return json({ ok: true, ...(await sender(env)) });
         if (d.op === "test" && !/^(pnitsouo@gmail\.com|peter@nitso\.ai)$/.test(d.mail?.to || "")) return json({ error: "test mail only goes to Peter" }, 400);

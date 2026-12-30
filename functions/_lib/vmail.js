@@ -5,7 +5,7 @@
 //   vm_mode = off | test | live      vm_test = where test copies go
 // It looks at Robert's and Peter's calls in Close every 5 minutes. When Peter made the call it says "I called". A call counts when the note says voicemail (or mailbox full).
 import { API, auth, ensureTables } from "./texting.js";
-import { ensure as ensureScan, put, demand } from "./scan.js";
+import { ensure as ensureScan, put, demand, dfs, spent, DAY_CAP } from "./scan.js";
 
 const ROBERT = "user_04rrk0U9JNvuaALGrHbCvM6Hx7BxdjjvN7IMbm0o4wH", PETER = "user_uLFP4AHdeJL3jmp9wX7zobb3yrpJolpwSSzXt4OttbJ", FROM = "peter@nitso.ai", ACCOUNT = "emailacct_m5K5tqI77NwoITcLghEcrk2fqBZwmfgVhMWKUxaNGUX";
 const MIN = 60000, HOUR = 60 * MIN, WAIT = 10 * MIN, OLD = 4 * HOUR, MAX_DAY = 40;
@@ -40,10 +40,28 @@ export function figure(p, d) {
   const one = Math.round(d.n / 100), jobs = Math.min(one, p.trade.most), usd = jobs * p.trade.job;
   return jobs >= 2 && usd >= 1000 ? { n: d.n, word: d.word, jobs, job: p.trade.job, usd, capped: one > p.trade.most } : null;
 }
-const guess = async (env, lead) => { const p = place(lead); if (!p?.trade || !p.region) return null; try { await ensureScan(env.REVIEWS_DB); return figure(p, await demand(env, p)); } catch (e) { console.log("figure", String(e)); return null; } };
+const LOOK = 20;   // how far down Google Maps we look
+/** Where the shop comes up among Google Maps results. 0 = not in the first 20. Null when we can't be sure (too few results came back, or nothing to match on). */
+export function spot(items, r) {
+  const list = (items || []).filter(i => i.type === "maps_search").slice(0, LOOK), ten = v => String(v || "").replace(/\D/g, "").slice(-10), host = u => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } }, plain = n => shopName(n).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+  const at = list.findIndex(i => (r.phones || []).includes(ten(i.phone)) || (r.host && host(i.url || i.domain) === r.host.toLowerCase()) || (plain(r.name).length > 4 && plain(i.title) === plain(r.name)));
+  return at >= 0 ? at + 1 : list.length >= LOOK && ((r.phones || []).length || r.host) ? 0 : null;
+}
+async function rank(env, lead, p, word) {   // about a fifth of a cent
+  if (await spent(env.REVIEWS_DB) > DAY_CAP - .1) return null;
+  const r = await dfs(env, "serp/google/maps/live/advanced", { keyword: word, location_name: `${p.city},${p.region},United States`, language_code: "en", depth: LOOK }, { guess: .002 });
+  return spot(r.result?.items, goRecord(lead));
+}
+export const guess = async (env, lead) => {
+  const p = place(lead); if (!p?.trade || !p.region) return null;
+  try { await ensureScan(env.REVIEWS_DB); const f = figure(p, await demand(env, p)); if (!f) return null;
+    const at = await rank(env, lead, p, f.word); return at >= 1 && at <= 3 ? null : { ...f, at };   // already in the top 3: telling them they're missing out would be a stretch, so they get the no-number email
+  } catch (e) { console.log("figure", String(e)); return null; }
+};
 
 /** Each shop's own code, on the end of the links, so we can see who clicked. */
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 export function letter(call, lead, contact, code, fig = null) {
   const d = lead.description || "", tz = ZONES[(/^(?:\d )?(EASTERN|CENTRAL|MOUNTAIN|PACIFIC)\b/.exec(d) || [])[1]] || (/Seattle|\bWA\b/.test(d) ? ZONES.PACIFIC : null);
   const at = new Date(call.date_created), t = tz && at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }), hour = tz ? Number(at.toLocaleString("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" })) : null;
@@ -70,9 +88,8 @@ Nitso AI
 
 Here's how I got to that number:
 
-People there search "${fig.word}" about ${$(fig.n)} times a month.
-${fig.capped ? `If just ${fig.jobs} of them picked you, that's ${fig.jobs} more jobs.` : `If you won just 1 in 100 of them, that's about ${fig.jobs} more jobs.`}
-At $${$(fig.job)} a job, that's $${$(fig.usd)}.
+People in ${p.city} search "${fig.word}" about ${$(fig.n)} times a month.
+${fig.at > 3 ? `You came up ${nth(fig.at)} on Google Maps when we checked. The main Google page shows the top 3.\n` : fig.at === 0 ? `You weren't in the first ${LOOK} on Google Maps when we checked. The main Google page shows the top 3.\n` : ""}${fig.capped ? `If just ${fig.jobs} of them picked you` : `If you won just 1 in 100 of them, that's about ${fig.jobs} jobs`}${fig.capped ? "," : "."} ${fig.capped ? "at" : "At"} $${$(fig.job)} a job, that's $${$(fig.usd)}.
 
 It's a rough guess, and you know your prices better than I do. But I can show you what's sending those people to someone else, and I can help fix it.
 
@@ -115,6 +132,13 @@ export async function due(env, { now = Date.now(), back = OLD, wait = WAIT } = {
     const code = newCode(); go.push({ call: c, lead, contact, email, code, ...letter(c, lead, contact, code, site ? null : await guess(env, lead)) });
   }
   return { go, skip, looked: calls.length };
+}
+
+/** What the email would say to these shops right now. Sends nothing. */
+export async function written(env, ids) {
+  const out = []; for (const id of ids.slice(0, 6)) { const lead = await get(env, `/lead/${id}/?_fields=id,name,description,status_label,contacts,custom,url,addresses`), contact = (lead.contacts || []).find(x => x.emails?.length), fig = isSite(lead) ? null : await guess(env, lead);
+    out.push({ shop: lead.name, fig, text: letter({ user_id: ROBERT, date_created: new Date().toISOString(), note: "voicemail" }, lead, contact, "example", fig).text }); }
+  return out;
 }
 
 /** Can the key we have send as Robert? */

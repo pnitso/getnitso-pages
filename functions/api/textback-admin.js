@@ -16,7 +16,7 @@
 // POST ?action=answer_texts {who, start?, plan?, turns?} -> an AI plays a shop owner texting us. Nothing is sent
 // POST ?action=answer_brain -> once: the chat agent that thinks up our text replies
 // POST ?action=answer_listen {call} -> transcript of one of our own Close calls
-// POST ?action=answer_vm {op: preview|sender|test, hours?, mail?} -> the "got your voicemail" emails: who would get one. Only test sends, and only to Peter
+// POST ?action=answer_vm {op: preview|sender|test|written, hours?, mail?, leads?:[ids]} -> the "got your voicemail" emails: who would get one. Only test sends, and only to Peter
 // GET  ?action=answer_status     -> last 30 answered calls and this month's totals
 // POST ?action=dash_client {slug, joined, trial_end?, price, services:[calls,reviews,website,seo], job?, rate?, trade?, rating?:{r,n,was}, rivals?:[[name,rating,new]], listings?:[]} -> a client's live dashboard; returns the private link. Send only what changed.
 // POST ?action=dash_log {slug, kind:review|newrev|site|web|google, n?, title?, detail?, at?} -> work we did, shown on his dashboard
@@ -26,7 +26,7 @@ import { API, auth, ensureTables, e164, sendSms } from "../_lib/texting.js";
 import { ensureReviewTables, newToken } from "../_lib/reviewtexts.js";
 import { ensureAnswerTables, totals } from "../_lib/answer.js";
 import { ensureDashTables, seedSample, KINDS } from "../_lib/dash.js";
-import { due, sender, sendMail } from "../_lib/vmail.js";
+import { due, sender, sendMail, written } from "../_lib/vmail.js";
 import { simTexts } from "../_lib/desktext.js";
 import { makeTextBrain, updateShop, shopTry, createAgent, buyNumber, updateDesk, retell, setVoice, sound, deskCall, deskTry, deskSim } from "../_lib/retell.js";
 const json = (b, s = 200) => new Response(JSON.stringify(b, null, 1), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -123,6 +123,7 @@ export async function onRequest({ request, env }) {
       }
       if (action === "answer_vm") {
         const d = await body(); await db.prepare("CREATE TABLE IF NOT EXISTS vm_emails (lead_id TEXT PRIMARY KEY, call_id TEXT, shop TEXT, email TEXT, subject TEXT, mode TEXT, ok INTEGER, detail TEXT, at INTEGER NOT NULL, opened_at INTEGER, opens INTEGER, code TEXT UNIQUE, clicked_at INTEGER, clicks INTEGER, clicked_page TEXT)").run();
+        if (d.op === "written") return json({ ok: true, list: await written(env, (Array.isArray(d.leads) ? d.leads : []).filter(x => /^lead_[A-Za-z0-9]{20,80}$/.test(x))) });
         if (d.op === "sender") return json({ ok: true, ...(await sender(env)) });
         if (d.op === "test" && !/^(pnitsouo@gmail\.com|peter@nitso\.ai)$/.test(d.mail?.to || "")) return json({ error: "test mail only goes to Peter" }, 400);
         if (d.op === "test") return json(await sendMail(env, d.mail));

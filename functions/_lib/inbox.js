@@ -60,9 +60,14 @@ const TALKS = /\?|\b(but|not|no|never|price|pricing|cost|how|what|when|who|why|w
 const AWAY = /\b(out of (the )?office|automatic reply|auto-?reply|on vacation|away from (my|the)|will be (closed|returning)|no longer (with|works|employed)|office (is|will be) closed|limited access to (my )?e-?mail|we have received your)\b/i;
 const BOUNCE = /mailer-daemon|postmaster|no-?reply|do-?not-?reply/i;
 
+// Some people carry their own opt-out line in their signature ("If you'd prefer not to hear from me, reply 'unsubscribe'"). That's them telling us, not asking us.
+const OPT_LINE = l => /^[\s*_]*(if you|to (unsubscribe|opt[- ]out))\b/i.test(l) && /\b(reply|respond|click|tap|visit)\b/i.test(l) && /\b(unsubscribe|opt[- ]out)\b/i.test(l) && !/\b(unsubscribe|remove|delete|take) (me|us|my|our)\b/i.test(l);
+const noOptLine = t => { const a = t.split("\n"), first = a.findIndex(l => l.trim()); return a.filter((l, i) => i <= first || l.length > 400 || !OPT_LINE(l)).join("\n").trim(); };
+// Peter's own addresses. His test shop uses one, so anything else landing in that thread isn't a shop answering us.
+const OURS = a => /@(\w+\.)*\w*nitso\w*\.(ai|com)$/i.test(a || "");
 export function classify(said, { from = "", auto = 0, subject = "" } = {}) {
   if (auto === 1 || BOUNCE.test(from) || (!/^\s*re:/i.test(subject) && AWAY.test(subject)) || AWAY.test(said)) return "auto";
-  const t = said.trim(); if (!t) return "other";
+  const t = noOptLine(said.trim()); if (!t) return "other";
   const core = t.split(/\n\s*\n/)[0];
   const bare = core.replace(/[^\w' ]+/g, " ").trim().toLowerCase();
   if (/^(stop|no|nope|nah|pass|remove|stop please|please stop)$/.test(bare) || STOP.test(t)) return "stop";
@@ -147,6 +152,7 @@ async function handle(env, e, o) {
   const set = f => { const k = Object.keys(f); return db.prepare(`UPDATE inbox_replies SET ${k.map(x => x + "=?").join(",")} WHERE email_id=?`).bind(...k.map(x => f[x]), e.id).run(); };
   await set({ said: said.slice(0, 4000), kind, business, city: p.city || null, phone: p.phone || L.phone || null, page });
   const row = () => db.prepare("SELECT * FROM inbox_replies WHERE email_id=?").bind(e.id).first();
+  if (OURS(lead) && !OURS(from)) { await set({ status: "ignored" }); return "not_a_shop"; }   // a vendor writing to Peter: it is in his own inbox already
   if (kind === "auto") { await set({ status: "ignored" }); return kind; }
   if (kind === "stop") {
     await set({ status: "stopping" }); await finishStop(env, await row(), o);
@@ -197,7 +203,7 @@ async function handle(env, e, o) {
 async function finishStop(env, r, o) {
   const db = env.REVIEWS_DB, dom = (r.lead || "").split("@")[1] || "";
   try {
-    try { await o.api(env, "/block-lists-entries", { bl_value: !dom || FREE.test(dom) ? r.lead : dom }); }
+    if (!OURS(r.lead)) try { await o.api(env, "/block-lists-entries", { bl_value: !dom || FREE.test(dom) ? r.lead : dom }); }
     catch (e) { if (!/ 409 |already|exist/i.test(String(e))) throw e; }
     try { await o.api(env, "/leads/update-interest-status", { lead_email: r.lead, interest_value: -1 }); } catch {}
     await db.prepare("UPDATE inbox_replies SET status='stopped', error=NULL WHERE id=?").bind(r.id).run();

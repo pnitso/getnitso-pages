@@ -80,3 +80,10 @@ test('"Can I send him over?" gets a plain yes in the shop\'s own words', async (
   for (const s of ["don't send him", "send him somewhere else", "send him to my competitor", "who is he?"]) assert.notEqual(c(s), "yes", s);
   assert.equal(c("no"), "stop");
 });
+test("an opt-out line in somebody's signature isn't a no, a real one still is",()=>{
+ const sig="\n\nJohn\nSome Company\n*If you'd prefer not to hear from me, just reply with 'unsubscribe' and I'll remove you immediately.*";
+ assert.equal(C("Can you tell me more about the scan?"+sig),"other");assert.equal(C("No thanks"+sig),"stop");assert.equal(C("unsubscribe"+sig),"stop");
+ for(const t of ["Hi\n\nIf you don't unsubscribe me I'll report you","If you can, reply that you will unsubscribe us","Hello\nIf you email again I'll click report. Unsubscribe me","Hi\nPlease unsubscribe","To whom it may concern\nunsubscribe"])assert.equal(C(t),"stop",t)});
+test("a vendor writing in Peter's own test thread is left alone, and our own domain is never blocked",async()=>{
+ let s=await mk();s.get("Shall we keep it to reviews only? unsubscribe",{lead:"peter@nitso.ai",from_address_email:"john@vendor.com"});await s.run();assert.equal(s.row().status,"ignored");assert.equal(s.sms.length+s.block.length+s.sent.length+s.close.length,0);
+ s=await mk();s.get("stop",{lead:"peter@nitso.ai",from_address_email:"peter@nitso.ai"});await s.run();assert.equal(s.block.length,0);assert.equal(s.row().status,"stopped")});

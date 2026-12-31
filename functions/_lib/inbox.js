@@ -22,7 +22,7 @@ const SIGN = "\n\nPeter Nitso\nNitso AI";
 export const TRIAL297 = new Set(["385af512-13f1-4cd5-9391-61e28610b99c"]);
 const SETUP3 = `I just need three things:\n\n1. The cell number you want the job texts sent to\n2. Your shop's number, and who your phone company is\n3. Your hours\n\nI'll send back one short step that forwards the calls you miss. You keep answering your own phone like always.\n\nEasier by phone? Tell me a good time and I'll call you.`;
 export const WORDS297 = {
-  yes: () => `Great, let's get you going. It's free for 14 days and there's no card.\n\n${SETUP3}` + SIGN,
+  yes: () => `Good, here's how it works.\n\nWhen you can't pick up, our AI answers, asks what they need, and texts you the details so you can call them back.\n\nIt's free for 14 days, no card. If you keep it, it's $297 a month. If you don't, it stops by itself.\n\nWhat's your cell? I'll call you today and set it up with you.` + SIGN,
   price: () => `It's free for 14 days, no card. If you want to keep it, it's $297 a month.\n\nThat covers answering the calls you miss, a new website, and your Google reviews. No contract. If you don't keep it, it just stops.\n\nWant to try it? ${SETUP3}` + SIGN,
   later: () => `No problem at all. I'll check back in about a month.\n\nIf you're curious in the meantime, call (425) 546-1317 and pretend you're a customer.` + SIGN,
   other: () => `Thanks for getting back to me. Tell me a good time and I'll call you.` + SIGN,
@@ -207,7 +207,7 @@ async function handle(env, e, o) {
   }
   const t = newToken();
   const draft = trial ? (WORDS297[kind] && kind !== "other" ? WORDS297[kind]() : await writeDraft(env, said, business, null, true)) : kind === "yes" ? (page ? WORDS.yes_scan(page) : WORDS.other(null)) : ["price", "later", "calls", "reviews"].includes(kind) ? WORDS[kind](page) : await writeDraft(env, said, business, page);
-  await set({ status: "waiting", token: t, draft, alert: `${trial && kind === "yes" ? "YES to the free trial! " : ""}${business} replied: "${clip(said, 110) || "(blank)"}" Your answer is written. Read it and send: https://getnitso.com/i/${t}` });
+  await set({ status: "waiting", token: t, draft, alert: `${trial && kind === "yes" ? "YES! " : ""}${business} replied: "${clip(said, 110) || "(blank)"}" Your answer is written. Read it and send: https://getnitso.com/i/${t}` });
   return kind;
 }
 

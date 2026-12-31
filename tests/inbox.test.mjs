@@ -91,3 +91,8 @@ test("a vendor writing in Peter's own test thread is left alone, and our own dom
 test("the $297 no-card test: nothing sends itself, Peter gets the right answer, never $397 or a checkout link",async()=>{const c={campaign_id:[...I.TRIAL297][0]};
  for(const [say,want] of [["Yes",/no card[^]*What's your cell\?/],["How much is it?",/\$297 a month/],["later",/check back/],["Do you work with ServiceTitan?",/good time/]]){const s=await mk();s.get(say,c);await s.run();assert.equal(s.sent.length,0);const d=s.row().draft;assert.match(d,want);assert.doesNotMatch(d,/397|stripe|go=/);assert.equal(s.sms.length,1);if(say==="Yes")assert.match(s.sms[0],/^YES! Thompson Brothers/)}
  const s=await mk();s.get("no thanks",c);await s.run();assert.equal(s.block.length,1);assert.equal(s.sent.length,0)});
+
+test("a bare no to 'do your calls go to voicemail?' goes to Peter; a no to any other email, or a real stop, still blocks",async()=>{const c={campaign_id:[...I.TRIAL297][0]},Q="Do your calls go to voicemail when you're on a job?";
+ let s=await mk({ours:Q});s.get("No.",c);await s.run();assert.equal(s.block.length,0);assert.equal(s.sent.length,0);assert.match(s.row().draft,/Who picks up/);assert.equal(s.sms.length,1);
+ for(const [say,ours] of [["No","Is this a no, or just a bad time?"],["No thanks",Q],["No, please remove me",Q],["stop",Q]]){s=await mk({ours});s.get(say,c);await s.run();assert.equal(s.block.length,1,say)}
+ s=await mk({ours:Q});s.get("No");await s.run();assert.equal(s.block.length,1)});

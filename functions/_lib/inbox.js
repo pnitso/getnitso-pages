@@ -22,8 +22,9 @@ const SIGN = "\n\nPeter Nitso\nNitso AI";
 export const TRIAL297 = new Set(["385af512-13f1-4cd5-9391-61e28610b99c"]);
 const SETUP3 = `I just need three things:\n\n1. The cell number you want the job texts sent to\n2. Your shop's number, and who your phone company is\n3. Your hours\n\nI'll send back one short step that forwards the calls you miss. You keep answering your own phone like always.\n\nEasier by phone? Tell me a good time and I'll call you.`;
 export const WORDS297 = {
-  yes: () => `Good, here's how it works.\n\nWhen you can't pick up, our AI answers, asks what they need, and texts you the details so you can call them back.\n\nIt's free for 14 days, no card. If you keep it, it's $297 a month. If you don't, it stops by itself.\n\nWhat's your cell? I'll call you today and set it up with you.` + SIGN,
+  yes: () => `Got it. Here's how it works.\n\nWhen you can't pick up, our AI answers, asks what they need, and texts you the details so you can call them back.\n\nIt's free for 14 days, no card. If you keep it, it's $297 a month. If you don't, it stops by itself.\n\nWhat's your cell? I'll call you today and set it up with you.` + SIGN,
   price: () => `It's free for 14 days, no card. If you want to keep it, it's $297 a month.\n\nThat covers answering the calls you miss, a new website, and your Google reviews. No contract. If you don't keep it, it just stops.\n\nWant to try it? ${SETUP3}` + SIGN,
+  no: () => `Good, most shops can't say that. Who picks up when you're all out on jobs, or at night?` + SIGN,
   later: () => `No problem at all. I'll check back in about a month.\n\nIf you're curious in the meantime, call (425) 546-1317 and pretend you're a customer.` + SIGN,
   other: () => `Thanks for getting back to me. Tell me a good time and I'll call you.` + SIGN,
 };
@@ -165,6 +166,11 @@ async function handle(env, e, o) {
   const row = () => db.prepare("SELECT * FROM inbox_replies WHERE email_id=?").bind(e.id).first();
   if (OURS(lead) && !OURS(from)) { await set({ status: "ignored" }); return "not_a_shop"; }   // a vendor writing to Peter: it is in his own inbox already
   if (kind === "auto") { await set({ status: "ignored" }); return kind; }
+  // The first email asks "Do your calls go to voicemail?", so a bare "no" there is an answer, not a goodbye. Peter reads it. If we can't tell which email it answers, it stays a stop.
+  if (trial && kind === "stop" && /^(no|nope|nah)( sir)?$/i.test(noOptLine(said).split("\n")[0].replace(/[^\w ]+/g, " ").trim()) && !STOP.test(noOptLine(said))) {
+    try { const last = ((await api(env, `/emails?lead=${encodeURIComponent(lead)}&email_type=sent&limit=20`)).items || []).find(x => x.ue_type === 1);
+      if (/Do your calls go to voicemail/i.test(String(last?.body?.text || last?.body?.html || ""))) { kind = "no"; await set({ kind }); } } catch {}
+  }
   if (kind === "stop") {
     await set({ status: "stopping" }); await finishStop(env, await row(), o);
     if (said.includes("?")) await set({ alert: `${business} said no, but asked something: "${clip(said, 120)}" They're off the list. Answer in Instantly if you want to.` });

@@ -87,3 +87,7 @@ test("an opt-out line in somebody's signature isn't a no, a real one still is",(
 test("a vendor writing in Peter's own test thread is left alone, and our own domain is never blocked",async()=>{
  let s=await mk();s.get("Shall we keep it to reviews only? unsubscribe",{lead:"peter@nitso.ai",from_address_email:"john@vendor.com"});await s.run();assert.equal(s.row().status,"ignored");assert.equal(s.sms.length+s.block.length+s.sent.length+s.close.length,0);
  s=await mk();s.get("stop",{lead:"peter@nitso.ai",from_address_email:"peter@nitso.ai"});await s.run();assert.equal(s.block.length,0);assert.equal(s.row().status,"stopped")});
+
+test("the $297 no-card test: nothing sends itself, Peter gets the right answer, never $397 or a checkout link",async()=>{const c={campaign_id:[...I.TRIAL297][0]};
+ for(const [say,want] of [["Yes",/no card[^]*three things/],["How much is it?",/\$297 a month/],["later",/check back/],["Do you work with ServiceTitan?",/good time/]]){const s=await mk();s.get(say,c);await s.run();assert.equal(s.sent.length,0);const d=s.row().draft;assert.match(d,want);assert.doesNotMatch(d,/397|stripe|go=/);assert.equal(s.sms.length,1);if(say==="Yes")assert.match(s.sms[0],/^YES to the free trial! Thompson Brothers/)}
+ const s=await mk();s.get("no thanks",c);await s.run();assert.equal(s.block.length,1);assert.equal(s.sent.length,0)});

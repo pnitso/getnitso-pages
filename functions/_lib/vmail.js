@@ -106,6 +106,12 @@ Peter
 Nitso AI
 (425) 732-8729
 
+P.S. ${full ? "Your voicemail was full today. That's what every customer gets when they call" : "We got your voicemail today. So does every customer who calls"} while you're on a job.
+
+Want to hear what they could get instead?
+
+Call (425) 546-1317 and pretend you're a customer. That's our AI answering. Try to stump it.
+
 704 228th Ave NE #1038, Sammamish, WA 98074. Reply "no thanks" and I won't email again.` };
 }
 

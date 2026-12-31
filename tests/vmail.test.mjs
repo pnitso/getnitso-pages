@@ -31,7 +31,11 @@ test("the email shows the math", () => {
 test("no figure, no dollar sign", () => {
   for (const l of [ash, lead("no trade here"), lead("4 PACIFIC · Septic company in Spanaway, WA · 4.9★")]) { const t = letter(call, l, null, "abc123").text; assert.match(t, /3 to 5 more jobs a month\?/); assert.doesNotMatch(t, /\$|undefined|null/); }
 });
-test("website shops keep their own email", () => { const t = letter(call, lead("2 CENTRAL · https://getnitso.com/acme/site/"), null, "abc").text; assert.match(t, /we built you a website/); });
+test("website shops keep their own email", () => { const t = letter(call, lead("2 CENTRAL · https://getnitso.com/acme/site/"), null, "abc").text; assert.match(t, /we built you a website/); assert.doesNotMatch(t, /546-1317/); });
+test("shops we got voicemail on are invited to call the demo line", () => {
+  assert.match(letter(call, ash, null, "a").text, /P\.S\. We got your voicemail today\.[^]*Call \(425\) 546-1317[^]*That's our AI answering/);
+  assert.match(letter({ ...call, note: "voicemail full" }, ash, null, "a").text, /P\.S\. Your voicemail was full today\./);
+});
 test("where a shop comes up on Google, and silence when we can't be sure", () => {
   const r = { name: "Grigg Electric", host: "griggelectric.com", phones: ["8285550100"] }, items = Array.from({ length: 20 }, (_, i) => ({ type: "maps_search", title: "Shop " + i, phone: "+1828555" + (2000 + i) }));
   assert.equal(spot(items, r), 0); assert.equal(spot(items.slice(0, 7), r), null); assert.equal(spot([], r), null); assert.equal(spot(items, { name: "Grigg Electric", phones: [] }), null);

@@ -160,6 +160,7 @@ export async function saveCall(db, event, c, now = Date.now()) {
 }
 
 async function textOwner(env, client, text, io) {
+  if (cfgOf(client).demo === true) return { ok: true };   // demo line: Peter only wants the Slack card in #in-calls, no texts (Dec 30)
   // A new line being tried out: every text goes to Peter, not to the customer.
   if (client.answer_mode === 1 && cfgOf(client).test_to) return io.send(env, { from: client.close_number, to: cfgOf(client).test_to, lead_id: TEST_LEAD, text: `Test for ${client.business}. ${text}` });
   if (!client.owner_lead_id) {
